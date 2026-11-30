@@ -1080,6 +1080,131 @@
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .modal-title { margin: 0; font-size: 15px; font-weight: 800; }
 
+    /* Instant Store Scanner & Large Stock Controls */
+    .btn-scan {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #111827;
+      font-weight: 800;
+    }
+    .btn-scan:hover { background: #fbbf24; border-color: #d97706; }
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bs-card-alt);
+      border: 1px solid var(--bs-border);
+      font-size: 11.5px;
+    }
+    .filter-pill-group { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .filter-pill {
+      border: 1px solid var(--bs-border-strong);
+      background: var(--bs-card);
+      color: var(--bs-text);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--bs-accent);
+      border-color: var(--bs-accent);
+      color: #ffffff;
+    }
+    .list-more-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px dashed var(--bs-border-strong);
+      background: var(--bs-card-alt);
+      color: var(--bs-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .list-more-btn:hover { background: var(--bs-card); border-color: var(--bs-accent); }
+    .preview-cap-banner {
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scanner-modal-card { max-width: 540px; max-height: 92vh; overflow-y: auto; }
+    .scan-video-box {
+      position: relative;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    .scan-video-box video {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+    .scan-aim-line {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 50%;
+      height: 2px;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      pointer-events: none;
+    }
+    .scan-result-card {
+      border-radius: 10px;
+      border: 2px solid #16a34a;
+      background: rgba(22, 163, 74, 0.08);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .scan-result-card.not-found {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .scan-price-big {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--bs-accent);
+      line-height: 1;
+    }
+    .scan-session-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bs-card-alt);
+      border: 1px solid var(--bs-border);
+      font-size: 12px;
+    }
+
     .product-list::-webkit-scrollbar { width: 6px; }
     .product-list::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.35); border-radius: 999px; }
 
@@ -1153,9 +1278,13 @@
 
         <!-- Actions -->
         <div class="actions-row">
+          <button type="button" id="btn-open-scanner" class="btn btn-scan" title="Scanează cod de bare cu camera telefonului sau cititor USB/Bluetooth pentru etichetă instant">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="8" x2="7" y2="16"></line><line x1="10" y1="8" x2="10" y2="16"></line><line x1="14" y1="8" x2="14" y2="16"></line><line x1="17" y1="8" x2="17" y2="16"></line></svg>
+            <span>Scaner Instant</span>
+          </button>
           <button type="button" id="btn-quick-import" class="btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-            <span>Import Excel</span>
+            <span>Import Sold / Excel</span>
           </button>
           <button type="button" id="btn-share-app" class="btn btn-share" title="Descarcă aplicația într-un singur fișier offline pentru colegii din magazine">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
@@ -1184,7 +1313,7 @@
       <section id="editor-pane" class="panel no-print">
         <div class="tabs">
           <button type="button" data-tab="products" class="studio-tab active">Produse (<span id="tab-product-count">6</span>)</button>
-          <button type="button" data-tab="excel" class="studio-tab">Import Excel</button>
+          <button type="button" data-tab="excel" class="studio-tab">Import Sold / Excel</button>
           <button type="button" data-tab="settings" class="studio-tab">Adrese &amp; Stil</button>
         </div>
 
@@ -1221,11 +1350,18 @@
               <strong id="unit-calc-value" class="tabular">0 MDL</strong>
             </div>
 
-            <div class="grid-3">
+            <div class="grid-2">
               <div class="field">
-                <label for="f-code">Articol / Cod (EAN)</label>
-                <input id="f-code" class="input mono" type="text" placeholder="ex: 4840022001014">
+                <label for="f-barcode">Cod de bare (EAN / Barcode)</label>
+                <input id="f-barcode" class="input mono" type="text" placeholder="ex: 4840022001014">
               </div>
+              <div class="field">
+                <label for="f-code">Articol / Cod intern</label>
+                <input id="f-code" class="input mono" type="text" placeholder="ex: ART-105 (opțional)">
+              </div>
+            </div>
+
+            <div class="grid-2">
               <div class="field">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
                   <label for="f-origin">Țara de origine</label>
@@ -1271,12 +1407,21 @@
           <div class="search-bar">
             <div class="search-wrap">
               <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input id="search-input" class="input" type="text" placeholder="Caută produs, cod, țară...">
+              <input id="search-input" class="input" type="text" placeholder="Caută produs, cod de bare (EAN), articol...">
             </div>
             <button type="button" id="btn-auto-origin" class="btn btn-sm" title="Identifică automat țara de origine pentru toate produsele din codul EAN, brand sau denumire">Auto-țară</button>
             <button type="button" id="btn-toggle-all" class="btn btn-sm">Selectează tot</button>
             <button type="button" id="btn-export-xlsx" class="btn btn-sm" title="Exportă produsele în Excel .xlsx">Export .xlsx</button>
             <button type="button" id="btn-clear-all" class="btn btn-sm btn-danger">Golește</button>
+          </div>
+
+          <!-- Filter Pills: Full Stock DB vs Selected Print Queue -->
+          <div id="list-filter-bar" class="filter-pills">
+            <div class="filter-pill-group">
+              <button type="button" id="pill-filter-all" class="filter-pill active">Tot soldul (<span id="pill-count-all">0</span>)</button>
+              <button type="button" id="pill-filter-selected" class="filter-pill">🖨️ Selectate pt. tipar (<span id="pill-count-sel">0</span>)</button>
+            </div>
+            <button type="button" id="btn-deselect-all" class="btn btn-sm" style="padding:3px 8px;font-size:11px;" title="Debifează toate etichetele (păstrează soldul încărcat pentru scanare)">Deselectează tot (0)</button>
           </div>
 
           <div id="products-feedback" class="alert hidden"></div>
@@ -1290,10 +1435,10 @@
             <div class="dropzone-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
             </div>
-            <div style="font-weight:800;font-size:13px;">Încarcă fișier Excel (.xlsx, .csv, .xls XML)</div>
-            <div style="font-size:12px;color:var(--bs-muted);margin-top:3px;">Trage fișierul aici sau apasă pentru a alege din calculator (funcționează 100% offline)</div>
+            <div style="font-weight:800;font-size:13px;">Încarcă tot soldul din gestiune (.xlsx, .csv, .xls XML)</div>
+            <div style="font-size:12px;color:var(--bs-muted);margin-top:3px;">Suportă mii de produse cu coduri de bare (EAN / Ștrihcod) — 100% offline, gata pentru Scaner Instant în magazin</div>
             <div style="margin-top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="btn-browse-excel" class="btn btn-primary btn-sm">Alege fișier Excel</button>
+              <button type="button" id="btn-browse-excel" class="btn btn-primary btn-sm">Alege fișier Excel / Sold</button>
               <button type="button" id="btn-download-template" class="btn btn-sm">Descarcă Model .xlsx</button>
             </div>
           </div>
@@ -1304,7 +1449,7 @@
           <div id="mapping-panel" class="box hidden">
             <div class="box-head" style="flex-wrap:wrap;">
               <div style="min-width:0;">
-                <p class="box-title">Asociere coloane Excel</p>
+                <p class="box-title">Asociere coloane Excel / Sold Gestiune</p>
                 <div id="mapping-summary" style="font-size:11.5px;color:var(--bs-muted);" class="truncate"></div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
@@ -1324,10 +1469,12 @@
             <div class="grid-2">
               <div class="field"><label for="map-name">Denumire produs *</label><select id="map-name" class="select map-select"></select></div>
               <div class="field"><label for="map-price">Preț (MDL) *</label><select id="map-price" class="select map-select"></select></div>
+              <div class="field"><label for="map-barcode">Cod de bare (EAN / Barcode)</label><select id="map-barcode" class="select map-select"></select></div>
+              <div class="field"><label for="map-code">Articol / Cod intern</label><select id="map-code" class="select map-select"></select></div>
               <div class="field"><label for="map-pack">Buc / ambalaj (pt. preț/1 buc)</label><select id="map-pack" class="select map-select"></select></div>
               <div class="field"><label for="map-old-price">Preț vechi (opțional)</label><select id="map-old-price" class="select map-select"></select></div>
-              <div class="field"><label for="map-code">Articol / Cod produs</label><select id="map-code" class="select map-select"></select></div>
               <div class="field"><label for="map-origin">Țara de origine</label><select id="map-origin" class="select map-select"></select></div>
+              <div class="field"><label for="map-stock">Stoc / Sold (opțional)</label><select id="map-stock" class="select map-select"></select></div>
               <div class="field"><label for="map-branch">Magazin (Zelinski/Testemițanu)</label><select id="map-branch" class="select map-select"></select></div>
               <div class="field"><label for="map-copies">Copii tipar</label><select id="map-copies" class="select map-select"></select></div>
             </div>
@@ -1347,10 +1494,19 @@
               <div class="field">
                 <label for="map-mode">Mod import</label>
                 <select id="map-mode" class="select">
-                  <option value="replace">Înlocuiește lista</option>
+                  <option value="replace">Înlocuiește tot soldul</option>
+                  <option value="merge">Actualizează după Cod + Adaugă noi</option>
                   <option value="append">Adaugă la listă</option>
                 </select>
               </div>
+            </div>
+
+            <div class="field">
+              <label for="map-select-mode">Selecție la tipar după import</label>
+              <select id="map-select-mode" class="select">
+                <option value="scan_db">Bază de date pt. Scaner Instant (0 selectate — recomandat pt. tot soldul)</option>
+                <option value="select_all">Selectează toate produsele pt. tipar imediat</option>
+              </select>
             </div>
 
             <label class="toggle-item" style="background:var(--bs-card);margin:0;">
@@ -1477,12 +1633,14 @@
           </div>
         </div>
 
+        <div id="preview-cap-banner" class="preview-cap-banner no-print hidden"></div>
+
         <div id="print-area-wrapper">
           <div id="a4-sheet" class="a4-sheet-preview size-standard cut-guides">
             <div id="tags-grid" class="grid-size-standard"></div>
             <div id="empty-preview" class="hidden" style="padding:56px 16px;text-align:center;color:#6b7280;">
               <div style="font-weight:800;font-size:14px;color:#374151;">Nu sunt etichete selectate pentru tipărire</div>
-              <div style="font-size:12px;margin-top:4px;">Adaugă un produs, importă un fișier Excel sau bifează produsele din listă.</div>
+              <div style="font-size:12px;margin-top:4px;">Scanează un produs cu <strong>Scaner Instant</strong>, adaugă un produs sau bifează din lista de sold.</div>
             </div>
           </div>
         </div>
@@ -1493,6 +1651,65 @@
         </div>
       </section>
     </main>
+
+    <!-- MODAL: INSTANT STORE BARCODE SCANNER (CAMERA + USB/BLUETOOTH) -->
+    <div id="scanner-modal" class="modal-backdrop no-print hidden">
+      <div class="modal-card scanner-modal-card" role="dialog" aria-modal="true" aria-labelledby="scanner-modal-title">
+        <div class="modal-head">
+          <div>
+            <h2 id="scanner-modal-title" class="modal-title">📷 Scaner Instant — Prețuri în Magazin</h2>
+            <div style="font-size:11.5px;color:var(--bs-muted);">Scanează cu camera telefonului sau cititor USB/Bluetooth din tot soldul încărcat</div>
+          </div>
+          <button type="button" id="btn-close-scanner" class="icon-btn" aria-label="Închide">✕</button>
+        </div>
+
+        <!-- Camera viewport -->
+        <div class="scan-video-box">
+          <video id="scan-video" class="hidden" playsinline muted></video>
+          <div id="scan-cam-placeholder" style="padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div style="font-size:12.5px;font-weight:700;color:#f8fafc;">Scanează codul de bare de pe produs</div>
+            <div style="font-size:11px;color:#94a3b8;">Funcționează cu camera din spate (Android / iPhone / webcam) sau direct cu cititor USB/Bluetooth</div>
+            <button type="button" id="btn-start-cam" class="btn btn-scan btn-sm">📷 Pornește Camera</button>
+          </div>
+          <div id="scan-aim-line" class="scan-aim-line hidden"></div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span id="scan-status-text" style="font-size:11.5px;font-weight:600;color:var(--bs-muted);">Gata de scanare (Cameră sau USB/Bluetooth)…</span>
+          <button type="button" id="btn-stop-cam" class="btn btn-sm btn-danger hidden">Oprește Camera</button>
+        </div>
+
+        <!-- USB / Bluetooth / Manual Barcode Input -->
+        <form id="scan-manual-form" style="display:flex;gap:6px;">
+          <input id="scan-input" class="input mono" type="text" autocomplete="off" placeholder="Scanează cu cititor USB sau scrie codul EAN / articol..." style="font-weight:700;font-size:13px;" />
+          <button type="submit" class="btn btn-primary btn-sm">Caută</button>
+        </form>
+
+        <!-- Auto-queue toggle -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;">
+          <label class="check-item" style="font-weight:700;">
+            <input id="scan-auto-add" type="checkbox" checked>
+            <span>⚡ Adaugă automat în coada de tipar la scanare</span>
+          </label>
+          <span id="scan-db-badge" class="chip" style="font-weight:700;">0 produse în sold</span>
+        </div>
+
+        <!-- Instant Result Card -->
+        <div id="scan-result" class="hidden"></div>
+
+        <!-- Session print queue bar -->
+        <div class="scan-session-bar">
+          <div>
+            <strong>Coadă tipar activă:</strong>
+            <span id="scan-queue-count" class="tabular" style="font-weight:900;color:var(--bs-accent);">0</span> etichete
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="btn-scan-clear-queue" class="btn btn-sm" title="Debifează toate etichetele din coada de tipar">Golește coada</button>
+            <button type="button" id="btn-scan-print-queue" class="btn btn-primary btn-sm">🖨️ Tipărește coada</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- MODAL: SHARE STANDALONE APP TO COLLEAGUES -->
     <div id="share-modal" class="modal-backdrop no-print hidden">
@@ -1652,20 +1869,106 @@
     let parsedRows = [];
     let parsedSheets = [];
     let parsedSourceLabel = '';
+    let listFilterMode = 'all'; // 'all' | 'selected'
+    let listRenderLimit = 100;
+    let printOnlyProductId = null; // temporary single-tag instant print
+    let barcodeIndex = new Map();
+
+    const IDB_NAME = 'bunicashop_magazine_stock_db_v1';
+    const IDB_STORE = 'kv';
+    function openStockIdb() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') return reject(new Error('no idb'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    function idbSaveProducts(products) {
+      openStockIdb().then(db => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(products, 'products');
+      }).catch(() => {});
+    }
+    function idbLoadProducts() {
+      return openStockIdb().then(db => new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get('products');
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : null);
+        req.onerror = () => resolve(null);
+      })).catch(() => null);
+    }
+
+    function normalizeScanKey(raw) {
+      return String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
+    }
+    function rebuildBarcodeIndex() {
+      barcodeIndex = new Map();
+      for (const p of state.products) {
+        const keys = [];
+        if (p.barcode) keys.push(p.barcode);
+        if (p.code) keys.push(p.code);
+        for (const raw of keys) {
+          const k = normalizeScanKey(raw);
+          if (!k) continue;
+          if (!barcodeIndex.has(k)) barcodeIndex.set(k, p);
+          const digits = k.replace(/\D+/g, '');
+          if (digits.length >= 6) {
+            if (!barcodeIndex.has(digits)) barcodeIndex.set(digits, p);
+            const noZero = digits.replace(/^0+/, '');
+            if (noZero.length >= 6 && !barcodeIndex.has(noZero)) barcodeIndex.set(noZero, p);
+          }
+        }
+      }
+    }
+    function findProductByScanCode(rawCode) {
+      const k = normalizeScanKey(rawCode);
+      if (!k) return null;
+      if (barcodeIndex.has(k)) return barcodeIndex.get(k);
+      const digits = k.replace(/\D+/g, '');
+      if (digits.length >= 6) {
+        if (barcodeIndex.has(digits)) return barcodeIndex.get(digits);
+        const noZero = digits.replace(/^0+/, '');
+        if (noZero.length >= 6 && barcodeIndex.has(noZero)) return barcodeIndex.get(noZero);
+      }
+      // Fallback exact/partial match
+      return state.products.find(p =>
+        normalizeScanKey(p.barcode) === k ||
+        normalizeScanKey(p.code) === k ||
+        (digits.length >= 6 && (String(p.barcode || '').includes(digits) || String(p.code || '').includes(digits)))
+      ) || state.products.find(p => String(p.name || '').toLowerCase().includes(k)) || null;
+    }
 
     function saveState() {
+      rebuildBarcodeIndex();
+      const metaPayload = {
+        darkTheme: state.darkTheme,
+        branchFilter: state.branchFilter,
+        globalStyle: state.globalStyle,
+        sizePreset: state.sizePreset,
+        lastBakedAt: state.lastBakedAt || null,
+        settings: state.settings
+      };
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          darkTheme: state.darkTheme,
-          branchFilter: state.branchFilter,
-          globalStyle: state.globalStyle,
-          sizePreset: state.sizePreset,
-          lastBakedAt: state.lastBakedAt || null,
-          settings: state.settings,
-          products: state.products
-        }));
-      } catch {}
+        if (state.products.length > 1200) {
+          // Large full-stock dataset: persist products reliably in IndexedDB + lightweight metadata in localStorage
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...metaPayload, productsInIdb: true, products: [] }));
+          idbSaveProducts(state.products);
+        } else {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...metaPayload, productsInIdb: false, products: state.products }));
+          idbSaveProducts(state.products);
+        }
+      } catch {
+        // Fallback when localStorage quota is exceeded
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...metaPayload, productsInIdb: true, products: [] })); } catch {}
+        idbSaveProducts(state.products);
+      }
     }
+    rebuildBarcodeIndex();
 
     function stripCurrencyTokens(val) {
       return String(val ?? '')
@@ -2379,10 +2682,12 @@
     const HEADER_PATTERNS = {
       name: [/denumir/, /produs/, /nomencl/, /marfa/, /descrier/, /poziti/, /titlu/, /nume/, /name/, /product/, /item/, /title/, /desc/, /наимен/, /товар/, /номенкл/, /назван/, /позиц/, /тмц/, /продукт/, /описан/],
       price: [/pret.*mdl/, /цена.*mdl/, /\bmdl\b/, /pret.*lei/, /\blei\b/, /pret.*vanz/, /pret.*raft/, /pret.*final/, /pret.*unic/, /pret.*buc/, /pret.*tva/, /цена.*розн/, /розн.*цена/, /розн/, /отпуск/, /цена.*ндс/, /pret/, /price/, /цена/, /прайс/, /стоим/, /cost/, /suma/, /valoar/],
-      oldPrice: [/vechi/, /old/, /anterior/, /старая/, /reduc/, /promo/],
-      pack: [/buc.*amb/, /ambal/, /cantit/, /^buc\b/, /pack/, /qty/, /колич/, /упак/, /в\s*упак/, /^шт\b/],
+      oldPrice: [/vechi/, /\bold\b/, /anterior/, /старая/, /reduc/, /promo/],
+      barcode: [/cod.*bar/, /cod\s*bare/, /barcode/, /\bean\b/, /ean13/, /ean-13/, /gtin/, /штрих/, /баркод/, /\bbare\b/],
+      code: [/articol/, /^art\.?\b/, /артик/, /^арт\.?\b/, /\bsku\b/, /^cod\b/, /\bcod\b/, /\bкод\b/],
+      pack: [/buc.*amb/, /ambal/, /в\s*упак/, /упак/, /\bpack\b/, /\bbax\b/],
+      stock: [/\bsold\b/, /\bstoc\b/, /stock/, /остат/, /cantit/, /колич/, /кол-во/, /\brest\b/, /\bqty\b/],
       origin: [/tara/, /origin/, /provenien/, /producat/, /country/, /страна/, /происхож/, /производ/],
-      code: [/articol/, /^art\.?\b/, /артик/, /^арт\.?\b/, /cod.*bar/, /barcode/, /^cod\b/, /\bcod\b/, /bare/, /ean/, /sku/, /штрих/, /\bкод\b/],
       branch: [/filial/, /adres/, /magaz/, /store/, /branch/, /магазин/, /адрес/],
       copies: [/copii/, /exempl/, /tipar/, /copies/]
     };
@@ -2452,7 +2757,7 @@
     }
 
     function autoDetectMapping(rows) {
-      if (!rows.length) return { headerRowIdx: -1, dataStartRow: 0, nameIdx: 0, priceIdx: 1, oldPriceIdx: -1, packIdx: -1, originIdx: -1, codeIdx: -1, branchIdx: -1, copiesIdx: -1 };
+      if (!rows.length) return { headerRowIdx: -1, dataStartRow: 0, nameIdx: 0, priceIdx: 1, oldPriceIdx: -1, packIdx: -1, originIdx: -1, barcodeIdx: -1, codeIdx: -1, stockIdx: -1, branchIdx: -1, copiesIdx: -1 };
       const headerRowIdx = detectHeaderRow(rows);
       const dataStartRow = headerRowIdx >= 0 ? Math.min(headerRowIdx + 1, rows.length - 1) : 0;
       const header = headerRowIdx >= 0 ? rows[headerRowIdx].map(normHeaderText) : [];
@@ -2466,17 +2771,24 @@
         return -1;
       };
 
-      let codeIdx = findByHeader(HEADER_PATTERNS.code);
-      if (codeIdx === -1) {
-        const bc = stats.filter(s => s.barcodeRatio >= 0.5).sort((a, b) => b.barcodeRatio - a.barcodeRatio || b.avgLen - a.avgLen)[0];
-        if (bc) codeIdx = bc.c;
+      let barcodeIdx = findByHeader(HEADER_PATTERNS.barcode);
+      if (barcodeIdx === -1) {
+        const bc = stats.filter(s => s.barcodeRatio >= 0.45).sort((a, b) => b.barcodeRatio - a.barcodeRatio || b.avgLen - a.avgLen)[0];
+        if (bc) barcodeIdx = bc.c;
       }
 
-      let nameIdx = findByHeader(HEADER_PATTERNS.name, new Set(codeIdx >= 0 ? [codeIdx] : []));
-      const bestText = stats.filter(s => s.c !== codeIdx && s.textScore > 0).sort((a, b) => b.textScore - a.textScore)[0];
+      const usedForCode = new Set(barcodeIdx >= 0 ? [barcodeIdx] : []);
+      let codeIdx = findByHeader(HEADER_PATTERNS.code, usedForCode);
+
+      const usedForName = new Set();
+      if (barcodeIdx >= 0) usedForName.add(barcodeIdx);
+      if (codeIdx >= 0) usedForName.add(codeIdx);
+      let nameIdx = findByHeader(HEADER_PATTERNS.name, usedForName);
+      const bestText = stats.filter(s => !usedForName.has(s.c) && s.textScore > 0).sort((a, b) => b.textScore - a.textScore)[0];
       if (nameIdx === -1 || (stats[nameIdx] && stats[nameIdx].letterRatio < 0.15 && bestText)) nameIdx = bestText ? bestText.c : 0;
 
       const usedForPrice = new Set([nameIdx]);
+      if (barcodeIdx >= 0) usedForPrice.add(barcodeIdx);
       if (codeIdx >= 0) usedForPrice.add(codeIdx);
       let priceIdx = findByHeader(HEADER_PATTERNS.price, usedForPrice, (h, i) => NON_RETAIL_PRICE_HEADER.test(h) || (stats[i] && stats[i].priceRatio === 0));
       if (priceIdx === -1) priceIdx = findByHeader(HEADER_PATTERNS.price, usedForPrice, (h, i) => /vechi|old|старая/i.test(h) || (stats[i] && stats[i].priceRatio === 0));
@@ -2491,14 +2803,16 @@
       }
 
       const claimed = new Set([nameIdx, priceIdx]);
+      if (barcodeIdx >= 0) claimed.add(barcodeIdx);
       if (codeIdx >= 0) claimed.add(codeIdx);
       const oldPriceIdx = findByHeader(HEADER_PATTERNS.oldPrice, claimed); if (oldPriceIdx >= 0) claimed.add(oldPriceIdx);
       const packIdx = findByHeader(HEADER_PATTERNS.pack, claimed); if (packIdx >= 0) claimed.add(packIdx);
+      const stockIdx = findByHeader(HEADER_PATTERNS.stock, claimed); if (stockIdx >= 0) claimed.add(stockIdx);
       const originIdx = findByHeader(HEADER_PATTERNS.origin, claimed); if (originIdx >= 0) claimed.add(originIdx);
       const branchIdx = findByHeader(HEADER_PATTERNS.branch, claimed); if (branchIdx >= 0) claimed.add(branchIdx);
       const copiesIdx = findByHeader(HEADER_PATTERNS.copies, claimed);
 
-      return { headerRowIdx, dataStartRow, nameIdx, priceIdx, oldPriceIdx, packIdx, originIdx, codeIdx, branchIdx, copiesIdx };
+      return { headerRowIdx, dataStartRow, nameIdx, priceIdx, oldPriceIdx, packIdx, originIdx, barcodeIdx, codeIdx, stockIdx, branchIdx, copiesIdx };
     }
 
     function showImportFeedback(msg, type = 'info') {
@@ -2518,14 +2832,17 @@
       [
         ['map-name', detected.nameIdx, false],
         ['map-price', detected.priceIdx, false],
+        ['map-barcode', detected.barcodeIdx, true],
+        ['map-code', detected.codeIdx, true],
         ['map-pack', detected.packIdx, true],
         ['map-old-price', detected.oldPriceIdx, true],
-        ['map-code', detected.codeIdx, true],
         ['map-origin', detected.originIdx, true],
+        ['map-stock', detected.stockIdx, true],
         ['map-branch', detected.branchIdx, true],
         ['map-copies', detected.copiesIdx, true]
       ].forEach(([id, selIdx, optional]) => {
         const sel = document.getElementById(id);
+        if (!sel) return;
         sel.innerHTML = '';
         if (optional) {
           const opt = document.createElement('option');
@@ -2555,12 +2872,14 @@
       const startInput = document.getElementById('map-start-row');
       startInput.max = String(rows.length);
       startInput.value = String(detected.dataStartRow + 1);
+      const selModeEl = document.getElementById('map-select-mode');
+      if (selModeEl) selModeEl.value = (rows.length - detected.dataStartRow) > 40 ? 'scan_db' : 'select_all';
       document.getElementById('mapping-summary').textContent = `${sourceLabel} • ${rows.length} rânduri • ${colCount} coloane`;
       updateMappingPreviews();
       const panel = document.getElementById('mapping-panel');
       panel.classList.remove('hidden');
       panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      showImportFeedback(`Am citit ${rows.length} rânduri din „${sourceLabel}”. Verifică previzualizarea și apasă „Importă și generează prețuri”.`, 'success');
+      showImportFeedback(`Am citit ${rows.length} rânduri din „${sourceLabel}”. Verifică coloanele (Denumire, Preț, Cod de bare) și apasă Importă.`, 'success');
     }
 
     function openMappingUI(sheetsOrRows, sourceLabel) {
@@ -2602,9 +2921,11 @@
       const startRow = Math.max(0, (parseInt(document.getElementById('map-start-row').value, 10) || 1) - 1);
       const nameIdx = parseInt(document.getElementById('map-name').value, 10);
       const priceIdx = parseInt(document.getElementById('map-price').value, 10);
-      const packIdx = parseInt(document.getElementById('map-pack').value, 10);
-      const originIdx = parseInt(document.getElementById('map-origin').value, 10);
+      const barcodeIdx = parseInt(document.getElementById('map-barcode').value, 10);
       const codeIdx = parseInt(document.getElementById('map-code').value, 10);
+      const packIdx = parseInt(document.getElementById('map-pack').value, 10);
+      const stockIdx = parseInt(document.getElementById('map-stock').value, 10);
+      const originIdx = parseInt(document.getElementById('map-origin').value, 10);
       const markup = parseFloat(document.getElementById('map-markup').value) || 0;
       const roundMode = document.getElementById('map-round').value;
       const autoOrigin = document.getElementById('map-auto-origin').checked;
@@ -2630,39 +2951,43 @@
       }
 
       const previewItems = [];
-      let totalValid = 0, autoOriginCount = 0;
+      let totalValid = 0, withBarcodeCount = 0;
       for (let i = startRow; i < parsedRows.length; i++) {
         const r = parsedRows[i];
         const name = String((r && r[nameIdx]) || '').trim();
         const rawPrice = parseNum(r && r[priceIdx]);
         if (!name || !Number.isFinite(rawPrice) || rawPrice <= 0) continue;
         totalValid++;
+        const barcode = barcodeIdx >= 0 ? String((r && r[barcodeIdx]) || '').trim() : '';
         const code = codeIdx >= 0 ? String((r && r[codeIdx]) || '').trim() : '';
-        const rawOrigin = originIdx >= 0 ? String((r && r[originIdx]) || '').trim() : '';
-        const detected = autoOrigin ? detectCountryOfOrigin({ code, name, rawOrigin }) : { country: rawOrigin, source: rawOrigin ? 'explicit' : 'none', detail: '' };
-        if (detected.country && detected.source !== 'explicit') autoOriginCount++;
+        if (barcode || code) withBarcodeCount++;
         if (previewItems.length < 3) {
+          const rawOrigin = originIdx >= 0 ? String((r && r[originIdx]) || '').trim() : '';
+          const detected = autoOrigin ? detectCountryOfOrigin({ code: barcode || code, name, rawOrigin }) : { country: rawOrigin, source: rawOrigin ? 'explicit' : 'none', detail: '' };
           const packRaw = packIdx >= 0 ? parseInt(parseNum(r[packIdx]), 10) : 1;
           const unitPrice = applyRounding((rawPrice / (Number.isFinite(packRaw) && packRaw >= 1 ? packRaw : 1)) * (1 + markup / 100), roundMode);
-          previewItems.push({ name, unitPrice, code, origin: detected.country || state.settings.defaultOrigin || '', originDetail: detected.detail, isAuto: detected.source !== 'explicit' && detected.source !== 'none' });
+          const stockVal = stockIdx >= 0 ? parseNum(r && r[stockIdx]) : NaN;
+          previewItems.push({ name, unitPrice, barcode, code, stock: Number.isFinite(stockVal) ? stockVal : null, origin: detected.country || state.settings.defaultOrigin || '', originDetail: detected.detail, isAuto: detected.source !== 'explicit' && detected.source !== 'none' });
         }
       }
 
-      document.getElementById('btn-confirm-import').textContent = totalValid > 0 ? `Importă și generează prețuri (${totalValid})` : 'Importă și generează prețuri';
+      document.getElementById('btn-confirm-import').textContent = totalValid > 0 ? `Importă soldul (${totalValid} produse)` : 'Importă soldul';
       const resBox = document.getElementById('mapped-result-preview');
       if (previewItems.length) {
         resBox.innerHTML = `
           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--bs-muted);margin-bottom:4px;">
-            <span>Previzualizare etichete:</span>
-            <span style="color:#15803d;">${totalValid} produse${autoOriginCount > 0 ? ` • ${autoOriginCount} țări detectate auto` : ''}</span>
+            <span>Previzualizare sold:</span>
+            <span style="color:#15803d;">${totalValid} produse • ${withBarcodeCount} cu cod de bare/articol</span>
           </div>
           ${previewItems.map(it => `
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px solid var(--bs-border);">
               <div style="min-width:0;">
                 <div class="truncate" style="font-weight:700;">${escapeHtml(it.name)}</div>
                 <div style="font-size:10px;color:var(--bs-muted);display:flex;flex-wrap:wrap;gap:6px;">
+                  ${it.barcode ? `<span class="mono" style="color:#0f766e;font-weight:700;">EAN: ${escapeHtml(it.barcode)}</span>` : ''}
                   ${it.code ? `<span class="mono">Art: ${escapeHtml(it.code)}</span>` : ''}
-                  ${it.origin ? `<span>Țară: <strong style="color:${it.isAuto ? '#15803d' : 'inherit'};">${escapeHtml(it.origin)}</strong>${it.isAuto && it.originDetail ? ` (${escapeHtml(it.originDetail)})` : ''}</span>` : ''}
+                  ${it.stock !== null ? `<span>Sold: <strong>${it.stock}</strong></span>` : ''}
+                  ${it.origin ? `<span>Țară: <strong style="color:${it.isAuto ? '#15803d' : 'inherit'};">${escapeHtml(it.origin)}</strong></span>` : ''}
                 </div>
               </div>
               <span class="tabular" style="font-weight:900;color:#d91e2a;flex-shrink:0;">${splitPrice(it.unitPrice).formatted} ${escapeHtml(curr)} / 1 buc</span>
@@ -2672,7 +2997,7 @@
       } else {
         resBox.innerHTML = `<div style="color:#dc2626;font-weight:700;">Nu au fost găsite prețuri valide în coloana ${colIndexToLetter(priceIdx)}. Alege coloana corectă din „Preț (${escapeHtml(curr)})”.</div>`;
       }
-      renderMappingPreviewTable(startRow, { nameIdx, priceIdx, codeIdx, packIdx });
+      renderMappingPreviewTable(startRow, { nameIdx, priceIdx, barcodeIdx, codeIdx, stockIdx, packIdx });
     }
 
     function renderMappingPreviewTable(startRow, activeMap) {
@@ -2684,7 +3009,9 @@
       const badge = (c) => {
         if (c === activeMap.nameIdx) return '<span class="col-pill" style="background:#d91e2a;">DENUMIRE</span>';
         if (c === activeMap.priceIdx) return '<span class="col-pill" style="background:#15803d;">PREȚ</span>';
-        if (c === activeMap.codeIdx) return '<span class="col-pill" style="background:#374151;">COD</span>';
+        if (c === activeMap.barcodeIdx) return '<span class="col-pill" style="background:#0f766e;">EAN/BARE</span>';
+        if (c === activeMap.codeIdx) return '<span class="col-pill" style="background:#374151;">ARTICOL</span>';
+        if (c === activeMap.stockIdx) return '<span class="col-pill" style="background:#2563eb;">SOLD</span>';
         if (c === activeMap.packIdx) return '<span class="col-pill" style="background:#d97706;">BUC</span>';
         return '';
       };
@@ -2755,19 +3082,24 @@
       const startRow = Math.max(0, (parseInt(document.getElementById('map-start-row').value, 10) || 1) - 1);
       const nameIdx = parseInt(document.getElementById('map-name').value, 10);
       const priceIdx = parseInt(document.getElementById('map-price').value, 10);
+      const barcodeIdx = parseInt(document.getElementById('map-barcode').value, 10);
+      const codeIdx = parseInt(document.getElementById('map-code').value, 10);
       const packIdx = parseInt(document.getElementById('map-pack').value, 10);
       const oldIdx = parseInt(document.getElementById('map-old-price').value, 10);
       const originIdx = parseInt(document.getElementById('map-origin').value, 10);
-      const codeIdx = parseInt(document.getElementById('map-code').value, 10);
+      const stockIdx = parseInt(document.getElementById('map-stock').value, 10);
       const branchIdx = parseInt(document.getElementById('map-branch').value, 10);
       const copiesIdx = parseInt(document.getElementById('map-copies').value, 10);
       const markup = parseFloat(document.getElementById('map-markup').value) || 0;
       const roundMode = document.getElementById('map-round').value;
       const mode = document.getElementById('map-mode').value;
+      const selectMode = document.getElementById('map-select-mode')?.value || 'scan_db';
       const autoOrigin = document.getElementById('map-auto-origin').checked;
+      const initialSelected = selectMode === 'select_all';
 
       const imported = [];
       let autoOriginCount = 0;
+      const ts = Date.now();
       for (let i = startRow; i < parsedRows.length; i++) {
         const r = parsedRows[i];
         const name = String((r && r[nameIdx]) || '').trim();
@@ -2778,20 +3110,26 @@
         let oldPrice = oldIdx >= 0 ? parseNum(r[oldIdx]) : NaN;
         if (!Number.isFinite(oldPrice) || oldPrice <= unitPrice) oldPrice = null;
         const copiesRaw = copiesIdx >= 0 ? parseInt(parseNum(r[copiesIdx]), 10) : 1;
+        const barcode = barcodeIdx >= 0 ? String((r && r[barcodeIdx]) || '').trim() : '';
         const code = codeIdx >= 0 ? String((r && r[codeIdx]) || '').trim() : '';
+        const stockRaw = stockIdx >= 0 ? parseNum(r && r[stockIdx]) : NaN;
+        const stock = Number.isFinite(stockRaw) ? stockRaw : null;
         const rawOrigin = originIdx >= 0 ? String((r && r[originIdx]) || '').trim() : '';
         let origin = rawOrigin;
         if (autoOrigin) {
-          const det = detectCountryOfOrigin({ code, name, rawOrigin });
+          const det = detectCountryOfOrigin({ code: barcode || code, name, rawOrigin });
           if (det.country) { origin = det.country; if (det.source !== 'explicit') autoOriginCount++; }
         }
         imported.push({
-          id: 'imp_' + Date.now() + '_' + i,
-          name, price: unitPrice, packQty: 1, oldPrice, origin, code,
+          id: 'imp_' + ts + '_' + i,
+          name, price: unitPrice, packQty: 1, oldPrice, origin,
+          barcode,
+          code: code || barcode,
+          stock,
           copies: Number.isFinite(copiesRaw) && copiesRaw >= 1 ? Math.min(50, copiesRaw) : 1,
           style: 'inherit',
           branch: branchIdx >= 0 ? normalizeBranchValue(r[branchIdx]) : state.branchFilter,
-          selected: true
+          selected: initialSelected
         });
       }
 
@@ -2799,28 +3137,76 @@
         showImportFeedback('Nu am găsit produse valide (verifică coloanele Denumire și Preț).', 'error');
         return;
       }
-      state.products = mode === 'replace' ? imported : [...imported, ...state.products];
+
+      if (mode === 'replace') {
+        state.products = imported;
+      } else if (mode === 'merge') {
+        const byKey = new Map();
+        state.products.forEach((p, idx) => {
+          const k1 = normalizeScanKey(p.barcode);
+          const k2 = normalizeScanKey(p.code);
+          if (k1) byKey.set(k1, idx);
+          if (k2) byKey.set(k2, idx);
+        });
+        let updated = 0, added = 0;
+        for (const item of imported) {
+          const idx = byKey.get(normalizeScanKey(item.barcode)) ?? byKey.get(normalizeScanKey(item.code));
+          if (idx !== undefined) {
+            state.products[idx] = {
+              ...state.products[idx],
+              name: item.name,
+              price: item.price,
+              oldPrice: item.oldPrice,
+              barcode: item.barcode || state.products[idx].barcode,
+              code: item.code || state.products[idx].code,
+              stock: item.stock !== null ? item.stock : state.products[idx].stock,
+              origin: item.origin || state.products[idx].origin
+            };
+            updated++;
+          } else {
+            state.products.push(item);
+            added++;
+          }
+        }
+        showProductsFeedback(`Sold actualizat: ${updated} actualizate, ${added} adăugate (total ${state.products.length} produse).`, 'success');
+      } else {
+        state.products = [...imported, ...state.products];
+      }
+
+      listRenderLimit = 100;
+      listFilterMode = 'all';
       document.getElementById('mapping-panel').classList.add('hidden');
       document.getElementById('paste-area').value = '';
       parsedRows = []; parsedSheets = [];
       saveState(); switchTab('products'); renderAll();
-      const extraOriginMsg = autoOriginCount > 0 ? ` Țara de origine a fost identificată automat pentru ${autoOriginCount} din ${imported.length} produse.` : '';
-      showImportFeedback(`Succes! Au fost importate ${imported.length} produse.${extraOriginMsg}`, 'success');
-      showProductsFeedback(`Import reușit: ${imported.length} produse.${extraOriginMsg}`, 'success');
+      const extraOriginMsg = autoOriginCount > 0 ? ` Țara detectată auto pt. ${autoOriginCount} produse.` : '';
+      const scanHint = !initialSelected ? ' Soldul e gata! Apasă „📷 Scaner Instant” ca să scanezi produse și să tipărești etichete pe loc.' : '';
+      showImportFeedback(`Succes! Au fost importate ${imported.length} produse.${extraOriginMsg}${scanHint}`, 'success');
+      if (mode !== 'merge') {
+        showProductsFeedback(`Import reușit: ${imported.length} produse în sold.${extraOriginMsg}${scanHint}`, 'success');
+      }
     }
 
     function getFilteredProducts() {
       const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
       return state.products.filter(p => {
+        if (listFilterMode === 'selected' && !p.selected) return false;
         const matchBranch = state.branchFilter === 'both' || p.branch === 'both' || p.branch === state.branchFilter;
-        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.code || '').toLowerCase().includes(q) || (p.origin || '').toLowerCase().includes(q);
+        const matchQ = !q ||
+          p.name.toLowerCase().includes(q) ||
+          (p.barcode || '').toLowerCase().includes(q) ||
+          (p.code || '').toLowerCase().includes(q) ||
+          (p.origin || '').toLowerCase().includes(q);
         return matchBranch && matchQ;
       });
     }
 
     function expandPrintableTags() {
       const tags = [];
-      state.products.filter(p => p.selected && (state.branchFilter === 'both' || p.branch === 'both' || p.branch === state.branchFilter)).forEach(p => {
+      const source = printOnlyProductId
+        ? state.products.filter(p => p.id === printOnlyProductId)
+        : state.products.filter(p => p.selected && (state.branchFilter === 'both' || p.branch === 'both' || p.branch === state.branchFilter));
+      source.forEach(p => {
         const copies = Math.max(1, parseInt(p.copies, 10) || 1);
         let branches = [];
         if (state.branchFilter === 'zelinski') branches = ['zelinski'];
@@ -2846,7 +3232,8 @@
       const bannerRight = escapeHtml(s.storeName || 'BunicaShop');
       const unitText = escapeHtml(s.unitLabel || '1 BUC');
       const currText = escapeHtml(s.currency || 'MDL');
-      const articleVal = (product.code || '').trim();
+      const articleVal = (product.code || product.barcode || '').trim();
+      const barcodeVal = (product.barcode || product.code || '').trim();
       const originVal = (product.origin && product.origin.trim()) ? product.origin.trim() : (s.defaultOrigin || '');
       const companyVal = s.showCompany && s.companyName ? s.companyName.trim() : '';
       const addressRaw = s.showAddress ? getBranchAddressText(branchKey) : '';
@@ -2879,7 +3266,7 @@
               ${s.showOrigin && originVal ? `<div class="classic-origin">Țara de origine: <strong>${escapeHtml(originVal)}</strong></div>` : ''}
             </div>
             <div class="classic-bottom">
-              ${s.showBarcode && articleVal ? `<div class="classic-barcode-block">${generateBarcodeSvg(articleVal)}<div class="classic-barcode-digits">${escapeHtml(articleVal)}</div></div>` : ''}
+              ${s.showBarcode && barcodeVal ? `<div class="classic-barcode-block">${generateBarcodeSvg(barcodeVal)}<div class="classic-barcode-digits">${escapeHtml(barcodeVal)}</div></div>` : ''}
               ${(companyVal || addressRaw) ? `<div class="classic-footer">${companyVal ? `<span class="tag-footer-company">${escapeHtml(companyVal)}</span>` : ''}${addressRaw ? `<span class="tag-footer-address">${escapeHtml(addressRaw)}</span>` : ''}</div>` : ''}
             </div>
           </article>`;
@@ -2921,9 +3308,24 @@
               ${companyVal ? `<span class="tag-footer-company">${escapeHtml(companyVal)}</span>` : ''}
               ${(addressRaw || (s.showDate && s.date)) ? `<span class="tag-footer-address">${addressRaw ? escapeHtml(addressRaw) : ''}${s.showDate && s.date ? `<span class="tag-footer-date mono">${addressRaw ? '• ' : ''}${escapeHtml(s.date)}</span>` : ''}</span>` : ''}
             </div>
-            ${s.showBarcode && articleVal ? `<div class="tag-barcode-wrap">${generateBarcodeSvg(articleVal)}</div>` : ''}
+            ${s.showBarcode && barcodeVal ? `<div class="tag-barcode-wrap">${generateBarcodeSvg(barcodeVal)}</div>` : ''}
           </div>
         </article>`;
+    }
+
+    function updateFilterPillCounts() {
+      const totalAll = state.products.length;
+      const totalSel = state.products.filter(p => p.selected).length;
+      const cAll = document.getElementById('pill-count-all');
+      const cSel = document.getElementById('pill-count-sel');
+      const scanDb = document.getElementById('scan-db-badge');
+      const scanQ = document.getElementById('scan-queue-count');
+      if (cAll) cAll.textContent = totalAll;
+      if (cSel) cSel.textContent = totalSel;
+      if (scanDb) scanDb.textContent = `${totalAll} produse în sold`;
+      if (scanQ) scanQ.textContent = totalSel;
+      document.getElementById('pill-filter-all')?.classList.toggle('active', listFilterMode === 'all');
+      document.getElementById('pill-filter-selected')?.classList.toggle('active', listFilterMode === 'selected');
     }
 
     function renderProductList() {
@@ -2931,12 +3333,15 @@
       const list = getFilteredProducts();
       const curr = escapeHtml(state.settings.currency || 'MDL');
       document.getElementById('tab-product-count').textContent = state.products.length;
+      updateFilterPillCounts();
       if (!list.length) {
-        container.innerHTML = `<div style="padding:28px 12px;text-align:center;font-size:12px;color:var(--bs-muted);border:1px dashed var(--bs-border-strong);border-radius:8px;">Niciun produs găsit. Adaugă un produs sau importă un Excel.</div>`;
+        container.innerHTML = `<div style="padding:28px 12px;text-align:center;font-size:12px;color:var(--bs-muted);border:1px dashed var(--bs-border-strong);border-radius:8px;">${listFilterMode === 'selected' ? 'Nicio etichetă selectată încă. Scanează cu <strong>Scaner Instant</strong> sau bifează produse din „Tot soldul”.' : 'Niciun produs găsit. Adaugă un produs sau importă soldul din Excel.'}</div>`;
         return;
       }
-      container.innerHTML = list.map(p => {
+      const visible = list.slice(0, listRenderLimit);
+      let html = visible.map(p => {
         const { formatted } = splitPrice(computeUnitPrice(p));
+        const showBc = p.barcode && p.barcode !== p.code;
         return `
           <div class="product-row ${state.selectedEditId === p.id ? 'is-editing' : ''}">
             <input type="checkbox" data-toggle-id="${p.id}" ${p.selected ? 'checked' : ''} style="accent-color:var(--bs-accent);width:15px;height:15px;cursor:pointer;flex-shrink:0;" />
@@ -2945,7 +3350,9 @@
               <div class="product-row-meta">
                 <strong class="tabular" style="color:var(--bs-text);">${formatted} ${curr} / 1 buc</strong>
                 ${p.packQty > 1 ? `<span>(${p.price}/${p.packQty} buc)</span>` : ''}
-                ${p.code ? `<span class="mono">Art: ${escapeHtml(p.code)}</span>` : ''}
+                ${p.barcode ? `<span class="mono" style="color:#0f766e;">EAN: ${escapeHtml(p.barcode)}</span>` : ''}
+                ${p.code && (!p.barcode || showBc) ? `<span class="mono">Art: ${escapeHtml(p.code)}</span>` : ''}
+                ${p.stock !== null && p.stock !== undefined ? `<span>Sold: <strong>${p.stock}</strong></span>` : ''}
                 <span class="chip">${getBranchShortLabel(p.branch)}</span>
                 ${p.copies > 1 ? `<strong>×${p.copies}</strong>` : ''}
               </div>
@@ -2956,12 +3363,19 @@
             </div>
           </div>`;
       }).join('');
+      if (list.length > visible.length) {
+        const rem = list.length - visible.length;
+        html += `<button type="button" id="btn-list-load-more" class="list-more-btn">Afișează încă ${Math.min(150, rem)} produse (${visible.length} din ${list.length} afișate — căutarea &amp; scanarea caută în toate ${state.products.length})</button>`;
+      }
+      container.innerHTML = html;
     }
 
-    function renderPreview() {
+    const PREVIEW_CAP = 120;
+    function renderPreview(forceFull = false) {
       const sheet = document.getElementById('a4-sheet');
       const grid = document.getElementById('tags-grid');
       const emptyEl = document.getElementById('empty-preview');
+      const capBanner = document.getElementById('preview-cap-banner');
       const tags = expandPrintableTags();
       sheet.className = `a4-sheet-preview size-${state.sizePreset} ${state.settings.showCutlines ? 'cut-guides' : 'no-cut-guides'}`;
       grid.className = `grid-size-${state.sizePreset}`;
@@ -2969,9 +3383,24 @@
       const pages = Math.max(1, Math.ceil(tags.length / (PER_PAGE[state.sizePreset] || 12)));
       document.getElementById('page-estimate').textContent = `${tags.length} etichete • ${pages} ${pages === 1 ? 'pagină' : 'pagini'} A4`;
       document.getElementById('active-branch-summary').textContent = `Filială activă: ${getBranchShortLabel(state.branchFilter)}`;
-      if (!tags.length) { grid.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+      updateFilterPillCounts();
+      if (!tags.length) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        if (capBanner) capBanner.classList.add('hidden');
+        return;
+      }
       emptyEl.classList.add('hidden');
-      grid.innerHTML = tags.map(t => renderShelfTagHtml(t.product, t.branchKey)).join('');
+      const renderSlice = (!forceFull && tags.length > PREVIEW_CAP) ? tags.slice(0, PREVIEW_CAP) : tags;
+      if (capBanner) {
+        if (!forceFull && tags.length > PREVIEW_CAP) {
+          capBanner.innerHTML = `<span>⚡ Afișate primele ${PREVIEW_CAP} din <strong>${tags.length}</strong> etichete pt. viteză maximă. La <strong>Imprimă / PDF</strong> se tipăresc toate ${tags.length}.</span>`;
+          capBanner.classList.remove('hidden');
+        } else {
+          capBanner.classList.add('hidden');
+        }
+      }
+      grid.innerHTML = renderSlice.map(t => renderShelfTagHtml(t.product, t.branchKey)).join('');
     }
 
     function syncControls() {
@@ -3086,8 +3515,9 @@
     function runFormOriginDetect(force = false) {
       if (!force && originManuallyEdited) return;
       const name = document.getElementById('f-name').value.trim();
+      const barcode = (document.getElementById('f-barcode')?.value || '').trim();
       const code = document.getElementById('f-code').value.trim();
-      const det = detectCountryOfOrigin({ code, name });
+      const det = detectCountryOfOrigin({ code: barcode || code, name });
       const originInput = document.getElementById('f-origin');
       if (det.country) { originInput.value = det.country; originManuallyEdited = false; setOriginHint(`✓ Auto: ${det.country}${det.detail ? ` (${det.detail})` : ''}`); }
       else if (force) setOriginHint('Nu s-a recunoscut automat — completează manual sau lasă implicit.', true);
@@ -3114,6 +3544,7 @@
       document.getElementById('f-pack').value = p.packQty || 1;
       document.getElementById('f-old-price').value = p.oldPrice ?? '';
       document.getElementById('f-origin').value = p.origin || '';
+      if (document.getElementById('f-barcode')) document.getElementById('f-barcode').value = p.barcode || '';
       document.getElementById('f-code').value = p.code || '';
       document.getElementById('f-copies').value = p.copies || 1;
       document.getElementById('f-style').value = p.style || 'inherit';
@@ -3143,6 +3574,342 @@
       renderProductList(); renderPreview();
     }
 
+    /* ============================================================
+       INSTANT STORE BARCODE SCANNER (CAMERA + OFFLINE EAN-13 + USB)
+       ============================================================ */
+    const scanState = {
+      stream: null,
+      rafId: null,
+      detector: null,
+      canvas: null,
+      ctx: null,
+      lastCode: '',
+      lastAt: 0,
+      lastFoundId: null
+    };
+
+    function playScanBeep(ok = true) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = ok ? 'sine' : 'triangle';
+        osc.frequency.value = ok ? 1046 : 330;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close().catch(() => {}); }, ok ? 95 : 180);
+      } catch {}
+    }
+
+    // Pure-JS 100% offline EAN-13 scanline decoder fallback (for iPhone Safari / Firefox / Desktop webcams without native BarcodeDetector)
+    const EAN_L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+    const EAN_G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+    const EAN_R = ['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
+    const EAN_FIRST = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+    function decodeEan13Runs(runs, startIdx) {
+      if (startIdx + 59 > runs.length) return null;
+      const g1 = (runs[startIdx] + runs[startIdx + 1] + runs[startIdx + 2]) / 3;
+      if (g1 < 1) return null;
+      if (Math.abs(runs[startIdx] - g1) > g1 * 0.65 || Math.abs(runs[startIdx + 1] - g1) > g1 * 0.65 || Math.abs(runs[startIdx + 2] - g1) > g1 * 0.65) return null;
+      const matchDigit = (r0, r1, r2, r3, tables) => {
+        const u = (r0 + r1 + r2 + r3) / 7;
+        if (u < 0.7) return null;
+        const w = [r0 / u, r1 / u, r2 / u, r3 / u];
+        let best = null, bestErr = 1.45;
+        for (const [kind, tbl] of tables) {
+          for (let d = 0; d < 10; d++) {
+            const p = tbl[d];
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, seg = 0;
+            for (let k = 0; k < 7; k++) {
+              if (k > 0 && p[k] !== p[k - 1]) seg++;
+              if (seg === 0) b0++; else if (seg === 1) b1++; else if (seg === 2) b2++; else b3++;
+            }
+            const err = Math.abs(w[0] - b0) + Math.abs(w[1] - b1) + Math.abs(w[2] - b2) + Math.abs(w[3] - b3);
+            if (err < bestErr) { bestErr = err; best = { d, kind }; }
+          }
+        }
+        return best;
+      };
+      let idx = startIdx + 3, parity = '', digits = '';
+      for (let i = 0; i < 6; i++) {
+        const m = matchDigit(runs[idx], runs[idx + 1], runs[idx + 2], runs[idx + 3], [['L', EAN_L], ['G', EAN_G]]);
+        if (!m) return null;
+        parity += m.kind; digits += m.d; idx += 4;
+      }
+      const firstDigit = EAN_FIRST.indexOf(parity);
+      if (firstDigit < 0) return null;
+      // center guard 1-1-1-1-1
+      const cg = (runs[idx] + runs[idx + 1] + runs[idx + 2] + runs[idx + 3] + runs[idx + 4]) / 5;
+      if (cg < 0.8) return null;
+      for (let k = 0; k < 5; k++) if (Math.abs(runs[idx + k] - cg) > cg * 0.75) return null;
+      idx += 5;
+      for (let i = 0; i < 6; i++) {
+        const m = matchDigit(runs[idx], runs[idx + 1], runs[idx + 2], runs[idx + 3], [['R', EAN_R]]);
+        if (!m) return null;
+        digits += m.d; idx += 4;
+      }
+      const full = String(firstDigit) + digits;
+      return isValidEanCheckDigit(full) ? full : null;
+    }
+    function detectEan13FromVideoCanvas(video) {
+      const vw = video.videoWidth || 640, vh = video.videoHeight || 360;
+      if (!vw || !vh) return null;
+      const w = Math.min(640, vw), h = Math.round((vh / vw) * w);
+      if (!scanState.canvas) { scanState.canvas = document.createElement('canvas'); scanState.ctx = scanState.canvas.getContext('2d', { willReadFrequently: true }); }
+      if (scanState.canvas.width !== w || scanState.canvas.height !== h) { scanState.canvas.width = w; scanState.canvas.height = h; }
+      scanState.ctx.drawImage(video, 0, 0, w, h);
+      const scanYs = [0.5, 0.44, 0.56, 0.38, 0.62];
+      for (const frac of scanYs) {
+        const y = Math.floor(h * frac);
+        const img = scanState.ctx.getImageData(0, y, w, 1).data;
+        const lum = new Uint8Array(w);
+        let sum = 0;
+        for (let x = 0; x < w; x++) {
+          const v = (img[x * 4] * 77 + img[x * 4 + 1] * 150 + img[x * 4 + 2] * 29) >> 8;
+          lum[x] = v; sum += v;
+        }
+        const avg = sum / w;
+        const runs = [];
+        let curDark = lum[0] < avg * 0.92, len = 1;
+        for (let x = 1; x < w; x++) {
+          const isDark = lum[x] < avg * 0.92;
+          if (isDark === curDark) len++;
+          else { runs.push({ dark: curDark, len }); curDark = isDark; len = 1; }
+        }
+        runs.push({ dark: curDark, len });
+        if (runs.length < 60) continue;
+        const lens = runs.map(r => r.len);
+        for (let i = 0; i <= runs.length - 59; i++) {
+          if (!runs[i].dark) continue;
+          const hit = decodeEan13Runs(lens, i);
+          if (hit) return hit;
+        }
+        // Try reversed scanline (upside-down barcode)
+        const revLens = lens.slice().reverse();
+        const revDark = runs.map(r => r.dark).reverse();
+        for (let i = 0; i <= revLens.length - 59; i++) {
+          if (!revDark[i]) continue;
+          const hit = decodeEan13Runs(revLens, i);
+          if (hit) return hit;
+        }
+      }
+      return null;
+    }
+
+    function openScannerModal() {
+      document.getElementById('scan-input').value = '';
+      document.getElementById('scan-result').classList.add('hidden');
+      document.getElementById('scan-status-text').textContent = 'Gata de scanare (Cameră sau cititor USB/Bluetooth)…';
+      updateFilterPillCounts();
+      document.getElementById('scanner-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('scan-input')?.focus(), 60);
+    }
+    function closeScannerModal() {
+      stopScannerCamera();
+      document.getElementById('scanner-modal').classList.add('hidden');
+    }
+    async function startScannerCamera() {
+      const statusEl = document.getElementById('scan-status-text');
+      const video = document.getElementById('scan-video');
+      const ph = document.getElementById('scan-cam-placeholder');
+      const aim = document.getElementById('scan-aim-line');
+      const stopBtn = document.getElementById('btn-stop-cam');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'Camera nu este disponibilă aici (necesită HTTPS). Folosiți cititorul USB/Bluetooth sau introduceți codul.';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        scanState.stream = stream;
+        video.srcObject = stream;
+        await video.play();
+        video.classList.remove('hidden');
+        ph.classList.add('hidden');
+        aim.classList.remove('hidden');
+        stopBtn.classList.remove('hidden');
+        if ('BarcodeDetector' in window) {
+          try {
+            scanState.detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'itf', 'qr_code'] });
+            statusEl.textContent = 'Cameră activă (Scanare rapidă nativă) — îndreptați spre codul de bare…';
+          } catch {
+            scanState.detector = null;
+            statusEl.textContent = 'Cameră activă (Decodor EAN-13 offline) — centrați linia roșie pe codul de bare…';
+          }
+        } else {
+          scanState.detector = null;
+          statusEl.textContent = 'Cameră activă (Decodor EAN-13 offline) — centrați linia roșie pe codul de bare…';
+        }
+        scanCameraTick();
+      } catch (err) {
+        statusEl.textContent = `Acces cameră blocat (${err.message || err}). Folosiți cititorul USB/Bluetooth sau introduceți codul.`;
+      }
+    }
+    function stopScannerCamera() {
+      if (scanState.rafId) { cancelAnimationFrame(scanState.rafId); scanState.rafId = null; }
+      if (scanState.stream) { scanState.stream.getTracks().forEach(t => t.stop()); scanState.stream = null; }
+      const video = document.getElementById('scan-video');
+      if (video) { video.srcObject = null; video.classList.add('hidden'); }
+      document.getElementById('scan-cam-placeholder')?.classList.remove('hidden');
+      document.getElementById('scan-aim-line')?.classList.add('hidden');
+      document.getElementById('btn-stop-cam')?.classList.add('hidden');
+    }
+    async function scanCameraTick() {
+      const video = document.getElementById('scan-video');
+      if (!scanState.stream || !video) return;
+      try {
+        if (video.readyState >= 2) {
+          let detectedCode = null;
+          if (scanState.detector) {
+            const codes = await scanState.detector.detect(video);
+            if (codes && codes.length) detectedCode = String(codes[0].rawValue || '').trim();
+          } else {
+            detectedCode = detectEan13FromVideoCanvas(video);
+          }
+          if (detectedCode) {
+            const now = Date.now();
+            if (detectedCode !== scanState.lastCode || now - scanState.lastAt > 2000) {
+              scanState.lastCode = detectedCode;
+              scanState.lastAt = now;
+              processStoreScan(detectedCode);
+            }
+          }
+        }
+      } catch {}
+      if (scanState.stream) scanState.rafId = requestAnimationFrame(scanCameraTick);
+    }
+
+    function printSingleTag(productId) {
+      const p = state.products.find(x => x.id === productId);
+      if (!p) return;
+      printOnlyProductId = productId;
+      renderPreview(true);
+      setTimeout(() => window.print(), 80);
+    }
+
+    function renderScanResultCard(product, scannedCode, autoAddedMsg = '') {
+      const box = document.getElementById('scan-result');
+      const curr = escapeHtml(state.settings.currency || 'MDL');
+      box.classList.remove('hidden');
+      if (!product) {
+        box.innerHTML = `
+          <div class="scan-result-card not-found">
+            <div style="font-weight:800;font-size:13px;color:#92400e;">Codul <span class="mono">${escapeHtml(scannedCode)}</span> nu a fost găsit în soldul încărcat (${state.products.length} produse)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-scan-create-new" class="btn btn-primary btn-sm" style="flex:1;">+ Creează produs nou cu acest cod</button>
+            </div>
+          </div>`;
+        document.getElementById('btn-scan-create-new').addEventListener('click', () => {
+          closeScannerModal();
+          resetForm();
+          switchTab('products');
+          setMobileView('editor');
+          if (document.getElementById('f-barcode')) document.getElementById('f-barcode').value = scannedCode;
+          document.getElementById('f-code').value = scannedCode;
+          runFormOriginDetect(true);
+          document.getElementById('f-name').focus();
+        });
+        return;
+      }
+      scanState.lastFoundId = product.id;
+      const { formatted } = splitPrice(computeUnitPrice(product));
+      box.innerHTML = `
+        <div class="scan-result-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div style="min-width:0;">
+              <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:#15803d;">✓ Găsit în sold ${autoAddedMsg ? `• ${escapeHtml(autoAddedMsg)}` : ''}</div>
+              <div style="font-weight:800;font-size:14px;line-height:1.25;margin-top:2px;">${escapeHtml(product.name)}</div>
+              <div style="font-size:11px;color:var(--bs-muted);display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;">
+                ${product.barcode ? `<span class="mono">EAN: ${escapeHtml(product.barcode)}</span>` : ''}
+                ${product.code && product.code !== product.barcode ? `<span class="mono">Art: ${escapeHtml(product.code)}</span>` : ''}
+                ${product.origin ? `<span>Origine: <strong>${escapeHtml(product.origin)}</strong></span>` : ''}
+                ${product.stock !== null && product.stock !== undefined ? `<span>Sold: <strong>${product.stock}</strong></span>` : ''}
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div class="scan-price-big tabular">${formatted}</div>
+              <div style="font-size:11px;font-weight:800;color:var(--bs-muted);">${curr} / 1 buc</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <input id="scan-quick-price" class="input tabular" type="text" inputmode="decimal" value="${escapeHtml(String(product.price))}" style="width:110px;font-weight:800;" title="Modifică prețul pe loc" />
+            <button type="button" id="btn-scan-save-price" class="btn btn-sm">Salvează preț</button>
+            <button type="button" id="btn-scan-add-copy" class="btn btn-sm">+1 Copie (${product.copies || 1})</button>
+            <button type="button" id="btn-scan-toggle-sel" class="btn btn-sm">${product.selected ? '✓ În tipar' : '+ Adaugă la tipar'}</button>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="btn-scan-print-one" class="btn btn-primary btn-sm" style="flex:1;">🖨️ Tipărește DOAR această etichetă</button>
+            <button type="button" id="btn-scan-edit-full" class="btn btn-sm">✏️ Editează complet</button>
+          </div>
+        </div>`;
+
+      document.getElementById('btn-scan-save-price').addEventListener('click', () => {
+        const np = parseNum(document.getElementById('scan-quick-price').value);
+        if (!Number.isFinite(np) || np <= 0) return;
+        product.price = np;
+        product.selected = true;
+        saveState(); renderAll();
+        renderScanResultCard(product, scannedCode, 'Preț actualizat ✓');
+      });
+      document.getElementById('btn-scan-add-copy').addEventListener('click', () => {
+        product.selected = true;
+        product.copies = Math.min(50, (parseInt(product.copies, 10) || 1) + 1);
+        saveState(); renderAll();
+        renderScanResultCard(product, scannedCode, `Copii: ×${product.copies}`);
+      });
+      document.getElementById('btn-scan-toggle-sel').addEventListener('click', () => {
+        product.selected = !product.selected;
+        saveState(); renderAll();
+        renderScanResultCard(product, scannedCode, product.selected ? 'Adăugat în coada de tipar' : 'Scos din coadă');
+      });
+      document.getElementById('btn-scan-print-one').addEventListener('click', () => {
+        printSingleTag(product.id);
+      });
+      document.getElementById('btn-scan-edit-full').addEventListener('click', () => {
+        closeScannerModal();
+        startEditProduct(product.id);
+        setMobileView('editor');
+      });
+    }
+
+    function processStoreScan(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) return;
+      const found = findProductByScanCode(code);
+      if (!found) {
+        playScanBeep(false);
+        renderScanResultCard(null, code);
+        return;
+      }
+      playScanBeep(true);
+      const autoAdd = document.getElementById('scan-auto-add')?.checked !== false;
+      let msg = '';
+      if (autoAdd) {
+        if (!found.selected) {
+          found.selected = true;
+          msg = 'Adăugat automat la tipar';
+        } else {
+          msg = `Deja în tipar (×${found.copies || 1})`;
+        }
+        saveState();
+        renderAll();
+      }
+      renderScanResultCard(found, code, msg);
+    }
+
+    window.openStoreScanner = openScannerModal;
+
+    /* ============================================================
+       EVENT LISTENERS & BOOTSTRAP
+       ============================================================ */
     document.querySelectorAll('.branch-btn').forEach(btn => btn.addEventListener('click', () => {
       state.branchFilter = btn.dataset.branchFilter;
       if (!state.selectedEditId) document.getElementById('f-branch').value = state.branchFilter;
@@ -3153,8 +3920,45 @@
     }));
     document.getElementById('size-select').addEventListener('change', (e) => { state.sizePreset = e.target.value; saveState(); renderAll(); });
     document.querySelectorAll('.studio-tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+    document.getElementById('btn-open-scanner').addEventListener('click', openScannerModal);
+    document.getElementById('btn-close-scanner').addEventListener('click', closeScannerModal);
+    document.getElementById('btn-start-cam').addEventListener('click', startScannerCamera);
+    document.getElementById('btn-stop-cam').addEventListener('click', stopScannerCamera);
+    document.getElementById('scan-manual-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('scan-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      processStoreScan(val);
+      inp.value = '';
+      inp.focus();
+    });
+    document.getElementById('btn-scan-clear-queue').addEventListener('click', () => {
+      state.products.forEach(p => { p.selected = false; });
+      saveState(); renderAll();
+      showProductsFeedback('Coada de tipar a fost golită (tot soldul rămâne încărcat pentru scanare).', 'info');
+    });
+    document.getElementById('btn-scan-print-queue').addEventListener('click', () => {
+      printOnlyProductId = null;
+      renderPreview(true);
+      setTimeout(() => window.print(), 80);
+    });
+
     document.getElementById('btn-quick-import').addEventListener('click', () => { switchTab('excel'); setMobileView('editor'); });
-    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    document.getElementById('btn-print').addEventListener('click', () => {
+      printOnlyProductId = null;
+      renderPreview(true);
+      setTimeout(() => window.print(), 60);
+    });
+    window.addEventListener('beforeprint', () => { renderPreview(true); });
+    window.addEventListener('afterprint', () => {
+      if (printOnlyProductId) {
+        printOnlyProductId = null;
+        renderPreview(false);
+      } else if (expandPrintableTags().length > PREVIEW_CAP) {
+        renderPreview(false);
+      }
+    });
     document.getElementById('btn-theme').addEventListener('click', () => { state.darkTheme = !state.darkTheme; saveState(); syncControls(); });
 
     document.getElementById('btn-share-app').addEventListener('click', () => {
@@ -3185,6 +3989,7 @@
     document.getElementById('f-price').addEventListener('input', updateUnitCalcHint);
     document.getElementById('f-pack').addEventListener('input', updateUnitCalcHint);
     document.getElementById('f-name').addEventListener('input', () => runFormOriginDetect(false));
+    document.getElementById('f-barcode')?.addEventListener('input', () => runFormOriginDetect(false));
     document.getElementById('f-code').addEventListener('input', () => runFormOriginDetect(false));
     document.getElementById('f-origin').addEventListener('input', () => {
       originManuallyEdited = document.getElementById('f-origin').value.trim().length > 0;
@@ -3199,10 +4004,11 @@
       const packQty = Math.max(1, parseInt(document.getElementById('f-pack').value, 10) || 1);
       const oldRaw = parseNum(document.getElementById('f-old-price').value);
       const oldPrice = Number.isFinite(oldRaw) && oldRaw > 0 ? oldRaw : null;
-      const code = document.getElementById('f-code').value.trim();
+      const barcode = (document.getElementById('f-barcode')?.value || '').trim();
+      const code = document.getElementById('f-code').value.trim() || barcode;
       let origin = document.getElementById('f-origin').value.trim();
       if (!origin) {
-        const autoDet = detectCountryOfOrigin({ code, name });
+        const autoDet = detectCountryOfOrigin({ code: barcode || code, name });
         if (autoDet.country) origin = autoDet.country;
       }
       const copies = Math.max(1, Math.min(50, parseInt(document.getElementById('f-copies').value, 10) || 1));
@@ -3212,14 +4018,19 @@
       if (!name || !Number.isFinite(price) || price <= 0) return;
       if (editId) {
         const idx = state.products.findIndex(p => p.id === editId);
-        if (idx !== -1) state.products[idx] = { ...state.products[idx], name, price, packQty, oldPrice, origin, code, copies, style, branch };
+        if (idx !== -1) state.products[idx] = { ...state.products[idx], name, price, packQty, oldPrice, origin, barcode, code, copies, style, branch };
       } else {
-        state.products.unshift({ id: 'p_' + Date.now(), name, price, packQty, oldPrice, origin, code, copies, style, branch, selected: true });
+        state.products.unshift({ id: 'p_' + Date.now(), name, price, packQty, oldPrice, origin, barcode, code, copies, style, branch, selected: true });
       }
       saveState(); resetForm();
     });
 
     document.getElementById('product-list').addEventListener('click', (e) => {
+      if (e.target.closest('#btn-list-load-more')) {
+        listRenderLimit += 150;
+        renderProductList();
+        return;
+      }
       const delBtn = e.target.closest('[data-delete-id]');
       if (delBtn) {
         state.products = state.products.filter(p => p.id !== delBtn.dataset.deleteId);
@@ -3236,17 +4047,25 @@
       if (ed) startEditProduct(ed.dataset.editId);
     });
 
+    document.getElementById('pill-filter-all').addEventListener('click', () => { listFilterMode = 'all'; listRenderLimit = 100; renderProductList(); });
+    document.getElementById('pill-filter-selected').addEventListener('click', () => { listFilterMode = 'selected'; listRenderLimit = 100; renderProductList(); });
+    document.getElementById('btn-deselect-all').addEventListener('click', () => {
+      state.products.forEach(p => { p.selected = false; });
+      saveState(); renderAll();
+      showProductsFeedback('Toate etichetele au fost debifate (soldul rămâne încărcat pentru Scaner Instant).', 'info');
+    });
+
     document.getElementById('tags-grid').addEventListener('click', (e) => {
       const card = e.target.closest('[data-edit-tag]');
       if (card) { startEditProduct(card.dataset.editTag); setMobileView('editor'); }
     });
 
-    document.getElementById('search-input').addEventListener('input', renderProductList);
+    document.getElementById('search-input').addEventListener('input', () => { listRenderLimit = 100; renderProductList(); });
     document.getElementById('btn-auto-origin').addEventListener('click', () => {
       if (!state.products.length) return;
       let detectedCount = 0;
       state.products.forEach(p => {
-        const det = detectCountryOfOrigin({ code: p.code, name: p.name });
+        const det = detectCountryOfOrigin({ code: p.barcode || p.code, name: p.name });
         if (det.country) { p.origin = det.country; detectedCount++; }
       });
       saveState(); renderAll();
@@ -3265,25 +4084,25 @@
 
     document.getElementById('btn-download-template').addEventListener('click', () => {
       const curr = state.settings.currency || 'MDL';
-      downloadXlsx('Model_Import_Produse_BunicaShop.xlsx',
-        ['Denumire produs', 'Articol / Cod', `Pret (${curr})`, 'Buc/ambalaj', 'Pret vechi', 'Tara de origine', 'Magazin', 'Copii'],
+      downloadXlsx('Model_Import_Sold_BunicaShop.xlsx',
+        ['Denumire produs', 'Cod de bare (EAN)', 'Articol', `Pret (${curr})`, 'Sold', 'Buc/ambalaj', 'Pret vechi', 'Tara de origine', 'Magazin', 'Copii'],
         [
-          ['Lapte pasteurizat JLC 2,5% 1 L', '4840022001014', 22, 1, 26, 'Republica Moldova', 'Ambele', 1],
-          ['Apa minerala Dorna Carbogazoasa 1,5 L', '5941199002418', 14, 1, 19, 'Romania', 'Zelinski', 1],
-          ['Ciocolata Bucuria 90 g (bax 12 buc)', '4840014003811', 228, 12, '', 'Republica Moldova', 'Testemitanu', 1],
-          ['Paste Barilla Spaghetti Nr.5 500 g', '8076800195057', 38, 1, '', '', 'Ambele', 1],
-          ['Bomboane Roshen Konafetto 200 g', 'ART-205', 45, 1, 52, '', 'Ambele', 1],
-          ['Ulei floarea-soarelui Floris rafinat 1 L', '4840147000125', 33, 1, '', 'Republica Moldova', 'Ambele', 2]
+          ['Lapte pasteurizat JLC 2,5% 1 L', '4840022001014', 'ART-101', 22, 45, 1, 26, 'Republica Moldova', 'Ambele', 1],
+          ['Apa minerala Dorna Carbogazoasa 1,5 L', '5941199002418', 'ART-102', 14, 120, 1, 19, 'Romania', 'Zelinski', 1],
+          ['Ciocolata Bucuria 90 g (bax 12 buc)', '4840014003811', 'ART-103', 228, 18, 12, '', 'Republica Moldova', 'Testemitanu', 1],
+          ['Paste Barilla Spaghetti Nr.5 500 g', '8076800195057', 'ART-104', 38, 32, 1, '', '', 'Ambele', 1],
+          ['Bomboane Roshen Konafetto 200 g', '4823077615290', 'ART-205', 45, 25, 1, 52, '', 'Ambele', 1],
+          ['Ulei floarea-soarelui Floris rafinat 1 L', '4840147000125', 'ART-106', 33, 60, 1, '', 'Republica Moldova', 'Ambele', 2]
         ]);
     });
 
     document.getElementById('btn-export-xlsx').addEventListener('click', () => {
       const curr = state.settings.currency || 'MDL';
       downloadXlsx(`preturi_bunicashop_${state.settings.date.replace(/\./g, '-')}.xlsx`,
-        ['Denumire produs', 'Articol / Cod', `Pret / 1 buc (${curr})`, 'Buc/ambalaj', 'Pret vechi', 'Tara de origine', 'Magazin', 'Copii'],
+        ['Denumire produs', 'Cod de bare (EAN)', 'Articol', `Pret / 1 buc (${curr})`, 'Sold', 'Buc/ambalaj', 'Pret vechi', 'Tara de origine', 'Magazin', 'Copii'],
         state.products.map(p => [
-          p.name, p.code || '', state.settings.showBani ? Number(computeUnitPrice(p).toFixed(2)) : Math.round(computeUnitPrice(p)),
-          1, p.oldPrice ?? '', p.origin || state.settings.defaultOrigin || '', getBranchShortLabel(p.branch), p.copies || 1
+          p.name, p.barcode || '', p.code || '', state.settings.showBani ? Number(computeUnitPrice(p).toFixed(2)) : Math.round(computeUnitPrice(p)),
+          p.stock ?? '', 1, p.oldPrice ?? '', p.origin || state.settings.defaultOrigin || '', getBranchShortLabel(p.branch), p.copies || 1
         ]));
     });
 
@@ -3350,6 +4169,17 @@
     });
 
     renderAll();
+
+    // Hydrate large full-stock catalog from IndexedDB if stored there
+    if (state.productsInIdb || state.products.length === 0) {
+      idbLoadProducts().then(prods => {
+        if (Array.isArray(prods) && prods.length > 0) {
+          state.products = prods;
+          rebuildBarcodeIndex();
+          renderAll();
+        }
+      });
+    }
   })();
   </script>
 </body>

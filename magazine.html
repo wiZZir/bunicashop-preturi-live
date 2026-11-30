@@ -1514,6 +1514,11 @@
               <span>Identifică automat țara de origine (din cod EAN, brand sau denumire)</span>
             </label>
 
+            <label class="toggle-item" style="background:var(--bs-card);margin:0;">
+              <input id="map-only-in-stock" type="checkbox">
+              <span>Importă doar produsele cu Sold &gt; 0 (în stoc)</span>
+            </label>
+
             <div id="mapped-result-preview" style="padding:8px 10px;border-radius:8px;background:var(--bs-card);border:1px solid var(--bs-border);font-size:12px;"></div>
             <div id="mapping-preview-table" class="preview-table-wrap"></div>
 
@@ -1912,6 +1917,7 @@
         const keys = [];
         if (p.barcode) keys.push(p.barcode);
         if (p.code) keys.push(p.code);
+        if (p.altCode) keys.push(p.altCode);
         for (const raw of keys) {
           const k = normalizeScanKey(raw);
           if (!k) continue;
@@ -1933,12 +1939,14 @@
       if (digits.length >= 6) {
         if (barcodeIndex.has(digits)) return barcodeIndex.get(digits);
         const noZero = digits.replace(/^0+/, '');
+        if (noZero.length >= 6 && barcodeIndex.has(noZero)) barcodeIndex.set(noZero, barcodeIndex.get(noZero));
         if (noZero.length >= 6 && barcodeIndex.has(noZero)) return barcodeIndex.get(noZero);
       }
       // Fallback exact/partial match
       return state.products.find(p =>
         normalizeScanKey(p.barcode) === k ||
         normalizeScanKey(p.code) === k ||
+        normalizeScanKey(p.altCode) === k ||
         (digits.length >= 6 && (String(p.barcode || '').includes(digits) || String(p.code || '').includes(digits)))
       ) || state.products.find(p => String(p.name || '').toLowerCase().includes(k)) || null;
     }
@@ -2681,7 +2689,7 @@
 
     const HEADER_PATTERNS = {
       name: [/denumir/, /produs/, /nomencl/, /marfa/, /descrier/, /poziti/, /titlu/, /nume/, /name/, /product/, /item/, /title/, /desc/, /наимен/, /товар/, /номенкл/, /назван/, /позиц/, /тмц/, /продукт/, /описан/],
-      price: [/pret.*mdl/, /цена.*mdl/, /\bmdl\b/, /pret.*lei/, /\blei\b/, /pret.*vanz/, /pret.*raft/, /pret.*final/, /pret.*unic/, /pret.*buc/, /pret.*tva/, /цена.*розн/, /розн.*цена/, /розн/, /отпуск/, /цена.*ндс/, /pret/, /price/, /цена/, /прайс/, /стоим/, /cost/, /suma/, /valoar/],
+      price: [/pret.*mdl/, /pret[,\s]*l\.?$/, /цена.*mdl/, /\bmdl\b/, /pret.*lei/, /\blei\b/, /pret.*vanz/, /pret.*raft/, /pret.*final/, /pret.*unic/, /pret.*buc/, /pret.*tva/, /цена.*розн/, /розн.*цена/, /розн/, /отпуск/, /цена.*ндс/, /pret/, /price/, /цена/, /прайс/, /стоим/, /suma/, /valoar/],
       oldPrice: [/vechi/, /\bold\b/, /anterior/, /старая/, /reduc/, /promo/],
       barcode: [/cod.*bar/, /cod\s*bare/, /barcode/, /\bean\b/, /ean13/, /ean-13/, /gtin/, /штрих/, /баркод/, /\bbare\b/],
       code: [/articol/, /^art\.?\b/, /артик/, /^арт\.?\b/, /\bsku\b/, /^cod\b/, /\bcod\b/, /\bкод\b/],
@@ -2691,7 +2699,77 @@
       branch: [/filial/, /adres/, /magaz/, /store/, /branch/, /магазин/, /адрес/],
       copies: [/copii/, /exempl/, /tipar/, /copies/]
     };
-    const NON_RETAIL_PRICE_HEADER = /vechi|old|anterior|старая|achizit|intrar|закуп|себест|\beur\b|\busd\b|\bron\b/i;
+    const NON_RETAIL_PRICE_HEADER = /vechi|\bold\b|anterior|старая|achizit|intrar|de\s*cost|pret.*cost|\bcost\b|%|закуп|себест|\beur\b|\busd\b|\bron\b/i;
+
+    function normalizeHierarchicalSheet(rows) {
+      if (!Array.isArray(rows) || rows.length < 3) return { rows, treeNormalized: false, skippedGroups: 0 };
+      let headerIdx = -1, nameStart = -1, nameEnd = -1, tipIdx = -1;
+      for (let r = 0; r < Math.min(12, rows.length); r++) {
+        const row = rows[r] || [];
+        const norm = row.map(normHeaderText);
+        const nIdx = norm.findIndex(h => /denumir|номенклатур|наименован/.test(h));
+        if (nIdx === -1) continue;
+        let end = nIdx;
+        while (end + 1 < norm.length && end + 1 <= nIdx + 6 && norm[end + 1] === '') end++;
+        if (end > nIdx) {
+          headerIdx = r; nameStart = nIdx; nameEnd = end;
+          tipIdx = norm.findIndex(h => /^tip$|^тип$/.test(h));
+          break;
+        }
+      }
+      if (headerIdx === -1) return { rows, treeNormalized: false, skippedGroups: 0 };
+
+      let indentedHits = 0;
+      for (let r = headerIdx + 1; r < Math.min(rows.length, headerIdx + 60); r++) {
+        const row = rows[r] || [];
+        if (!String(row[nameStart] || '').trim()) {
+          for (let c = nameStart + 1; c <= nameEnd; c++) {
+            if (String(row[c] || '').trim()) { indentedHits++; break; }
+          }
+        }
+      }
+      if (indentedHits < 2) return { rows, treeNormalized: false, skippedGroups: 0 };
+
+      const colCount = rows[headerIdx].length;
+      const out = [];
+      for (let r = 0; r <= headerIdx; r++) {
+        const copy = rows[r].slice();
+        while (copy.length < colCount) copy.push('');
+        copy.push(r === headerIdx ? 'Grup / Categorie' : '');
+        out.push(copy);
+      }
+      const groupStack = [];
+      let skippedGroups = 0;
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        if (!row) continue;
+        let foundCol = -1, foundTxt = '';
+        for (let c = nameStart; c <= nameEnd; c++) {
+          const t = String(row[c] || '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+          if (t) { foundCol = c; foundTxt = t; break; }
+        }
+        const tip = tipIdx >= 0 ? normHeaderText(row[tipIdx]) : '';
+        if (tip === 'grup' || tip === 'группа' || tip === 'group') {
+          if (foundCol >= 0) {
+            const lvl = foundCol - nameStart;
+            groupStack[lvl] = foundTxt;
+            groupStack.length = lvl + 1;
+          }
+          skippedGroups++;
+          continue;
+        }
+        if (!foundTxt && row.every(v => !String(v || '').trim())) continue;
+        const copy = row.slice();
+        while (copy.length < colCount) copy.push('');
+        if (foundTxt) {
+          copy[nameStart] = foundTxt;
+          for (let c = nameStart + 1; c <= nameEnd; c++) copy[c] = '';
+        }
+        copy.push(groupStack.filter(Boolean).join(' / '));
+        out.push(copy);
+      }
+      return { rows: out, treeNormalized: true, skippedGroups };
+    }
 
     function detectHeaderRow(rows) {
       let bestRow = -1, bestScore = 0;
@@ -2757,7 +2835,7 @@
     }
 
     function autoDetectMapping(rows) {
-      if (!rows.length) return { headerRowIdx: -1, dataStartRow: 0, nameIdx: 0, priceIdx: 1, oldPriceIdx: -1, packIdx: -1, originIdx: -1, barcodeIdx: -1, codeIdx: -1, stockIdx: -1, branchIdx: -1, copiesIdx: -1 };
+      if (!rows.length) return { headerRowIdx: -1, dataStartRow: 0, nameIdx: 0, priceIdx: 1, oldPriceIdx: -1, packIdx: -1, originIdx: -1, barcodeIdx: -1, codeIdx: -1, altCodeIdx: -1, stockIdx: -1, branchIdx: -1, copiesIdx: -1 };
       const headerRowIdx = detectHeaderRow(rows);
       const dataStartRow = headerRowIdx >= 0 ? Math.min(headerRowIdx + 1, rows.length - 1) : 0;
       const header = headerRowIdx >= 0 ? rows[headerRowIdx].map(normHeaderText) : [];
@@ -2773,12 +2851,15 @@
 
       let barcodeIdx = findByHeader(HEADER_PATTERNS.barcode);
       if (barcodeIdx === -1) {
-        const bc = stats.filter(s => s.barcodeRatio >= 0.45).sort((a, b) => b.barcodeRatio - a.barcodeRatio || b.avgLen - a.avgLen)[0];
+        const bc = stats.filter(s => s.barcodeRatio >= 0.45 && !(header[s.c] && /articol|артик/.test(header[s.c]))).sort((a, b) => b.barcodeRatio - a.barcodeRatio || b.avgLen - a.avgLen)[0];
         if (bc) barcodeIdx = bc.c;
       }
 
       const usedForCode = new Set(barcodeIdx >= 0 ? [barcodeIdx] : []);
       let codeIdx = findByHeader(HEADER_PATTERNS.code, usedForCode);
+      const usedForAlt = new Set(usedForCode);
+      if (codeIdx >= 0) usedForAlt.add(codeIdx);
+      const altCodeIdx = findByHeader([/^cod$/, /^код$/, /\bcod\b/], usedForAlt);
 
       const usedForName = new Set();
       if (barcodeIdx >= 0) usedForName.add(barcodeIdx);
@@ -2790,8 +2871,9 @@
       const usedForPrice = new Set([nameIdx]);
       if (barcodeIdx >= 0) usedForPrice.add(barcodeIdx);
       if (codeIdx >= 0) usedForPrice.add(codeIdx);
+      if (altCodeIdx >= 0) usedForPrice.add(altCodeIdx);
       let priceIdx = findByHeader(HEADER_PATTERNS.price, usedForPrice, (h, i) => NON_RETAIL_PRICE_HEADER.test(h) || (stats[i] && stats[i].priceRatio === 0));
-      if (priceIdx === -1) priceIdx = findByHeader(HEADER_PATTERNS.price, usedForPrice, (h, i) => /vechi|old|старая/i.test(h) || (stats[i] && stats[i].priceRatio === 0));
+      if (priceIdx === -1) priceIdx = findByHeader(HEADER_PATTERNS.price, usedForPrice, (h, i) => /vechi|\bold\b|старая|cost|%/i.test(h) || (stats[i] && stats[i].priceRatio === 0));
       if (priceIdx === -1) {
         const bp = stats.filter(s => !usedForPrice.has(s.c) && !s.isSequential && s.priceRatio >= 0.3)
           .sort((a, b) => (b.mdlRatio - a.mdlRatio) || (b.decimalRatio - a.decimalRatio) || (b.priceRatio - a.priceRatio) || (a.c - b.c))[0];
@@ -2805,6 +2887,7 @@
       const claimed = new Set([nameIdx, priceIdx]);
       if (barcodeIdx >= 0) claimed.add(barcodeIdx);
       if (codeIdx >= 0) claimed.add(codeIdx);
+      if (altCodeIdx >= 0) claimed.add(altCodeIdx);
       const oldPriceIdx = findByHeader(HEADER_PATTERNS.oldPrice, claimed); if (oldPriceIdx >= 0) claimed.add(oldPriceIdx);
       const packIdx = findByHeader(HEADER_PATTERNS.pack, claimed); if (packIdx >= 0) claimed.add(packIdx);
       const stockIdx = findByHeader(HEADER_PATTERNS.stock, claimed); if (stockIdx >= 0) claimed.add(stockIdx);
@@ -2812,7 +2895,7 @@
       const branchIdx = findByHeader(HEADER_PATTERNS.branch, claimed); if (branchIdx >= 0) claimed.add(branchIdx);
       const copiesIdx = findByHeader(HEADER_PATTERNS.copies, claimed);
 
-      return { headerRowIdx, dataStartRow, nameIdx, priceIdx, oldPriceIdx, packIdx, originIdx, barcodeIdx, codeIdx, stockIdx, branchIdx, copiesIdx };
+      return { headerRowIdx, dataStartRow, nameIdx, priceIdx, oldPriceIdx, packIdx, originIdx, barcodeIdx, codeIdx, altCodeIdx, stockIdx, branchIdx, copiesIdx };
     }
 
     function showImportFeedback(msg, type = 'info') {
@@ -2821,11 +2904,15 @@
       el.textContent = msg;
     }
 
-    function populateMappingSheet(rows, sourceLabel) {
-      if (!rows || !rows.length) { showImportFeedback('Fișierul sau textul lipit nu conține rânduri valide.', 'error'); return; }
+    let detectedAltCodeIdx = -1;
+    function populateMappingSheet(rawRows, sourceLabel) {
+      if (!rawRows || !rawRows.length) { showImportFeedback('Fișierul sau textul lipit nu conține rânduri valide.', 'error'); return; }
+      const normRes = normalizeHierarchicalSheet(rawRows);
+      const rows = normRes.rows;
       parsedRows = rows;
       const colCount = rows[0].length;
       const detected = autoDetectMapping(rows);
+      detectedAltCodeIdx = detected.altCodeIdx;
       const headerRow = detected.headerRowIdx >= 0 ? rows[detected.headerRowIdx] : null;
       const sampleRow = rows[detected.dataStartRow] || rows[0];
 
@@ -2874,12 +2961,13 @@
       startInput.value = String(detected.dataStartRow + 1);
       const selModeEl = document.getElementById('map-select-mode');
       if (selModeEl) selModeEl.value = (rows.length - detected.dataStartRow) > 40 ? 'scan_db' : 'select_all';
-      document.getElementById('mapping-summary').textContent = `${sourceLabel} • ${rows.length} rânduri • ${colCount} coloane`;
+      const treeNote = normRes.treeNormalized ? ` • Arbore Nomenclator normalizat (${normRes.skippedGroups} grupuri)` : '';
+      document.getElementById('mapping-summary').textContent = `${sourceLabel} • ${rows.length} rânduri • ${colCount} coloane${treeNote}`;
       updateMappingPreviews();
       const panel = document.getElementById('mapping-panel');
       panel.classList.remove('hidden');
       panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      showImportFeedback(`Am citit ${rows.length} rânduri din „${sourceLabel}”. Verifică coloanele (Denumire, Preț, Cod de bare) și apasă Importă.`, 'success');
+      showImportFeedback(`Am citit ${rows.length - detected.dataStartRow} articole din „${sourceLabel}”${treeNote}. Verifică coloanele și apasă Importă.`, 'success');
     }
 
     function openMappingUI(sheetsOrRows, sourceLabel) {
@@ -2951,12 +3039,15 @@
       }
 
       const previewItems = [];
+      const onlyInStock = Boolean(document.getElementById('map-only-in-stock')?.checked);
       let totalValid = 0, withBarcodeCount = 0;
       for (let i = startRow; i < parsedRows.length; i++) {
         const r = parsedRows[i];
         const name = String((r && r[nameIdx]) || '').trim();
         const rawPrice = parseNum(r && r[priceIdx]);
         if (!name || !Number.isFinite(rawPrice) || rawPrice <= 0) continue;
+        const stockVal = stockIdx >= 0 ? parseNum(r && r[stockIdx]) : NaN;
+        if (onlyInStock && stockIdx >= 0 && !(Number.isFinite(stockVal) && stockVal > 0)) continue;
         totalValid++;
         const barcode = barcodeIdx >= 0 ? String((r && r[barcodeIdx]) || '').trim() : '';
         const code = codeIdx >= 0 ? String((r && r[codeIdx]) || '').trim() : '';
@@ -2966,7 +3057,6 @@
           const detected = autoOrigin ? detectCountryOfOrigin({ code: barcode || code, name, rawOrigin }) : { country: rawOrigin, source: rawOrigin ? 'explicit' : 'none', detail: '' };
           const packRaw = packIdx >= 0 ? parseInt(parseNum(r[packIdx]), 10) : 1;
           const unitPrice = applyRounding((rawPrice / (Number.isFinite(packRaw) && packRaw >= 1 ? packRaw : 1)) * (1 + markup / 100), roundMode);
-          const stockVal = stockIdx >= 0 ? parseNum(r && r[stockIdx]) : NaN;
           previewItems.push({ name, unitPrice, barcode, code, stock: Number.isFinite(stockVal) ? stockVal : null, origin: detected.country || state.settings.defaultOrigin || '', originDetail: detected.detail, isAuto: detected.source !== 'explicit' && detected.source !== 'none' });
         }
       }
@@ -3095,6 +3185,7 @@
       const mode = document.getElementById('map-mode').value;
       const selectMode = document.getElementById('map-select-mode')?.value || 'scan_db';
       const autoOrigin = document.getElementById('map-auto-origin').checked;
+      const onlyInStock = Boolean(document.getElementById('map-only-in-stock')?.checked);
       const initialSelected = selectMode === 'select_all';
 
       const imported = [];
@@ -3105,15 +3196,22 @@
         const name = String((r && r[nameIdx]) || '').trim();
         const rawPrice = parseNum(r && r[priceIdx]);
         if (!name || !Number.isFinite(rawPrice) || rawPrice <= 0) continue;
+        const stockRaw = stockIdx >= 0 ? parseNum(r && r[stockIdx]) : NaN;
+        const stock = Number.isFinite(stockRaw) ? stockRaw : null;
+        if (onlyInStock && stockIdx >= 0 && !(stock !== null && stock > 0)) continue;
         const packRaw = packIdx >= 0 ? parseInt(parseNum(r[packIdx]), 10) : 1;
         const unitPrice = applyRounding((rawPrice / (Number.isFinite(packRaw) && packRaw >= 1 ? packRaw : 1)) * (1 + markup / 100), roundMode);
         let oldPrice = oldIdx >= 0 ? parseNum(r[oldIdx]) : NaN;
         if (!Number.isFinite(oldPrice) || oldPrice <= unitPrice) oldPrice = null;
         const copiesRaw = copiesIdx >= 0 ? parseInt(parseNum(r[copiesIdx]), 10) : 1;
-        const barcode = barcodeIdx >= 0 ? String((r && r[barcodeIdx]) || '').trim() : '';
+        let barcode = barcodeIdx >= 0 ? String((r && r[barcodeIdx]) || '').trim() : '';
+        if (!barcode) {
+          const emb = name.match(/\b(\d{13})\b/);
+          if (emb) barcode = emb[1];
+        }
         const code = codeIdx >= 0 ? String((r && r[codeIdx]) || '').trim() : '';
-        const stockRaw = stockIdx >= 0 ? parseNum(r && r[stockIdx]) : NaN;
-        const stock = Number.isFinite(stockRaw) ? stockRaw : null;
+        const altCode = (detectedAltCodeIdx >= 0 && detectedAltCodeIdx !== codeIdx && detectedAltCodeIdx !== barcodeIdx)
+          ? String((r && r[detectedAltCodeIdx]) || '').trim() : '';
         const rawOrigin = originIdx >= 0 ? String((r && r[originIdx]) || '').trim() : '';
         let origin = rawOrigin;
         if (autoOrigin) {
@@ -3125,6 +3223,7 @@
           name, price: unitPrice, packQty: 1, oldPrice, origin,
           barcode,
           code: code || barcode,
+          altCode,
           stock,
           copies: Number.isFinite(copiesRaw) && copiesRaw >= 1 ? Math.min(50, copiesRaw) : 1,
           style: 'inherit',
@@ -4125,6 +4224,7 @@
     ['map-start-row', 'map-markup'].forEach(id => document.getElementById(id).addEventListener('input', updateMappingPreviews));
     document.getElementById('map-round').addEventListener('change', updateMappingPreviews);
     document.getElementById('map-auto-origin').addEventListener('change', updateMappingPreviews);
+    document.getElementById('map-only-in-stock')?.addEventListener('change', updateMappingPreviews);
     document.getElementById('btn-confirm-import').addEventListener('click', commitExcelImport);
     document.getElementById('btn-cancel-mapping').addEventListener('click', () => {
       document.getElementById('mapping-panel').classList.add('hidden'); parsedRows = []; parsedSheets = [];

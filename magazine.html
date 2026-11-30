@@ -1911,12 +1911,15 @@
     function normalizeScanKey(raw) {
       return String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
     }
+    function splitBarcodeTokens(raw) {
+      return String(raw || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+    }
     function rebuildBarcodeIndex() {
       barcodeIndex = new Map();
       for (const p of state.products) {
         const keys = [];
-        if (p.barcode) keys.push(p.barcode);
-        if (p.code) keys.push(p.code);
+        if (p.barcode) keys.push(...splitBarcodeTokens(p.barcode));
+        if (p.code) keys.push(...splitBarcodeTokens(p.code));
         if (p.altCode) keys.push(p.altCode);
         for (const raw of keys) {
           const k = normalizeScanKey(raw);
@@ -1939,7 +1942,6 @@
       if (digits.length >= 6) {
         if (barcodeIndex.has(digits)) return barcodeIndex.get(digits);
         const noZero = digits.replace(/^0+/, '');
-        if (noZero.length >= 6 && barcodeIndex.has(noZero)) barcodeIndex.set(noZero, barcodeIndex.get(noZero));
         if (noZero.length >= 6 && barcodeIndex.has(noZero)) return barcodeIndex.get(noZero);
       }
       // Fallback exact/partial match
@@ -3215,7 +3217,7 @@
         const rawOrigin = originIdx >= 0 ? String((r && r[originIdx]) || '').trim() : '';
         let origin = rawOrigin;
         if (autoOrigin) {
-          const det = detectCountryOfOrigin({ code: barcode || code, name, rawOrigin });
+          const det = detectCountryOfOrigin({ code: splitBarcodeTokens(barcode)[0] || code, name, rawOrigin });
           if (det.country) { origin = det.country; if (det.source !== 'explicit') autoOriginCount++; }
         }
         imported.push({
@@ -3332,8 +3334,8 @@
       const bannerRight = escapeHtml(s.storeName || 'BunicaShop');
       const unitText = escapeHtml(s.unitLabel || '1 BUC');
       const currText = escapeHtml(s.currency || 'MDL');
-      const articleVal = (product.code || product.barcode || '').trim();
-      const barcodeVal = (product.barcode || product.code || '').trim();
+      const articleVal = (product.code || splitBarcodeTokens(product.barcode)[0] || '').trim();
+      const barcodeVal = (splitBarcodeTokens(product.barcode)[0] || product.code || '').trim();
       const originVal = (product.origin && product.origin.trim()) ? product.origin.trim() : (s.defaultOrigin || '');
       const companyVal = s.showCompany && s.companyName ? s.companyName.trim() : '';
       const addressRaw = s.showAddress ? getBranchAddressText(branchKey) : '';

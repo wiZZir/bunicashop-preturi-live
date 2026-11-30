@@ -1,0 +1,3356 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator de prețuri pentru magazin — BunicaShop (Zelinski &amp; Testemițanu)</title>
+  <style>
+    /* ============================================================
+       100% OFFLINE STANDALONE STYLES — ZERO EXTERNAL DEPENDENCIES
+       BunicaShop • Holding Start Consulting SRL (Zelinski & Testemițanu)
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #app-shell {
+      --bs-bg: #f3f4f6;
+      --bs-card: #ffffff;
+      --bs-card-alt: #f9fafb;
+      --bs-border: #e5e7eb;
+      --bs-border-strong: #d1d5db;
+      --bs-text: #111827;
+      --bs-muted: #6b7280;
+      --bs-accent: #d91e2a;
+      --bs-accent-hover: #b91722;
+      --bs-green: #15803d;
+      --bs-green-hover: #166534;
+      --bs-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --bs-sheet-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bs-bg);
+      color: var(--bs-text);
+    }
+
+    #app-shell.theme-dark {
+      --bs-bg: #111317;
+      --bs-card: #191c22;
+      --bs-card-alt: #21252d;
+      --bs-border: #2c313c;
+      --bs-border-strong: #3b4252;
+      --bs-text: #f3f4f6;
+      --bs-muted: #9ca3af;
+      --bs-shadow: 0 2px 8px rgba(0,0,0,0.35);
+      --bs-sheet-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Utility & Layout */
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bs-card);
+      border-bottom: 1px solid var(--bs-border);
+      padding: 10px 16px;
+      box-shadow: var(--bs-shadow);
+    }
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-badge {
+      width: 44px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--bs-accent);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(217, 30, 42, 0.3);
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--bs-text);
+    }
+    .brand-sub {
+      margin: 1px 0 0 0;
+      font-size: 12px;
+      color: var(--bs-muted);
+    }
+
+    /* Segmented Branch Switcher */
+    .branch-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--bs-bg);
+      border: 1px solid var(--bs-border);
+    }
+    .branch-btn {
+      border: none;
+      background: transparent;
+      color: var(--bs-text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .branch-btn:hover { background: var(--bs-card); }
+    .branch-btn.active {
+      background: var(--bs-accent);
+      color: #ffffff;
+    }
+
+    /* Buttons */
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--bs-border-strong);
+      background: var(--bs-card);
+      color: var(--bs-text);
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bs-card-alt); }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-icon { padding: 7px 9px; }
+    .btn-primary {
+      background: var(--bs-accent);
+      border-color: var(--bs-accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--bs-accent-hover); border-color: var(--bs-accent-hover); }
+    .btn-share {
+      background: var(--bs-green);
+      border-color: var(--bs-green);
+      color: #ffffff;
+    }
+    .btn-share:hover { background: var(--bs-green-hover); border-color: var(--bs-green-hover); }
+    .btn-danger {
+      color: #dc2626;
+      border-color: rgba(220, 38, 38, 0.35);
+      background: transparent;
+    }
+    .btn-danger:hover { background: rgba(220, 38, 38, 0.08); }
+    .badge-count {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 11px;
+    }
+
+    /* Mobile View Switch */
+    .mobile-switch {
+      display: none;
+      background: var(--bs-card);
+      border-bottom: 1px solid var(--bs-border);
+      padding: 6px 12px;
+      gap: 6px;
+    }
+    .mobile-switch button {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--bs-border);
+      background: transparent;
+      color: var(--bs-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-switch button.active {
+      background: var(--bs-accent);
+      border-color: var(--bs-accent);
+      color: #ffffff;
+    }
+
+    /* Main 2-Column Studio */
+    .workspace {
+      flex: 1;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+      display: grid;
+      grid-template-columns: minmax(340px, 470px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bs-card);
+      border: 1px solid var(--bs-border);
+      border-radius: 12px;
+      box-shadow: var(--bs-shadow);
+      overflow: hidden;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--bs-border);
+      background: var(--bs-card-alt);
+      overflow-x: auto;
+    }
+    .studio-tab {
+      flex: 1;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      color: var(--bs-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .studio-tab.active {
+      color: var(--bs-text);
+      border-bottom-color: var(--bs-accent);
+      background: var(--bs-card);
+    }
+
+    .tab-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Form Controls */
+    .box {
+      background: var(--bs-card-alt);
+      border: 1px solid var(--bs-border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .box-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bs-muted);
+      margin: 0;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--bs-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--bs-border-strong);
+      background: var(--bs-card);
+      color: var(--bs-text);
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--bs-accent);
+      box-shadow: 0 0 0 3px rgba(217, 30, 42, 0.14);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+    .unit-hint {
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Search & List */
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 140px;
+    }
+    .search-wrap .input { padding-left: 28px; }
+    .search-icon {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--bs-muted);
+      pointer-events: none;
+    }
+
+    .product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+    .product-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--bs-border);
+      background: var(--bs-card-alt);
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .product-row:hover { border-color: var(--bs-border-strong); }
+    .product-row.is-editing {
+      border-color: var(--bs-accent);
+      background: rgba(217, 30, 42, 0.06);
+    }
+    .product-row-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .product-row-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--bs-text);
+    }
+    .product-row-meta {
+      font-size: 11px;
+      color: var(--bs-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bs-card);
+      border: 1px solid var(--bs-border);
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .row-actions { display: flex; gap: 2px; flex-shrink: 0; }
+    .icon-btn {
+      border: none;
+      background: transparent;
+      color: var(--bs-muted);
+      padding: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover { background: var(--bs-card); color: var(--bs-text); }
+    .icon-btn.del:hover { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--bs-border-strong);
+      border-radius: 12px;
+      padding: 20px 14px;
+      text-align: center;
+      background: var(--bs-card-alt);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone:hover, .dropzone.drop-active {
+      border-color: var(--bs-accent);
+      background: rgba(217, 30, 42, 0.06);
+    }
+    .dropzone-icon {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: rgba(217, 30, 42, 0.12);
+      color: var(--bs-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Alerts / Feedback */
+    .alert {
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .alert-info { background: rgba(37, 99, 235, 0.1); border-color: rgba(37, 99, 235, 0.3); color: #2563eb; }
+    .alert-success, .alert-ok { background: rgba(21, 128, 61, 0.1); border-color: rgba(21, 128, 61, 0.35); color: #15803d; }
+    .alert-error, .alert-err { background: rgba(220, 38, 38, 0.1); border-color: rgba(220, 38, 38, 0.35); color: #dc2626; }
+    .alert-warn { background: rgba(217, 119, 6, 0.14); border-color: rgba(217, 119, 6, 0.4); color: #b45309; }
+    #app-shell.theme-dark .alert-warn { color: #fbbf24; }
+    #app-shell.theme-dark .alert-success, #app-shell.theme-dark .alert-ok { color: #4ade80; }
+    #app-shell.theme-dark .alert-error, #app-shell.theme-dark .alert-err { color: #f87171; }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--bs-border);
+      cursor: pointer;
+    }
+    .toggle-item input[type="checkbox"] { accent-color: var(--bs-accent); width: 15px; height: 15px; }
+
+    /* Mapping Table */
+    .preview-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--bs-border);
+      border-radius: 8px;
+      background: var(--bs-card);
+    }
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      text-align: left;
+    }
+    .preview-table th, .preview-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--bs-border);
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .preview-table th {
+      background: var(--bs-card-alt);
+      color: var(--bs-muted);
+      font-weight: 700;
+    }
+    .col-pill {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    /* Checkboxes Grid */
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] {
+      accent-color: var(--bs-accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Right Column: Toolbar & Printable Sheet */
+    .preview-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .toolbar {
+      background: var(--bs-card);
+      border: 1px solid var(--bs-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--bs-shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .style-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .style-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1.5px solid var(--bs-border-strong);
+      background: var(--bs-card);
+      color: var(--bs-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .style-btn.active {
+      border-color: var(--bs-accent);
+      background: rgba(217, 30, 42, 0.1);
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid #9ca3af;
+      display: inline-block;
+    }
+
+    /* ============================================================
+       LINELLA-STYLE PRINTABLE PRICE TAGS (PHYSICAL PAPER COLORS)
+       ============================================================ */
+    .a4-sheet-preview {
+      background: #ffffff;
+      color: #111111;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: var(--bs-sheet-shadow);
+      border: 1px solid var(--bs-border);
+    }
+    .price-font {
+      font-family: "Arial Narrow", "Impact", "Helvetica Neue", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+    }
+    .shelf-tag {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: #ffffff;
+      color: #111111;
+      border-radius: 3px;
+      user-select: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .shelf-tag:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+    .shelf-tag.is-selected {
+      outline: 2.5px solid #2563eb;
+      outline-offset: 2px;
+    }
+    .cut-guides .shelf-tag { border: 1px dashed #9ca3af; }
+    .no-cut-guides .shelf-tag { border: 1px solid #d1d5db; }
+
+    .tag-top-bar {
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .tag-body-top { padding: 5px 8px 2px; }
+    .tag-title {
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .tag-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2px 8px;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+    .tag-article {
+      font-weight: 800;
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+    .tag-origin {
+      font-weight: 500;
+      opacity: 0.85;
+    }
+    .tag-price-wrap {
+      padding: 3px 8px;
+      margin: auto 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tag-left-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-width: 0;
+      padding-bottom: 2px;
+    }
+    .tag-unit-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+    .tag-price-right {
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+    .tag-price-right.align-top { align-items: flex-start; }
+    .tag-price-right.align-base { align-items: baseline; }
+    .tag-price-right.condensed { transform: scaleX(0.9); transform-origin: right; }
+    .tag-price-int { font-weight: 900; }
+    .tag-price-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-left: 4px;
+    }
+    .tag-price-dec {
+      font-weight: 900;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 2px;
+    }
+    .tag-currency {
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .tag-footer {
+      padding: 4px 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .tag-footer-text {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.18;
+      white-space: normal;
+      word-break: break-word;
+    }
+    .tag-footer-company {
+      font-weight: 800;
+      display: block;
+    }
+    .tag-footer-address {
+      font-weight: 600;
+      opacity: 0.92;
+      display: block;
+    }
+    .tag-footer-date {
+      opacity: 0.78;
+      display: inline-block;
+      margin-left: 4px;
+      font-weight: 600;
+    }
+    .tag-barcode-wrap {
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    /* Style 1: Linella Standard */
+    .tag-standard { background: #ffffff; color: #111111; }
+    .tag-standard .tag-top-bar { background: #d91e2a; color: #ffffff; }
+    .tag-standard .tag-price-wrap { background: #ffffff; color: #111111; }
+    .tag-standard .tag-price-int, .tag-standard .tag-price-dec { color: #111111; }
+    .tag-standard .tag-unit-pill { background: #d91e2a; color: #ffffff; }
+    .tag-standard .tag-footer { background: #f4f4f5; color: #18181b; border-top: 1px solid #e4e4e7; }
+
+    /* Style 2: Linella Promo Galben */
+    .tag-promo { background: #ffe600; color: #111111; }
+    .tag-promo .tag-top-bar { background: #d91e2a; color: #ffe600; }
+    .tag-promo .tag-price-wrap { background: #ffe600; color: #c8101c; }
+    .tag-promo .tag-price-int, .tag-promo .tag-price-dec { color: #c8101c; }
+    .tag-promo .tag-unit-pill { background: #111111; color: #ffe600; }
+    .tag-promo .tag-footer { background: #111111; color: #ffffff; border-top: 1px solid #111111; }
+
+    /* Style 3: Linella Roșu Intens */
+    .tag-red { background: #d91e2a; color: #ffffff; }
+    .tag-red .tag-top-bar { background: #9f121b; color: #ffe600; }
+    .tag-red .tag-title { color: #ffffff; }
+    .tag-red .tag-meta-row { color: #fee2e2; }
+    .tag-red .tag-price-wrap { background: #ffffff; color: #c8101c; border-radius: 4px; margin: 2px 5px; }
+    .tag-red .tag-price-int, .tag-red .tag-price-dec { color: #c8101c; }
+    .tag-red .tag-unit-pill { background: #ffe600; color: #111111; }
+    .tag-red .tag-footer { background: #9f121b; color: #ffffff; border-top: 1px solid rgba(255,255,255,0.16); }
+
+    /* Style 4: Clasic BunicaShop (Alb-Negru — tipărire laser) */
+    .tag-classic {
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #111111 !important;
+      border-radius: 0 !important;
+      padding: 6px 8px 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3px;
+    }
+    .tag-classic .classic-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .tag-classic .classic-left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.5px; }
+    .tag-classic .classic-store { font-weight: 800; color: #111111; line-height: 1.1; letter-spacing: -0.01em; }
+    .tag-classic .classic-meta { color: #111111; line-height: 1.18; font-weight: 500; word-break: break-word; }
+    .tag-classic .classic-art-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .tag-classic .classic-pret-label { font-weight: 600; color: #111111; white-space: nowrap; }
+    .tag-classic .classic-right { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1; }
+    .tag-classic .classic-price-row { display: flex; align-items: flex-start; justify-content: flex-end; }
+    .tag-classic .classic-price-row.condensed { transform: scaleX(0.88); transform-origin: right; }
+    .tag-classic .classic-price-num { font-weight: 900; color: #111111; letter-spacing: -0.04em; }
+    .tag-classic .classic-price-dec { font-weight: 900; color: #111111; margin-left: 2px; text-decoration: underline; text-underline-offset: 2px; }
+    .tag-classic .classic-curr { font-weight: 600; color: #111111; text-transform: uppercase; margin-top: 2px; }
+    .tag-classic .classic-middle { display: flex; flex-direction: column; gap: 1.5px; min-width: 0; }
+    .tag-classic .classic-name { font-weight: 600; color: #111111; line-height: 1.16; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+    .tag-classic .classic-origin { color: #27272a; line-height: 1.15; font-weight: 500; }
+    .tag-classic .classic-bottom { display: flex; flex-direction: column; align-items: stretch; gap: 2px; margin-top: auto; }
+    .tag-classic .classic-barcode-block { display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; }
+    .tag-classic .classic-barcode-digits { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #111111; font-weight: 600; line-height: 1.05; letter-spacing: 0.04em; text-align: center; }
+    .tag-classic .classic-footer { border-top: 1px solid #d4d4d8; padding-top: 2px; line-height: 1.14; color: #18181b; white-space: normal; word-break: break-word; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1px 6px; }
+
+    .old-price-strike { position: relative; display: inline-block; font-weight: 800; font-size: 16px; line-height: 1; }
+    .old-price-strike::after { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 2px; background: #d91e2a; transform: rotate(-10deg); }
+    .tag-red .old-price-strike::after { background: #111111; }
+    .discount-chip { background: #111111; color: #ffe600; font-weight: 900; border-radius: 3px; padding: 1px 5px; font-size: 10px; line-height: 1.15; }
+    .tag-promo .discount-chip { background: #111111; color: #ffe600; }
+
+    /* Grid Presets */
+    .grid-size-10x7 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .grid-size-8x4 { display: grid; grid-template-columns: repeat(2, minmax(0, 315px)); gap: 6px; justify-content: center; }
+    .grid-size-4x4 { display: grid; grid-template-columns: repeat(4, minmax(0, 166px)); gap: 5px; justify-content: center; }
+    .grid-size-compact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .grid-size-standard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-size-medium { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-size-large { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-size-poster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    /* Adaptive Typography — Format 10×7 cm (100×70 mm — 8/A4) */
+    .size-10x7 .shelf-tag { min-height: 256px; }
+    .size-10x7 .tag-top-bar { font-size: 12px; padding: 5px 10px; }
+    .size-10x7 .tag-body-top { padding: 6px 10px 2px; }
+    .size-10x7 .tag-title { font-size: 17px; line-height: 1.2; }
+    .size-10x7 .tag-meta-row { font-size: 12px; }
+    .size-10x7 .tag-unit-pill { font-size: 11px; padding: 3px 7px; }
+    .size-10x7 .tag-price-int { font-size: 92px; line-height: 0.81; }
+    .size-10x7 .tag-price-dec { font-size: 38px; line-height: 0.92; }
+    .size-10x7 .tag-footer { padding: 6px 10px; }
+    .size-10x7 .tag-footer-company { font-size: 11.5px; }
+    .size-10x7 .tag-footer-address { font-size: 10.8px; }
+    .size-10x7 .tag-footer-date { font-size: 9.8px; }
+    .size-10x7 .tag-barcode-wrap { width: 92px; }
+    .size-10x7 .has-long-address .tag-footer-address { font-size: 10px; }
+    .size-10x7 .tag-classic { padding: 10px 12px 8px; }
+    .size-10x7 .tag-classic .classic-store { font-size: 17px; }
+    .size-10x7 .tag-classic .classic-meta { font-size: 11px; }
+    .size-10x7 .tag-classic .classic-pret-label { font-size: 13px; }
+    .size-10x7 .tag-classic .classic-price-num { font-size: 74px; line-height: 0.84; }
+    .size-10x7 .tag-classic .classic-price-dec { font-size: 28px; }
+    .size-10x7 .tag-classic .classic-curr { font-size: 14px; }
+    .size-10x7 .tag-classic .classic-name { font-size: 18px; }
+    .size-10x7 .tag-classic .classic-origin { font-size: 11px; }
+    .size-10x7 .tag-classic .classic-barcode-block { width: 64%; }
+    .size-10x7 .tag-classic .classic-barcode-block svg { height: 30px !important; max-width: 100% !important; }
+    .size-10x7 .tag-classic .classic-barcode-digits { font-size: 10.5px; }
+    .size-10x7 .tag-classic .tag-footer-company { font-size: 10px; }
+    .size-10x7 .tag-classic .tag-footer-address { font-size: 9.5px; }
+
+    /* Format 8×4 cm */
+    .size-8x4 .shelf-tag { min-height: 152px; }
+    .size-8x4 .tag-top-bar { font-size: 9px; padding: 3px 7px; }
+    .size-8x4 .tag-body-top { padding: 4px 7px 1px; }
+    .size-8x4 .tag-title { font-size: 12px; line-height: 1.15; }
+    .size-8x4 .tag-meta-row { font-size: 9px; }
+    .size-8x4 .tag-price-wrap { padding: 2px 7px; }
+    .size-8x4 .tag-unit-pill { font-size: 9px; padding: 2px 5px; }
+    .size-8x4 .tag-price-int { font-size: 54px; line-height: 0.82; }
+    .size-8x4 .tag-price-dec { font-size: 22px; line-height: 0.92; }
+    .size-8x4 .tag-footer { padding: 3px 7px; }
+    .size-8x4 .tag-footer-company { font-size: 8.2px; }
+    .size-8x4 .tag-footer-address { font-size: 7.6px; }
+    .size-8x4 .tag-footer-date { font-size: 7.2px; }
+    .size-8x4 .tag-barcode-wrap { width: 58px; }
+    .size-8x4 .has-long-address .tag-footer-address { font-size: 7px; }
+    .size-8x4 .tag-classic { padding: 6px 8px 4px; gap: 2px; }
+    .size-8x4 .tag-classic .classic-store { font-size: 13px; }
+    .size-8x4 .tag-classic .classic-meta { font-size: 9px; }
+    .size-8x4 .tag-classic .classic-pret-label { font-size: 10.5px; }
+    .size-8x4 .tag-classic .classic-price-num { font-size: 50px; line-height: 0.82; }
+    .size-8x4 .tag-classic .classic-price-dec { font-size: 20px; }
+    .size-8x4 .tag-classic .classic-curr { font-size: 11px; }
+    .size-8x4 .tag-classic .classic-name { font-size: 12.5px; -webkit-line-clamp: 2; }
+    .size-8x4 .tag-classic .classic-origin { font-size: 8.5px; }
+    .size-8x4 .tag-classic .classic-barcode-block { width: 58%; }
+    .size-8x4 .tag-classic .classic-barcode-block svg { height: 20px !important; max-width: 100% !important; }
+    .size-8x4 .tag-classic .classic-barcode-digits { font-size: 8.5px; }
+    .size-8x4 .tag-classic .tag-footer-company { font-size: 7.5px; }
+    .size-8x4 .tag-classic .tag-footer-address { font-size: 7px; }
+
+    /* Format 4×4 cm */
+    .size-4x4 .shelf-tag { min-height: 154px; }
+    .size-4x4 .tag-top-bar { font-size: 7.5px; padding: 2px 5px; gap: 3px; }
+    .size-4x4 .tag-body-top { padding: 3px 5px 1px; }
+    .size-4x4 .tag-title { font-size: 9.5px; line-height: 1.12; }
+    .size-4x4 .tag-meta-row { font-size: 7.5px; gap: 1px 4px; }
+    .size-4x4 .tag-price-wrap { padding: 2px 5px; }
+    .size-4x4 .tag-unit-pill { font-size: 7.5px; padding: 1px 4px; }
+    .size-4x4 .tag-price-int { font-size: 36px; line-height: 0.84; }
+    .size-4x4 .tag-price-dec { font-size: 15px; line-height: 0.92; }
+    .size-4x4 .tag-currency { font-size: 9px !important; }
+    .size-4x4 .tag-footer { padding: 2.5px 5px; gap: 3px; }
+    .size-4x4 .tag-footer-company { font-size: 6.5px; }
+    .size-4x4 .tag-footer-address { font-size: 6px; }
+    .size-4x4 .tag-footer-date { font-size: 5.8px; }
+    .size-4x4 .tag-barcode-wrap { width: 38px; }
+    .size-4x4 .has-long-address .tag-footer-address { font-size: 5.6px; }
+    .size-4x4 .tag-classic { padding: 4px 5px 3px; gap: 2px; }
+    .size-4x4 .tag-classic .classic-store { font-size: 11px; }
+    .size-4x4 .tag-classic .classic-meta { font-size: 7.5px; line-height: 1.14; }
+    .size-4x4 .tag-classic .classic-pret-label { font-size: 8.5px; }
+    .size-4x4 .tag-classic .classic-price-num { font-size: 32px; line-height: 0.84; }
+    .size-4x4 .tag-classic .classic-price-dec { font-size: 13px; }
+    .size-4x4 .tag-classic .classic-curr { font-size: 8.5px; margin-top: 1px; }
+    .size-4x4 .tag-classic .classic-name { font-size: 9.5px; line-height: 1.12; -webkit-line-clamp: 2; }
+    .size-4x4 .tag-classic .classic-origin { font-size: 7px; }
+    .size-4x4 .tag-classic .classic-barcode-block { width: 88%; }
+    .size-4x4 .tag-classic .classic-barcode-block svg { height: 15px !important; max-width: 100% !important; }
+    .size-4x4 .tag-classic .classic-barcode-digits { font-size: 7px; }
+    .size-4x4 .tag-classic .classic-footer { padding-top: 1.5px; gap: 0 3px; }
+    .size-4x4 .tag-classic .tag-footer-company { font-size: 6.2px; }
+    .size-4x4 .tag-classic .tag-footer-address { font-size: 5.8px; }
+
+    /* Compact, Standard, Medium, Large, Poster */
+    .size-compact .shelf-tag { min-height: 136px; }
+    .size-compact .tag-top-bar { font-size: 8.5px; padding: 3px 6px; }
+    .size-compact .tag-body-top { padding: 4px 6px 1px; }
+    .size-compact .tag-title { font-size: 10.5px; line-height: 1.14; }
+    .size-compact .tag-meta-row { font-size: 8.5px; }
+    .size-compact .tag-price-wrap { padding: 2px 6px; }
+    .size-compact .tag-unit-pill { font-size: 8.5px; padding: 1.5px 5px; }
+    .size-compact .tag-price-int { font-size: 42px; line-height: 0.84; }
+    .size-compact .tag-price-dec { font-size: 18px; line-height: 0.92; }
+    .size-compact .tag-footer { padding: 3px 6px; }
+    .size-compact .tag-footer-company { font-size: 7.5px; }
+    .size-compact .tag-footer-address { font-size: 7px; }
+    .size-compact .tag-footer-date { font-size: 6.8px; }
+    .size-compact .tag-barcode-wrap { width: 46px; }
+    .size-compact .has-long-address .tag-footer-address { font-size: 6.5px; }
+    .size-compact .tag-classic .classic-store { font-size: 11.5px; }
+    .size-compact .tag-classic .classic-meta { font-size: 8px; }
+    .size-compact .tag-classic .classic-pret-label { font-size: 9px; }
+    .size-compact .tag-classic .classic-price-num { font-size: 36px; line-height: 0.84; }
+    .size-compact .tag-classic .classic-curr { font-size: 9px; }
+    .size-compact .tag-classic .classic-name { font-size: 10px; }
+    .size-compact .tag-classic .classic-origin { font-size: 7.5px; }
+    .size-compact .tag-classic .classic-barcode-block { width: 76%; }
+    .size-compact .tag-classic .classic-barcode-block svg { height: 15px !important; max-width: 100% !important; }
+    .size-compact .tag-classic .classic-barcode-digits { font-size: 7.5px; }
+
+    .size-standard .shelf-tag { min-height: 168px; }
+    .size-standard .tag-top-bar { font-size: 9.5px; padding: 4px 8px; }
+    .size-standard .tag-title { font-size: 13px; line-height: 1.16; }
+    .size-standard .tag-meta-row { font-size: 9.5px; }
+    .size-standard .tag-price-int { font-size: 62px; line-height: 0.82; }
+    .size-standard .tag-price-dec { font-size: 26px; line-height: 0.92; }
+    .size-standard .tag-footer-company { font-size: 8.8px; }
+    .size-standard .tag-footer-address { font-size: 8.2px; }
+    .size-standard .tag-footer-date { font-size: 7.8px; }
+    .size-standard .tag-barcode-wrap { width: 64px; }
+    .size-standard .has-long-address .tag-footer-address { font-size: 7.5px; }
+    .size-standard .tag-classic .classic-store { font-size: 14px; }
+    .size-standard .tag-classic .classic-meta { font-size: 9.5px; }
+    .size-standard .tag-classic .classic-pret-label { font-size: 11px; }
+    .size-standard .tag-classic .classic-price-num { font-size: 54px; line-height: 0.82; }
+    .size-standard .tag-classic .classic-curr { font-size: 11.5px; }
+    .size-standard .tag-classic .classic-name { font-size: 13.5px; }
+    .size-standard .tag-classic .classic-origin { font-size: 9px; }
+    .size-standard .tag-classic .classic-barcode-block { width: 58%; }
+    .size-standard .tag-classic .classic-barcode-block svg { height: 22px !important; max-width: 100% !important; }
+    .size-standard .tag-classic .classic-barcode-digits { font-size: 9px; }
+
+    .size-medium .shelf-tag { min-height: 204px; }
+    .size-medium .tag-top-bar { font-size: 10.5px; padding: 5px 9px; }
+    .size-medium .tag-title { font-size: 15px; line-height: 1.18; }
+    .size-medium .tag-meta-row { font-size: 11px; }
+    .size-medium .tag-price-int { font-size: 78px; line-height: 0.82; }
+    .size-medium .tag-price-dec { font-size: 32px; line-height: 0.92; }
+    .size-medium .tag-footer { padding: 5px 9px; }
+    .size-medium .tag-footer-company { font-size: 10px; }
+    .size-medium .tag-footer-address { font-size: 9.5px; }
+    .size-medium .tag-footer-date { font-size: 8.8px; }
+    .size-medium .tag-barcode-wrap { width: 78px; }
+    .size-medium .has-long-address .tag-footer-address { font-size: 8.8px; }
+    .size-medium .tag-classic .classic-store { font-size: 16px; }
+    .size-medium .tag-classic .classic-meta { font-size: 10.5px; }
+    .size-medium .tag-classic .classic-pret-label { font-size: 12px; }
+    .size-medium .tag-classic .classic-price-num { font-size: 64px; line-height: 0.82; }
+    .size-medium .tag-classic .classic-curr { font-size: 13px; }
+    .size-medium .tag-classic .classic-name { font-size: 16px; }
+    .size-medium .tag-classic .classic-origin { font-size: 10px; }
+    .size-medium .tag-classic .classic-barcode-block { width: 62%; }
+    .size-medium .tag-classic .classic-barcode-block svg { height: 26px !important; max-width: 100% !important; }
+    .size-medium .tag-classic .classic-barcode-digits { font-size: 10px; }
+
+    .size-large .shelf-tag { min-height: 242px; }
+    .size-large .tag-top-bar { font-size: 12px; padding: 5px 10px; }
+    .size-large .tag-title { font-size: 17px; line-height: 1.2; }
+    .size-large .tag-meta-row { font-size: 12px; }
+    .size-large .tag-unit-pill { font-size: 11px; padding: 3px 7px; }
+    .size-large .tag-price-int { font-size: 92px; line-height: 0.81; }
+    .size-large .tag-price-dec { font-size: 38px; line-height: 0.92; }
+    .size-large .tag-footer { padding: 6px 10px; }
+    .size-large .tag-footer-company { font-size: 11.5px; }
+    .size-large .tag-footer-address { font-size: 10.8px; }
+    .size-large .tag-footer-date { font-size: 9.8px; }
+    .size-large .tag-barcode-wrap { width: 92px; }
+    .size-large .has-long-address .tag-footer-address { font-size: 10px; }
+    .size-large .tag-classic .classic-store { font-size: 18px; }
+    .size-large .tag-classic .classic-meta { font-size: 11.5px; }
+    .size-large .tag-classic .classic-pret-label { font-size: 13.5px; }
+    .size-large .tag-classic .classic-price-num { font-size: 78px; line-height: 0.82; }
+    .size-large .tag-classic .classic-curr { font-size: 14px; }
+    .size-large .tag-classic .classic-name { font-size: 18px; }
+    .size-large .tag-classic .classic-origin { font-size: 11px; }
+    .size-large .tag-classic .classic-barcode-block { width: 64%; }
+    .size-large .tag-classic .classic-barcode-block svg { height: 32px !important; max-width: 100% !important; }
+    .size-large .tag-classic .classic-barcode-digits { font-size: 11px; }
+
+    .size-poster .shelf-tag { min-height: 300px; }
+    .size-poster .tag-top-bar { font-size: 13.5px; padding: 6px 12px; }
+    .size-poster .tag-body-top { padding: 8px 12px 3px; }
+    .size-poster .tag-title { font-size: 20px; line-height: 1.2; }
+    .size-poster .tag-meta-row { font-size: 13.5px; }
+    .size-poster .tag-unit-pill { font-size: 12.5px; padding: 4px 9px; }
+    .size-poster .tag-price-wrap { padding: 6px 12px; }
+    .size-poster .tag-price-int { font-size: 114px; line-height: 0.80; }
+    .size-poster .tag-price-dec { font-size: 45px; line-height: 0.92; }
+    .size-poster .tag-footer { padding: 7px 12px; }
+    .size-poster .tag-footer-company { font-size: 13.5px; }
+    .size-poster .tag-footer-address { font-size: 12.5px; }
+    .size-poster .tag-footer-date { font-size: 11px; }
+    .size-poster .tag-barcode-wrap { width: 108px; }
+    .size-poster .has-long-address .tag-footer-address { font-size: 11.5px; }
+    .size-poster .tag-classic .classic-store { font-size: 22px; }
+    .size-poster .tag-classic .classic-meta { font-size: 13.5px; }
+    .size-poster .tag-classic .classic-pret-label { font-size: 16px; }
+    .size-poster .tag-classic .classic-price-num { font-size: 98px; line-height: 0.80; }
+    .size-poster .tag-classic .classic-curr { font-size: 16px; }
+    .size-poster .tag-classic .classic-name { font-size: 22px; }
+    .size-poster .tag-classic .classic-origin { font-size: 13px; }
+    .size-poster .tag-classic .classic-barcode-block { width: 66%; }
+    .size-poster .tag-classic .classic-barcode-block svg { height: 38px !important; max-width: 100% !important; }
+    .size-poster .tag-classic .classic-barcode-digits { font-size: 12.5px; }
+
+    .hint-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--bs-muted);
+      padding: 0 4px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bs-card);
+      color: var(--bs-text);
+      border: 1px solid var(--bs-border);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-title { margin: 0; font-size: 15px; font-weight: 800; }
+
+    .product-list::-webkit-scrollbar { width: 6px; }
+    .product-list::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.35); border-radius: 999px; }
+
+    @media (max-width: 1024px) {
+      .mobile-switch { display: flex; }
+      .workspace { grid-template-columns: 1fr; padding: 12px; }
+      .pane-hidden-mobile { display: none !important; }
+    }
+    @media (max-width: 600px) {
+      .grid-size-compact, .grid-size-4x4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-size-poster, .grid-size-10x7, .grid-size-8x4 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hide-xs { display: none !important; }
+    }
+
+    /* EXACT A4 PRINT STYLESHEET */
+    @media print {
+      @page { size: A4 portrait; margin: 5mm; }
+      html, body, #app-shell {
+        background: #ffffff !important;
+        color: #111111 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .no-print { display: none !important; }
+      .workspace { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
+      .preview-col { display: block !important; }
+      .a4-sheet-preview { box-shadow: none !important; border: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
+      .shelf-tag { box-shadow: none !important; transform: none !important; outline: none !important; border-radius: 0 !important; }
+      .grid-size-10x7 { grid-template-columns: repeat(2, 99mm) !important; gap: 1.5mm !important; justify-content: center; }
+      .size-10x7 .shelf-tag { height: 69mm !important; min-height: 69mm !important; }
+      .grid-size-8x4 { grid-template-columns: repeat(2, 80mm) !important; gap: 2mm !important; justify-content: center; }
+      .size-8x4 .shelf-tag { height: 40mm !important; min-height: 40mm !important; }
+      .grid-size-4x4 { grid-template-columns: repeat(4, 40mm) !important; gap: 1.5mm !important; justify-content: center; }
+      .size-4x4 .shelf-tag { height: 40mm !important; min-height: 40mm !important; }
+      .grid-size-compact { grid-template-columns: repeat(3, 62mm) !important; gap: 2.5mm !important; justify-content: center; }
+      .size-compact .shelf-tag { height: 42mm !important; min-height: 42mm !important; }
+      .grid-size-standard { grid-template-columns: repeat(2, 92mm) !important; gap: 3.5mm !important; justify-content: center; }
+      .size-standard .shelf-tag { height: 44mm !important; min-height: 44mm !important; }
+      .grid-size-medium { grid-template-columns: repeat(2, 94mm) !important; gap: 4mm !important; justify-content: center; }
+      .size-medium .shelf-tag { height: 64mm !important; min-height: 64mm !important; }
+      .grid-size-large { grid-template-columns: repeat(2, 94mm) !important; gap: 4mm !important; justify-content: center; }
+      .size-large .shelf-tag { height: 86mm !important; min-height: 86mm !important; }
+      .grid-size-poster { grid-template-columns: repeat(2, 95mm) !important; gap: 4mm !important; justify-content: center; }
+      .size-poster .shelf-tag { height: 132mm !important; min-height: 132mm !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- TOP HEADER -->
+    <header class="topbar no-print">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div id="brand-currency-badge" class="brand-badge">MDL</div>
+          <div style="min-width:0;">
+            <h1 class="brand-title truncate">Generator de prețuri pentru magazine</h1>
+            <p class="brand-sub truncate">BunicaShop • Holding Start Consulting SRL • Zelinski &amp; Testemițanu</p>
+          </div>
+        </div>
+
+        <!-- Global Branch Switch -->
+        <div class="branch-switch" role="group" aria-label="Selectare filială">
+          <button type="button" data-branch-filter="zelinski" class="branch-btn">Zelinski</button>
+          <button type="button" data-branch-filter="testemitanu" class="branch-btn">Testemițanu</button>
+          <button type="button" data-branch-filter="both" class="branch-btn active">Ambele</button>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-row">
+          <button type="button" id="btn-quick-import" class="btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span>Import Excel</span>
+          </button>
+          <button type="button" id="btn-share-app" class="btn btn-share" title="Descarcă aplicația într-un singur fișier offline pentru colegii din magazine">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            <span>Trimite colegilor (.html)</span>
+          </button>
+          <button type="button" id="btn-print" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            <span>Imprimă / PDF</span>
+            <span id="print-count-badge" class="badge-count tabular">6</span>
+          </button>
+          <button type="button" id="btn-help" class="btn btn-icon hide-xs" title="Instrucțiuni rapide pentru colegi">?</button>
+          <button type="button" id="btn-theme" class="btn btn-icon hide-xs" title="Comută tema (Luminos / Întunecat)">◐</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MOBILE VIEW SWITCHER -->
+    <div class="mobile-switch no-print">
+      <button type="button" id="mobile-view-editor" class="active">Produse &amp; Excel</button>
+      <button type="button" id="mobile-view-preview">Previzualizare Etichete</button>
+    </div>
+
+    <!-- MAIN STUDIO -->
+    <main class="workspace">
+      <!-- LEFT PANEL -->
+      <section id="editor-pane" class="panel no-print">
+        <div class="tabs">
+          <button type="button" data-tab="products" class="studio-tab active">Produse (<span id="tab-product-count">6</span>)</button>
+          <button type="button" data-tab="excel" class="studio-tab">Import Excel</button>
+          <button type="button" data-tab="settings" class="studio-tab">Adrese &amp; Stil</button>
+        </div>
+
+        <!-- TAB 1: PRODUCTS -->
+        <div id="panel-products" class="tab-body">
+          <form id="product-form" class="box">
+            <div class="box-head">
+              <p id="form-mode-title" class="box-title">Adaugă produs rapid</p>
+              <button type="button" id="btn-cancel-edit" class="btn btn-sm hidden" style="border:none;color:var(--bs-accent);background:transparent;padding:2px 4px;">Anulează editarea</button>
+            </div>
+            <input type="hidden" id="edit-id" value="">
+            <div class="field">
+              <label for="f-name">Denumire produs *</label>
+              <input id="f-name" class="input" type="text" required placeholder="ex: Lapte JLC 2,5% 1L sau Cafea Jacobs 190g">
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="f-price">Preț (MDL) *</label>
+                <input id="f-price" class="input tabular" type="text" inputmode="decimal" required placeholder="22" style="font-weight:700;">
+              </div>
+              <div class="field">
+                <label for="f-pack" title="Dacă introduci prețul pe bax/cutie, scrie câte bucăți conține">Buc / ambalaj</label>
+                <input id="f-pack" class="input tabular" type="number" min="1" step="1" value="1">
+              </div>
+              <div class="field">
+                <label for="f-old-price" title="Apare doar când alegi modelul Cu Preț Vechi">Preț vechi</label>
+                <input id="f-old-price" class="input tabular" type="text" inputmode="decimal" placeholder="opțional">
+              </div>
+            </div>
+
+            <div id="unit-calc-preview" class="unit-hint hidden">
+              <span>Preț calculat / <strong>1 buc</strong>:</span>
+              <strong id="unit-calc-value" class="tabular">0 MDL</strong>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label for="f-code">Articol / Cod (EAN)</label>
+                <input id="f-code" class="input mono" type="text" placeholder="ex: 4840022001014">
+              </div>
+              <div class="field">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                  <label for="f-origin">Țara de origine</label>
+                  <button type="button" id="btn-detect-form-origin" title="Identifică automat țara de origine din codul EAN sau denumire/brand" style="background:none;border:none;padding:0;font-size:10.5px;font-weight:800;color:var(--bs-accent);cursor:pointer;">Auto</button>
+                </div>
+                <input id="f-origin" class="input" type="text" placeholder="Detectare automată...">
+                <div id="origin-detect-hint" class="hidden" style="font-size:10.5px;color:#15803d;font-weight:600;line-height:1.25;"></div>
+              </div>
+              <div class="field">
+                <label for="f-copies">Copii tipar</label>
+                <input id="f-copies" class="input tabular" type="number" min="1" max="50" value="1">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="f-style">Model preț / Stil</label>
+                <select id="f-style" class="select">
+                  <option value="inherit">Global (model selectat)</option>
+                  <option value="standard">Standard (fără preț vechi)</option>
+                  <option value="promo">Promo Galben (fără preț vechi)</option>
+                  <option value="red">Roșu Linella (fără preț vechi)</option>
+                  <option value="promo_old">Cu Preț Vechi (Reducere)</option>
+                  <option value="classic">Clasic BunicaShop (Alb-Negru)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-branch">Magazin</label>
+                <select id="f-branch" class="select">
+                  <option value="both">Ambele (Zelinski &amp; Testemițanu)</option>
+                  <option value="zelinski">Doar Zelinski</option>
+                  <option value="testemitanu">Doar Testemițanu</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" id="btn-submit-product" class="btn btn-primary">+ Adaugă etichetă</button>
+            </div>
+          </form>
+
+          <!-- Search & Bulk -->
+          <div class="search-bar">
+            <div class="search-wrap">
+              <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input id="search-input" class="input" type="text" placeholder="Caută produs, cod, țară...">
+            </div>
+            <button type="button" id="btn-auto-origin" class="btn btn-sm" title="Identifică automat țara de origine pentru toate produsele din codul EAN, brand sau denumire">Auto-țară</button>
+            <button type="button" id="btn-toggle-all" class="btn btn-sm">Selectează tot</button>
+            <button type="button" id="btn-export-xlsx" class="btn btn-sm" title="Exportă produsele în Excel .xlsx">Export .xlsx</button>
+            <button type="button" id="btn-clear-all" class="btn btn-sm btn-danger">Golește</button>
+          </div>
+
+          <div id="products-feedback" class="alert hidden"></div>
+          <div id="product-list" class="product-list"></div>
+        </div>
+
+        <!-- TAB 2: EXCEL IMPORT -->
+        <div id="panel-excel" class="tab-body hidden">
+          <div id="dropzone" class="dropzone">
+            <input id="excel-file-input" type="file" accept=".xlsx,.csv,.tsv,.txt,.xls,.xml" class="hidden">
+            <div class="dropzone-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+            </div>
+            <div style="font-weight:800;font-size:13px;">Încarcă fișier Excel (.xlsx, .csv, .xls XML)</div>
+            <div style="font-size:12px;color:var(--bs-muted);margin-top:3px;">Trage fișierul aici sau apasă pentru a alege din calculator (funcționează 100% offline)</div>
+            <div style="margin-top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-browse-excel" class="btn btn-primary btn-sm">Alege fișier Excel</button>
+              <button type="button" id="btn-download-template" class="btn btn-sm">Descarcă Model .xlsx</button>
+            </div>
+          </div>
+
+          <div id="import-feedback" class="alert hidden"></div>
+
+          <!-- Column Mapping Panel -->
+          <div id="mapping-panel" class="box hidden">
+            <div class="box-head" style="flex-wrap:wrap;">
+              <div style="min-width:0;">
+                <p class="box-title">Asociere coloane Excel</p>
+                <div id="mapping-summary" style="font-size:11.5px;color:var(--bs-muted);" class="truncate"></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+                <div id="sheet-selector-wrap" class="hidden" style="display:flex;align-items:center;gap:4px;">
+                  <label for="map-sheet" style="color:var(--bs-muted);font-weight:600;">Foaie:</label>
+                  <select id="map-sheet" class="select" style="width:auto;padding:4px 6px;font-size:11.5px;"></select>
+                </div>
+                <label style="display:flex;align-items:center;gap:4px;color:var(--bs-muted);font-weight:600;">
+                  <span>Start rând:</span>
+                  <input id="map-start-row" class="input tabular" type="number" min="1" value="2" style="width:56px;padding:4px 6px;text-align:center;font-weight:700;">
+                </label>
+              </div>
+            </div>
+
+            <div id="mapping-warning" class="alert alert-warn hidden"></div>
+
+            <div class="grid-2">
+              <div class="field"><label for="map-name">Denumire produs *</label><select id="map-name" class="select map-select"></select></div>
+              <div class="field"><label for="map-price">Preț (MDL) *</label><select id="map-price" class="select map-select"></select></div>
+              <div class="field"><label for="map-pack">Buc / ambalaj (pt. preț/1 buc)</label><select id="map-pack" class="select map-select"></select></div>
+              <div class="field"><label for="map-old-price">Preț vechi (opțional)</label><select id="map-old-price" class="select map-select"></select></div>
+              <div class="field"><label for="map-code">Articol / Cod produs</label><select id="map-code" class="select map-select"></select></div>
+              <div class="field"><label for="map-origin">Țara de origine</label><select id="map-origin" class="select map-select"></select></div>
+              <div class="field"><label for="map-branch">Magazin (Zelinski/Testemițanu)</label><select id="map-branch" class="select map-select"></select></div>
+              <div class="field"><label for="map-copies">Copii tipar</label><select id="map-copies" class="select map-select"></select></div>
+            </div>
+
+            <div class="grid-3" style="padding-top:8px;border-top:1px solid var(--bs-border);">
+              <div class="field"><label for="map-markup">Adaos %</label><input id="map-markup" class="input tabular" type="number" step="0.5" value="0"></div>
+              <div class="field">
+                <label for="map-round">Rotunjire preț</label>
+                <select id="map-round" class="select">
+                  <option value="int" selected>Leu întreg (fără bani)</option>
+                  <option value="exact">Exact (0.01)</option>
+                  <option value="99">Tip Linella (.99)</option>
+                  <option value="90">Terminat în .90</option>
+                  <option value="50">La 0.50</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="map-mode">Mod import</label>
+                <select id="map-mode" class="select">
+                  <option value="replace">Înlocuiește lista</option>
+                  <option value="append">Adaugă la listă</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="toggle-item" style="background:var(--bs-card);margin:0;">
+              <input id="map-auto-origin" type="checkbox" checked>
+              <span>Identifică automat țara de origine (din cod EAN, brand sau denumire)</span>
+            </label>
+
+            <div id="mapped-result-preview" style="padding:8px 10px;border-radius:8px;background:var(--bs-card);border:1px solid var(--bs-border);font-size:12px;"></div>
+            <div id="mapping-preview-table" class="preview-table-wrap"></div>
+
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" id="btn-cancel-mapping" class="btn btn-sm">Renunță</button>
+              <button type="button" id="btn-confirm-import" class="btn btn-primary btn-sm">Importă și generează prețuri</button>
+            </div>
+          </div>
+
+          <!-- Direct Paste from Excel -->
+          <div class="box">
+            <div class="box-head">
+              <label for="paste-area" class="box-title">Sau lipește direct din Excel (Ctrl+V)</label>
+              <span style="font-size:11px;color:var(--bs-muted);">Tab / punct-virgulă</span>
+            </div>
+            <textarea id="paste-area" class="textarea mono" rows="4" placeholder="Copiază rândurile din Excel și lipește aici..."></textarea>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" id="btn-parse-paste" class="btn btn-sm">Citește datele lipite</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SETTINGS -->
+        <div id="panel-settings" class="tab-body hidden">
+          <div class="box">
+            <p class="box-title">Date magazin, companie &amp; adrese filiale</p>
+            <div class="grid-2">
+              <div class="field"><label for="s-store-name">Denumire magazin (bandă sus)</label><input id="s-store-name" class="input" type="text"></div>
+              <div class="field"><label for="s-company-name">Companie / SRL (subsol)</label><input id="s-company-name" class="input" type="text"></div>
+              <div class="field"><label for="s-addr-zelinski">Adresa 1 — Zelinski</label><input id="s-addr-zelinski" class="input" type="text"></div>
+              <div class="field"><label for="s-addr-testemitanu">Adresa 2 — Testemițanu</label><input id="s-addr-testemitanu" class="input" type="text"></div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label for="s-banner-text">Text bandă sus</label><input id="s-banner-text" class="input" type="text"></div>
+              <div class="field"><label for="s-unit-label">Unitate</label><input id="s-unit-label" class="input" type="text"></div>
+              <div class="field">
+                <label for="s-currency">Monedă (MD)</label>
+                <select id="s-currency" class="select" style="font-weight:700;">
+                  <option value="MDL">MDL (Moldova)</option>
+                  <option value="LEI">LEI</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label for="s-default-origin">Țara implicită</label><input id="s-default-origin" class="input" type="text" placeholder="Republica Moldova"></div>
+              <div class="field"><label for="s-date">Data pe etichetă</label><input id="s-date" class="input tabular" type="text"></div>
+              <div class="field">
+                <label for="s-both-mode">Mod „Ambele”</label>
+                <select id="s-both-mode" class="select">
+                  <option value="combined">1 etichetă (ambele)</option>
+                  <option value="duplicate">2 etichete separate</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="box">
+            <p class="box-title">Elemente vizibile pe etichetă</p>
+            <div class="check-grid">
+              <label class="check-item"><input id="s-show-origin" type="checkbox"><span>Țara de origine</span></label>
+              <label class="check-item"><input id="s-show-company" type="checkbox"><span>Compania (SRL)</span></label>
+              <label class="check-item"><input id="s-show-address" type="checkbox"><span>Adresa magazinului</span></label>
+              <label class="check-item"><input id="s-show-barcode" type="checkbox"><span>Cod de bare (SVG)</span></label>
+              <label class="check-item"><input id="s-show-date" type="checkbox"><span>Data tipăririi</span></label>
+              <label class="check-item"><input id="s-show-cutlines" type="checkbox"><span>Linii punctate tăiere</span></label>
+              <label class="check-item"><input id="s-show-discount" type="checkbox"><span>Procent reducere (-%)</span></label>
+              <label class="check-item"><input id="s-uppercase" type="checkbox"><span>Denumire MAJUSCULE</span></label>
+              <label class="check-item"><input id="s-show-bani" type="checkbox"><span>Afișează bani (,00)</span></label>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-reset-demo" class="btn btn-sm">Încarcă produse exemplu</button>
+            <span style="font-size:11.5px;color:var(--bs-muted);">Setările se salvează automat pe acest calculator</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: LIVE PREVIEW -->
+      <section id="preview-pane" class="preview-col">
+        <div class="toolbar no-print">
+          <div class="style-pills">
+            <span style="font-size:12px;font-weight:700;color:var(--bs-muted);">Model preț:</span>
+            <button type="button" data-style="standard" class="style-btn active" title="Model implicit — preț întreg fără preț vechi">
+              <span class="swatch" style="background:linear-gradient(135deg,#d91e2a 50%,#fff 50%)"></span>Standard
+            </button>
+            <button type="button" data-style="promo" class="style-btn" title="Galben promo — fără preț vechi">
+              <span class="swatch" style="background:linear-gradient(135deg,#d91e2a 45%,#ffe600 45%)"></span>Promo Galben
+            </button>
+            <button type="button" data-style="red" class="style-btn" title="Roșu Linella — fără preț vechi">
+              <span class="swatch" style="background:#d91e2a"></span>Roșu Linella
+            </button>
+            <button type="button" data-style="promo_old" class="style-btn" title="Afișează prețul vechi tăiat și reducerea (-%)">
+              <span style="background:#111;color:#ffe600;padding:1px 4px;border-radius:3px;font-size:9px;font-weight:900;">-%</span>Cu Preț Vechi
+            </button>
+            <button type="button" data-style="classic" class="style-btn" title="Model clasic BunicaShop alb-negru (tipărire laser — 10×7, 8×4, 4×4)">
+              <span class="swatch" style="background:linear-gradient(135deg,#fff 55%,#111 55%);border-color:#111;"></span>Clasic Alb-Negru
+            </button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <select id="size-select" class="select" style="width:auto;font-weight:700;font-size:12px;padding:6px 8px;">
+              <optgroup label="Formate BunicaShop (actuale)">
+                <option value="10x7">10×7 cm (100×70 mm — 8/A4)</option>
+                <option value="8x4">8×4 cm (80×40 mm — 12/A4)</option>
+                <option value="4x4">4×4 cm (40×40 mm — 24/A4)</option>
+              </optgroup>
+              <optgroup label="Formate tip Linella">
+                <option value="standard" selected>Raft Standard (92×44 mm — 12/A4)</option>
+                <option value="medium">Raft Mare (94×64 mm — 8/A4)</option>
+                <option value="large">Promo Mare (94×86 mm — 6/A4)</option>
+                <option value="compact">Compact (62×42 mm — 18/A4)</option>
+                <option value="poster">Afiș A5 (95×132 mm — 4/A4)</option>
+              </optgroup>
+            </select>
+            <span id="page-estimate" class="tabular" style="font-size:12px;font-weight:600;color:var(--bs-muted);">6 etichete • 1 pagină A4</span>
+          </div>
+        </div>
+
+        <div id="print-area-wrapper">
+          <div id="a4-sheet" class="a4-sheet-preview size-standard cut-guides">
+            <div id="tags-grid" class="grid-size-standard"></div>
+            <div id="empty-preview" class="hidden" style="padding:56px 16px;text-align:center;color:#6b7280;">
+              <div style="font-weight:800;font-size:14px;color:#374151;">Nu sunt etichete selectate pentru tipărire</div>
+              <div style="font-size:12px;margin-top:4px;">Adaugă un produs, importă un fișier Excel sau bifează produsele din listă.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint-footer no-print">
+          <span>Apasă pe orice etichetă pentru editare • La tipărire bifează <strong>Grafică de fundal</strong> pentru culorile roșu/galben.</span>
+          <span id="active-branch-summary" style="font-weight:700;color:var(--bs-text);">Filială activă: Zelinski &amp; Testemițanu</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL: SHARE STANDALONE APP TO COLLEAGUES -->
+    <div id="share-modal" class="modal-backdrop no-print hidden">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+        <div class="modal-head">
+          <h2 id="share-modal-title" class="modal-title">Trimite aplicația colegilor din magazine</h2>
+          <button type="button" id="btn-close-share" class="icon-btn" aria-label="Închide">✕</button>
+        </div>
+        <p style="margin:0;font-size:12.5px;color:var(--bs-muted);">
+          Generează un singur fișier <strong>BunicaShop_Generator_Preturi.html</strong> care funcționează <strong>100% offline</strong> pe orice calculator — colegii doar dau dublu-click pe el!
+        </p>
+        <div class="box">
+          <label class="check-item">
+            <input id="share-include-products" type="checkbox" checked>
+            <span>Include lista curentă de produse (<strong id="share-prod-count">6</strong> produse)</span>
+          </label>
+          <div class="field" style="margin-top:4px;">
+            <label for="share-default-branch">Filială preselectată pentru acest fișier</label>
+            <select id="share-default-branch" class="select">
+              <option value="both">Ambele (Zelinski &amp; Testemițanu)</option>
+              <option value="zelinski">Preselectat pentru magazinul Zelinski</option>
+              <option value="testemitanu">Preselectat pentru magazinul Testemițanu</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="share-status" class="alert alert-info hidden"></div>
+
+        <div id="share-fallback-area" class="box hidden" style="gap:6px;">
+          <div style="font-size:12px;font-weight:700;">Dacă descărcarea e blocată în fereastra de previzualizare:</div>
+          <ol style="margin:0;padding-left:18px;font-size:11.5px;color:var(--bs-muted);display:flex;flex-direction:column;gap:3px;">
+            <li>Apasă <strong>Copiază codul aplicației</strong> (sau apasă în caseta de jos: <code>Ctrl+A</code> apoi <code>Ctrl+C</code>).</li>
+            <li>Deschide <strong>Notepad</strong> pe calculator și lipește (<code>Ctrl+V</code>).</li>
+            <li>Alege <strong>File → Save As</strong>, scrie numele <strong id="share-target-filename">BunicaShop_Generator_Preturi.html</strong> (<em>All Files</em>) și trimite fișierul colegilor!</li>
+          </ol>
+          <textarea id="share-code-box" class="textarea mono" rows="3" readonly style="font-size:10.5px;"></textarea>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-cancel-share" class="btn btn-sm">Închide</button>
+          <button type="button" id="btn-copy-app-code" class="btn btn-sm">Copiază codul (.html)</button>
+          <button type="button" id="btn-do-download-app" class="btn btn-share btn-sm">Descarcă fișierul (.html)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: QUICK GUIDE -->
+    <div id="help-modal" class="modal-backdrop hidden no-print">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+        <div class="modal-head">
+          <h2 id="help-modal-title" class="modal-title">Ghid rapid — BunicaShop Magazine</h2>
+          <button type="button" id="btn-close-help" class="icon-btn" aria-label="Închide">✕</button>
+        </div>
+        <ol style="margin:0;padding-left:18px;font-size:12.5px;display:flex;flex-direction:column;gap:8px;">
+          <li><strong>Alege magazinul</strong> din bara de sus (<strong>Zelinski</strong>, <strong>Testemițanu</strong> sau <strong>Ambele</strong>).</li>
+          <li><strong>Importă din Excel</strong>: deschide tab-ul <em>Import Excel</em>, încarcă fișierul <code>.xlsx</code> / <code>.csv</code> (sau lipește cu <code>Ctrl+V</code> din Excel), verifică previzualizarea și apasă <strong>Importă și generează prețuri</strong>.</li>
+          <li><strong>Alege modelul și tipărește</strong>: implicit prețul apare <strong>întreg, în MDL, fără preț vechi</strong>. Pentru reduceri, apasă <strong>Cu Preț Vechi</strong>. Apoi apasă <strong>Imprimă / PDF</strong> (cu <em>Grafică de fundal</em> bifat în fereastra imprimantei).</li>
+        </ol>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" id="btn-ok-help" class="btn btn-primary btn-sm">Am înțeles</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script id="baked-store-config" type="application/json">{"bakedAt":1795868568210,"branchFilter":"both","globalStyle":"standard","sizePreset":"standard","settings":{"storeName":"BunicaShop","companyName":"Holding Start Consulting SRL","addrZelinski":"str. N. Zelinski, Chișinău","addrTestemitanu":"str. N. Testemițanu, Chișinău","bannerText":"PREȚ UNIC","unitLabel":"1 BUC","currency":"MDL","defaultOrigin":"Republica Moldova","date":"28.11.2026","bothMode":"combined","showOrigin":true,"showCompany":true,"showBarcode":true,"showDate":true,"showAddress":true,"showCutlines":true,"showDiscount":true,"uppercase":true,"showBani":false},"products":[{"id":"p1","name":"Lapte pasteurizat JLC 2,5% 1L","price":22,"packQty":1,"oldPrice":26,"origin":"Republica Moldova","code":"4840022001014","copies":1,"style":"inherit","branch":"both","selected":true},{"id":"p2","name":"Apă minerală Dorna Carbogazoasă 1,5L","price":14,"packQty":1,"oldPrice":19,"origin":"România","code":"5941199002418","copies":1,"style":"inherit","branch":"both","selected":true},{"id":"p3","name":"Ulei floarea-soarelui Floris rafinat 1L","price":33,"packQty":1,"oldPrice":null,"origin":"Republica Moldova","code":"4840147000125","copies":1,"style":"inherit","branch":"zelinski","selected":true},{"id":"p4","name":"Cafea solubilă Jacobs Monarch 190g","price":140,"packQty":1,"oldPrice":175,"origin":"Germania","code":"8711000530276","copies":1,"style":"inherit","branch":"both","selected":true},{"id":"p5","name":"Ciocolată Bucuria Lapte & Alune 90g (bax 12 buc)","price":228,"packQty":12,"oldPrice":null,"origin":"Republica Moldova","code":"4840014003811","copies":1,"style":"inherit","branch":"testemitanu","selected":true},{"id":"p6","name":"Pâine Franzeluta Botanica feliată 500g","price":10,"packQty":1,"oldPrice":null,"origin":"Republica Moldova","code":"4840001001158","copies":1,"style":"inherit","branch":"both","selected":true}]}</script>
+
+  <script>
+  (() => {
+    const STORAGE_KEY = 'bunicashop_pricetag_standalone_v1';
+
+    const todayFormatted = () => {
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+    };
+
+    const DEMO_PRODUCTS = [
+      { id: 'p1', name: 'Lapte pasteurizat JLC 2,5% 1L', price: 22, packQty: 1, oldPrice: 26, origin: 'Republica Moldova', code: '4840022001014', copies: 1, style: 'inherit', branch: 'both', selected: true },
+      { id: 'p2', name: 'Apă minerală Dorna Carbogazoasă 1,5L', price: 14, packQty: 1, oldPrice: 19, origin: 'România', code: '5941199002418', copies: 1, style: 'inherit', branch: 'both', selected: true },
+      { id: 'p3', name: 'Ulei floarea-soarelui Floris rafinat 1L', price: 33, packQty: 1, oldPrice: null, origin: 'Republica Moldova', code: '4840147000125', copies: 1, style: 'inherit', branch: 'zelinski', selected: true },
+      { id: 'p4', name: 'Cafea solubilă Jacobs Monarch 190g', price: 140, packQty: 1, oldPrice: 175, origin: 'Germania', code: '8711000530276', copies: 1, style: 'inherit', branch: 'both', selected: true },
+      { id: 'p5', name: 'Ciocolată Bucuria Lapte & Alune 90g (bax 12 buc)', price: 228, packQty: 12, oldPrice: null, origin: 'Republica Moldova', code: '4840014003811', copies: 1, style: 'inherit', branch: 'testemitanu', selected: true },
+      { id: 'p6', name: 'Pâine Franzeluta Botanica feliată 500g', price: 10, packQty: 1, oldPrice: null, origin: 'Republica Moldova', code: '4840001001158', copies: 1, style: 'inherit', branch: 'both', selected: true }
+    ];
+
+    const DEFAULT_STATE = {
+      activeTab: 'products',
+      darkTheme: false,
+      branchFilter: 'both',
+      globalStyle: 'standard',
+      sizePreset: 'standard',
+      selectedEditId: null,
+      settings: {
+        storeName: 'BunicaShop',
+        companyName: 'Holding Start Consulting SRL',
+        addrZelinski: 'str. N. Zelinski, Chișinău',
+        addrTestemitanu: 'str. N. Testemițanu, Chișinău',
+        bannerText: 'PREȚ UNIC',
+        unitLabel: '1 BUC',
+        currency: 'MDL',
+        defaultOrigin: 'Republica Moldova',
+        date: todayFormatted(),
+        bothMode: 'combined',
+        showOrigin: true,
+        showCompany: true,
+        showBarcode: true,
+        showDate: true,
+        showAddress: true,
+        showCutlines: true,
+        showDiscount: true,
+        uppercase: true,
+        showBani: false
+      },
+      products: DEMO_PRODUCTS
+    };
+
+    const PER_PAGE = { '10x7': 8, '8x4': 12, '4x4': 24, compact: 18, standard: 12, medium: 8, large: 6, poster: 4 };
+
+    function readBakedConfig() {
+      try {
+        const el = document.getElementById('baked-store-config');
+        if (!el) return null;
+        const parsed = JSON.parse(el.textContent || 'null');
+        return parsed && typeof parsed === 'object' ? parsed : null;
+      } catch { return null; }
+    }
+
+    function loadState() {
+      const baked = readBakedConfig();
+      const base = structuredClone(DEFAULT_STATE);
+      if (baked) {
+        if (baked.branchFilter) base.branchFilter = baked.branchFilter;
+        if (baked.globalStyle) base.globalStyle = baked.globalStyle;
+        if (baked.sizePreset) base.sizePreset = baked.sizePreset;
+        if (baked.settings) base.settings = { ...base.settings, ...baked.settings, date: todayFormatted() };
+        if (Array.isArray(baked.products)) base.products = baked.products;
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return base;
+        const saved = JSON.parse(raw);
+        if (baked && baked.bakedAt && saved.lastBakedAt !== baked.bakedAt) {
+          return { ...base, lastBakedAt: baked.bakedAt };
+        }
+        return {
+          ...base,
+          ...saved,
+          settings: { ...base.settings, ...(saved.settings || {}) },
+          products: Array.isArray(saved.products) ? saved.products : base.products
+        };
+      } catch {
+        return base;
+      }
+    }
+
+    let state = loadState();
+    let parsedRows = [];
+    let parsedSheets = [];
+    let parsedSourceLabel = '';
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          darkTheme: state.darkTheme,
+          branchFilter: state.branchFilter,
+          globalStyle: state.globalStyle,
+          sizePreset: state.sizePreset,
+          lastBakedAt: state.lastBakedAt || null,
+          settings: state.settings,
+          products: state.products
+        }));
+      } catch {}
+    }
+
+    function stripCurrencyTokens(val) {
+      return String(val ?? '')
+        .replace(/[\u00A0\u202F]/g, ' ')
+        .replace(/\b(mdl|lei|leu|ron|eur|usd|rub|uah|buc\.?|kg|gr|g|ml|l|лей|леев|л\.?|шт\.?|кг|гр|мл)\b/gi, '')
+        .replace(/[€$£₽₴/]/g, '')
+        .trim();
+    }
+
+    function parseNum(val) {
+      if (val === null || val === undefined) return NaN;
+      if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+      const rawTrim = String(val).replace(/[\u00A0\u202F]/g, '').trim();
+      if (!rawTrim) return NaN;
+      if (/^[+-]?\d+(\.\d+)?[eE][+-]?\d+$/.test(rawTrim)) {
+        const sci = Number(rawTrim);
+        return Number.isFinite(sci) ? sci : NaN;
+      }
+      let s = stripCurrencyTokens(rawTrim).replace(/\s+/g, '').replace(/[^\d.,-]/g, '');
+      if (!s || s === '-' || s === '.' || s === ',') return NaN;
+      const lastComma = s.lastIndexOf(',');
+      const lastDot = s.lastIndexOf('.');
+      if (lastComma > -1 && lastDot > -1) {
+        s = lastComma > lastDot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+      } else if (lastComma > -1) {
+        s = s.replace(',', '.');
+      }
+      const n = parseFloat(s);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function isPriceLikeValue(val) {
+      const raw = String(val ?? '').trim();
+      if (!raw) return false;
+      const stripped = stripCurrencyTokens(raw);
+      if (!stripped) return false;
+      if (/[a-zA-ZăâîșțĂÂÎȘȚа-яА-ЯёЁ]{2,}/.test(stripped)) return false;
+      const hasCurrencyWord = /\b(mdl|lei|leu|лей|леев|eur|usd|ron)\b|[€$]/i.test(raw);
+      if (!hasCurrencyWord && /^\d{7,18}$/.test(stripped.replace(/\s+/g, ''))) return false;
+      const num = parseNum(raw);
+      return Number.isFinite(num) && num > 0 && num < 500000;
+    }
+
+    function computeUnitPrice(product) {
+      const price = Number(product.price) || 0;
+      const pack = Math.max(1, parseInt(product.packQty, 10) || 1);
+      return price / pack;
+    }
+
+    function splitPrice(amount) {
+      const safe = Math.max(0, Number(amount) || 0);
+      if (!state.settings.showBani) {
+        const intPart = String(Math.round(safe));
+        return { intPart, decPart: '', formatted: intPart };
+      }
+      const [intPart, decPart] = safe.toFixed(2).split('.');
+      return { intPart, decPart, formatted: `${intPart},${decPart}` };
+    }
+
+    function applyRounding(value, mode) {
+      if (!Number.isFinite(value) || value <= 0) return 0;
+      if (mode === '99') { const fl = Math.floor(value); return fl === 0 ? 0.99 : Number((fl + 0.99).toFixed(2)); }
+      if (mode === '90') return Number((Math.floor(value) + 0.90).toFixed(2));
+      if (mode === '50') return Math.round(value * 2) / 2;
+      if (mode === 'int') return Math.round(value);
+      return Number(value.toFixed(2));
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function generateBarcodeSvg(code) {
+      const clean = String(code || '').replace(/\s+/g, '');
+      const bars = [];
+      let x = 0;
+      bars.push([x, 1.4]); x += 2.6;
+      bars.push([x, 1.4]); x += 2.6;
+      for (let i = 0; i < Math.min(clean.length, 16); i++) {
+        const ch = clean.charCodeAt(i);
+        const w1 = ((ch % 3) + 1) * 0.95;
+        const g1 = (((ch >> 2) % 2) + 1) * 0.95;
+        const w2 = (((ch >> 3) % 2) + 1) * 0.95;
+        const g2 = (((ch >> 4) % 2) + 1) * 0.95;
+        bars.push([x, w1]); x += w1 + g1;
+        bars.push([x, w2]); x += w2 + g2;
+      }
+      bars.push([x, 1.4]); x += 2.6;
+      bars.push([x, 1.4]); x += 2.0;
+      const rects = bars.map(([bx, bw]) => `<rect x="${bx.toFixed(2)}" y="0" width="${bw.toFixed(2)}" height="16" fill="currentColor" />`).join('');
+      return `<svg viewBox="0 0 ${x.toFixed(1)} 16" style="height:14px;width:100%;max-width:94px;display:block;" preserveAspectRatio="none" aria-hidden="true">${rects}</svg>`;
+    }
+
+    function getBranchAddressText(branchKey) {
+      const s = state.settings;
+      if (branchKey === 'zelinski') return s.addrZelinski;
+      if (branchKey === 'testemitanu') return s.addrTestemitanu;
+      return `${s.addrZelinski} • ${s.addrTestemitanu}`;
+    }
+
+    function getBranchShortLabel(branchKey) {
+      if (branchKey === 'zelinski') return 'Zelinski';
+      if (branchKey === 'testemitanu') return 'Testemițanu';
+      return 'Zelinski & Testemițanu';
+    }
+
+    // ---------- PURE-JS OFFLINE XLSX READER & WRITER ----------
+    async function decompressDeflateRaw(u8) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('Browserul nu suportă decompresia nativă XLSX. Folosește Chrome/Edge actualizat, format .csv sau „Lipește din Excel”.');
+      }
+      const ds = new DecompressionStream('deflate-raw');
+      const ab = await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer();
+      return new Uint8Array(ab);
+    }
+
+    function normalizeZipPath(p) {
+      const parts = String(p || '').replace(/\\/g, '/').replace(/^\/+/, '').split('/');
+      const out = [];
+      for (const part of parts) {
+        if (!part || part === '.') continue;
+        if (part === '..') out.pop();
+        else out.push(part);
+      }
+      return out.join('/').toLowerCase();
+    }
+
+    function sanitizeXml(xml) { return String(xml || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, ''); }
+    function unescapeXmlEntities(str) {
+      return String(str || '')
+        .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+        .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+    }
+
+    async function readZipEntries(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      let eocd = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd === -1) throw new Error('Fișierul nu este o arhivă .xlsx validă.');
+      const cdCount = view.getUint16(eocd + 10, true);
+      const cdOffset = view.getUint32(eocd + 16, true);
+      const decoder = new TextDecoder('utf-8');
+      const entries = new Map();
+      let pos = cdOffset;
+      for (let i = 0; i < cdCount; i++) {
+        if (view.getUint32(pos, true) !== 0x02014b50) break;
+        const method = view.getUint16(pos + 10, true);
+        const compSize = view.getUint32(pos + 20, true);
+        const nameLen = view.getUint16(pos + 28, true);
+        const extraLen = view.getUint16(pos + 30, true);
+        const commentLen = view.getUint16(pos + 32, true);
+        const localOffset = view.getUint32(pos + 42, true);
+        const rawName = decoder.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+        const lNameLen = view.getUint16(localOffset + 26, true);
+        const lExtraLen = view.getUint16(localOffset + 28, true);
+        const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+        entries.set(normalizeZipPath(rawName), { method, compData: bytes.subarray(dataStart, dataStart + compSize), rawName });
+        pos += 46 + nameLen + extraLen + commentLen;
+      }
+      async function getText(path) {
+        const entry = entries.get(normalizeZipPath(path));
+        if (!entry) return null;
+        const raw = entry.method === 0 ? entry.compData : await decompressDeflateRaw(entry.compData);
+        return decoder.decode(raw);
+      }
+      return { entries, getText };
+    }
+
+    function colLettersToIndex(ref) {
+      const m = /^([A-Z]+)/i.exec(ref || '');
+      if (!m) return -1;
+      let idx = 0;
+      for (const ch of m[1].toUpperCase()) idx = idx * 26 + (ch.charCodeAt(0) - 64);
+      return idx - 1;
+    }
+
+    function colIndexToLetter(idx) {
+      let s = '', n = idx + 1;
+      while (n > 0) { const rem = (n - 1) % 26; s = String.fromCharCode(65 + rem) + s; n = Math.floor((n - 1) / 26); }
+      return s;
+    }
+
+    function parseSharedStringsXml(ssXml, parser) {
+      const sharedStrings = [];
+      if (!ssXml) return sharedStrings;
+      const clean = sanitizeXml(ssXml);
+      const doc = parser.parseFromString(clean, 'application/xml');
+      const hasErr = doc.getElementsByTagName('parsererror').length > 0;
+      const sis = hasErr ? [] : doc.getElementsByTagNameNS('*', 'si');
+      if (!hasErr && sis.length > 0) {
+        for (let i = 0; i < sis.length; i++) {
+          const ts = sis[i].getElementsByTagNameNS('*', 't');
+          let txt = '';
+          for (let j = 0; j < ts.length; j++) {
+            const p = ts[j].parentNode;
+            if (p && String(p.localName || p.nodeName).toLowerCase() === 'rph') continue;
+            txt += ts[j].textContent || '';
+          }
+          sharedStrings.push(txt);
+        }
+        return sharedStrings;
+      }
+      const siRe = /<(?:[a-z0-9_]+:)?si\b[^>]*>([\s\S]*?)<\/(?:[a-z0-9_]+:)?si>/gi;
+      const tRe = /<(?:[a-z0-9_]+:)?t\b[^>]*>([\s\S]*?)<\/(?:[a-z0-9_]+:)?t>/gi;
+      let m;
+      while ((m = siRe.exec(clean)) !== null) {
+        const body = m[1].replace(/<(?:[a-z0-9_]+:)?rPh\b[^>]*>[\s\S]*?<\/(?:[a-z0-9_]+:)?rPh>/gi, '');
+        let txt = '', tm;
+        tRe.lastIndex = 0;
+        while ((tm = tRe.exec(body)) !== null) txt += unescapeXmlEntities(tm[1]);
+        sharedStrings.push(txt);
+      }
+      return sharedStrings;
+    }
+
+    function evalSimpleExcelFormula(formula, cellMap) {
+      if (!formula) return '';
+      let expr = String(formula).trim().replace(/^=/, '');
+      expr = expr.replace(/ROUND\s*\(\s*([^,;]+)\s*[,;]\s*(\d+)\s*\)/gi, (_, inner, dec) => {
+        const f = Math.pow(10, parseInt(dec, 10) || 0);
+        return `(Math.round((${inner})*${f})/${f})`;
+      });
+      expr = expr.replace(/\$?([A-Z]{1,3})\$?(\d+)/gi, (_, col, row) => {
+        const n = parseNum(cellMap.get(col.toUpperCase() + row));
+        return Number.isFinite(n) ? String(n) : '0';
+      });
+      if (!/^[\d\s.+\-*/()]+$/.test(expr.replace(/Math\.round/g, ''))) return '';
+      try {
+        const res = Function(`"use strict"; return (${expr});`)();
+        if (typeof res === 'number' && Number.isFinite(res)) return String(Number(res.toFixed(4)));
+      } catch {}
+      return '';
+    }
+
+    function parseWorksheetXml(sheetXml, sharedStrings, parser) {
+      const sDoc = parser.parseFromString(sanitizeXml(sheetXml), 'application/xml');
+      const rowEls = sDoc.getElementsByTagNameNS('*', 'row');
+      const rawRows = [];
+      const cellMap = new Map();
+      const pendingFormulas = [];
+      let maxCols = 0;
+
+      for (let r = 0; r < rowEls.length; r++) {
+        const rowNumAttr = parseInt(rowEls[r].getAttribute('r') || String(r + 1), 10);
+        const cells = rowEls[r].getElementsByTagNameNS('*', 'c');
+        const rowArr = [];
+        let cursor = 0;
+        for (let c = 0; c < cells.length; c++) {
+          const cell = cells[c];
+          const ref = cell.getAttribute('r');
+          const colIdx = ref ? colLettersToIndex(ref) : cursor;
+          const idx = colIdx >= 0 ? colIdx : cursor;
+          cursor = idx + 1;
+          const cellKey = ref ? ref.toUpperCase() : `${colIndexToLetter(idx)}${rowNumAttr}`;
+          const type = cell.getAttribute('t');
+          let val = '';
+          if (type === 's') {
+            const vEl = cell.getElementsByTagNameNS('*', 'v')[0];
+            val = sharedStrings[vEl ? parseInt(String(vEl.textContent || '').trim(), 10) : -1] ?? '';
+          } else if (type === 'inlineStr') {
+            const ts = cell.getElementsByTagNameNS('*', 't');
+            for (let k = 0; k < ts.length; k++) val += ts[k].textContent || '';
+          } else if (type === 'b') {
+            const vEl = cell.getElementsByTagNameNS('*', 'v')[0];
+            val = vEl && vEl.textContent === '1' ? 'DA' : 'NU';
+          } else {
+            const vEl = cell.getElementsByTagNameNS('*', 'v')[0];
+            val = vEl ? (vEl.textContent || '') : '';
+            if (!val) {
+              const isEl = cell.getElementsByTagNameNS('*', 'is')[0];
+              if (isEl) {
+                const ts = isEl.getElementsByTagNameNS('*', 't');
+                for (let k = 0; k < ts.length; k++) val += ts[k].textContent || '';
+              }
+            }
+            if (!val) {
+              const fEl = cell.getElementsByTagNameNS('*', 'f')[0];
+              if (fEl && fEl.textContent) pendingFormulas.push({ rowArr, idx, cellKey, formula: fEl.textContent });
+            }
+          }
+          const trimmed = val.trim();
+          rowArr[idx] = trimmed;
+          if (trimmed) cellMap.set(cellKey, trimmed);
+        }
+        rawRows.push(rowArr);
+      }
+
+      for (let pass = 0; pass < 2 && pendingFormulas.length; pass++) {
+        for (const item of pendingFormulas) {
+          if (item.rowArr[item.idx]) continue;
+          const computed = evalSimpleExcelFormula(item.formula, cellMap);
+          if (computed) { item.rowArr[item.idx] = computed; cellMap.set(item.cellKey, computed); }
+        }
+      }
+
+      const rows = [];
+      for (const rowArr of rawRows) {
+        if (rowArr.some(v => v && v.length > 0)) {
+          maxCols = Math.max(maxCols, rowArr.length);
+          rows.push(rowArr);
+        }
+      }
+      return rows.map(r => Array.from({ length: maxCols }, (_, i) => r[i] ?? ''));
+    }
+
+    async function parseXlsxFile(arrayBuffer) {
+      const zip = await readZipEntries(arrayBuffer);
+      const parser = new DOMParser();
+      const wbXml = await zip.getText('xl/workbook.xml');
+      const relsXml = await zip.getText('xl/_rels/workbook.xml.rels');
+
+      const relMap = new Map();
+      let sharedStringsPath = 'xl/sharedstrings.xml';
+      if (relsXml) {
+        const relDoc = parser.parseFromString(sanitizeXml(relsXml), 'application/xml');
+        const rels = relDoc.getElementsByTagNameNS('*', 'Relationship');
+        for (let i = 0; i < rels.length; i++) {
+          const id = rels[i].getAttribute('Id') || '';
+          const type = rels[i].getAttribute('Type') || '';
+          const target = rels[i].getAttribute('Target') || '';
+          const resolved = target.startsWith('/') ? normalizeZipPath(target) : normalizeZipPath('xl/' + target);
+          relMap.set(id, resolved);
+          if (/sharedstrings/i.test(type) || /sharedstrings\.xml$/i.test(resolved)) sharedStringsPath = resolved;
+        }
+      }
+
+      let ssXml = await zip.getText(sharedStringsPath);
+      if (!ssXml) {
+        for (const key of zip.entries.keys()) {
+          if (key.endsWith('sharedstrings.xml')) { ssXml = await zip.getText(key); break; }
+        }
+      }
+      const sharedStrings = parseSharedStringsXml(ssXml, parser);
+
+      const sheetDefs = [];
+      if (wbXml) {
+        const wbDoc = parser.parseFromString(sanitizeXml(wbXml), 'application/xml');
+        const sheets = wbDoc.getElementsByTagNameNS('*', 'sheet');
+        for (let i = 0; i < sheets.length; i++) {
+          const name = sheets[i].getAttribute('name') || `Foaie ${i + 1}`;
+          const rid = sheets[i].getAttribute('r:id') || sheets[i].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+          sheetDefs.push({ name, path: (rid && relMap.get(rid)) || `xl/worksheets/sheet${i + 1}.xml` });
+        }
+      }
+      if (!sheetDefs.length) {
+        for (const key of zip.entries.keys()) {
+          if (/^xl\/worksheets\/sheet\d+\.xml$/i.test(key)) sheetDefs.push({ name: key.split('/').pop(), path: key });
+        }
+      }
+
+      const parsed = [];
+      for (const def of sheetDefs) {
+        const xml = await zip.getText(def.path);
+        if (!xml) continue;
+        const rows = parseWorksheetXml(xml, sharedStrings, parser);
+        if (rows.length > 0) parsed.push({ name: def.name, rows });
+      }
+      if (!parsed.length) throw new Error('Nu am găsit niciun tabel cu date în fișierul Excel.');
+      return parsed;
+    }
+
+    function parseXmlSpreadsheetOrHtml(text) {
+      const parser = new DOMParser();
+      if (text.includes('<Workbook') || text.includes('<Row')) {
+        const doc = parser.parseFromString(sanitizeXml(text), 'application/xml');
+        const rowEls = doc.getElementsByTagNameNS('*', 'Row');
+        if (rowEls.length > 0) {
+          const rows = [];
+          let maxCols = 0;
+          for (let r = 0; r < rowEls.length; r++) {
+            const cells = rowEls[r].getElementsByTagNameNS('*', 'Cell');
+            const rowArr = [];
+            let cursor = 0;
+            for (let c = 0; c < cells.length; c++) {
+              const idxAttr = cells[c].getAttribute('ss:Index') || cells[c].getAttribute('Index');
+              if (idxAttr) cursor = Math.max(0, parseInt(idxAttr, 10) - 1);
+              const dataEl = cells[c].getElementsByTagNameNS('*', 'Data')[0];
+              rowArr[cursor] = (dataEl ? dataEl.textContent : cells[c].textContent || '').trim();
+              cursor++;
+            }
+            if (rowArr.some(Boolean)) { maxCols = Math.max(maxCols, rowArr.length); rows.push(rowArr); }
+          }
+          return rows.map(r => Array.from({ length: maxCols }, (_, i) => r[i] || ''));
+        }
+      }
+      if (/<table[\s>]/i.test(text)) {
+        const doc = parser.parseFromString(text, 'text/html');
+        const rows = [];
+        let maxCols = 0;
+        doc.querySelectorAll('tr').forEach(tr => {
+          const rowArr = Array.from(tr.querySelectorAll('th,td')).map(td => td.textContent.trim());
+          if (rowArr.some(Boolean)) { maxCols = Math.max(maxCols, rowArr.length); rows.push(rowArr); }
+        });
+        return rows.map(r => Array.from({ length: maxCols }, (_, i) => r[i] || ''));
+      }
+      return null;
+    }
+
+    function parseDelimitedText(text) {
+      const clean = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+      if (!clean) return [];
+      const counts = { '\t': 0, ';': 0, ',': 0 };
+      clean.split('\n').slice(0, 5).forEach(line => {
+        counts['\t'] += (line.match(/\t/g) || []).length;
+        counts[';'] += (line.match(/;/g) || []).length;
+        counts[','] += (line.match(/,/g) || []).length;
+      });
+      const sep = counts['\t'] >= counts[';'] && counts['\t'] >= counts[','] && counts['\t'] > 0 ? '\t'
+        : counts[';'] >= counts[','] && counts[';'] > 0 ? ';' : ',';
+      const rows = [];
+      let row = [], field = '', inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i], next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else field += ch;
+        } else {
+          if (ch === '"' && field === '') inQuotes = true;
+          else if (ch === sep) { row.push(field.trim()); field = ''; }
+          else if (ch === '\n') { row.push(field.trim()); if (row.some(Boolean)) rows.push(row); row = []; field = ''; }
+          else field += ch;
+        }
+      }
+      row.push(field.trim());
+      if (row.some(Boolean)) rows.push(row);
+      const maxCols = rows.reduce((m, r) => Math.max(m, r.length), 0);
+      return rows.map(r => Array.from({ length: maxCols }, (_, i) => r[i] || ''));
+    }
+
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+      return t;
+    })();
+    function crc32(u8) {
+      let c = 0xffffffff;
+      for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    function buildZipBlob(files) {
+      const enc = new TextEncoder(), localParts = [], centralParts = [];
+      let offset = 0;
+      for (const file of files) {
+        const nb = enc.encode(file.name), db = enc.encode(file.content), crc = crc32(db);
+        const lh = new ArrayBuffer(30 + nb.length), lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true);
+        lv.setUint16(26, nb.length, true); new Uint8Array(lh, 30).set(nb);
+        localParts.push(new Uint8Array(lh), db);
+
+        const ch = new ArrayBuffer(46 + nb.length), cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true);
+        cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nb); centralParts.push(new Uint8Array(ch));
+        offset += 30 + nb.length + db.length;
+      }
+      const cdSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new ArrayBuffer(22), ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    }
+    function xmlEsc(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+    function downloadXlsx(filename, headers, dataRows) {
+      const rowsXml = [headers, ...dataRows].map((row, rIdx) => {
+        const cells = row.map((val, cIdx) => {
+          const ref = `${colIndexToLetter(cIdx)}${rIdx + 1}`;
+          return typeof val === 'number' && Number.isFinite(val)
+            ? `<c r="${ref}"><v>${val}</v></c>`
+            : `<c r="${ref}" t="inlineStr"><is><t>${xmlEsc(val)}</t></is></c>`;
+        }).join('');
+        return `<row r="${rIdx + 1}">${cells}</row>`;
+      }).join('');
+      const files = [
+        { name: '[Content_Types].xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>` },
+        { name: '_rels/.rels', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+        { name: 'xl/workbook.xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Produse" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+        { name: 'xl/_rels/workbook.xml.rels', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>` },
+        { name: 'xl/worksheets/sheet1.xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rowsXml}</sheetData></worksheet>` }
+      ];
+      triggerDownload(buildZipBlob(files), filename);
+    }
+
+    function normHeaderText(val) {
+      return String(val || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    }
+
+    const GS1_PREFIX_RANGES = [
+      [0, 19, 'SUA'], [30, 39, 'SUA'], [60, 139, 'SUA'],
+      [300, 379, 'Franța'], [380, 380, 'Bulgaria'], [383, 383, 'Slovenia'], [385, 385, 'Croația'], [387, 387, 'Bosnia și Herțegovina'], [389, 389, 'Muntenegru'],
+      [400, 440, 'Germania'], [450, 459, 'Japonia'], [460, 469, 'Rusia'],
+      [470, 470, 'Kârgâzstan'], [471, 471, 'Taiwan'], [474, 474, 'Estonia'], [475, 475, 'Letonia'], [476, 476, 'Azerbaidjan'], [477, 477, 'Lituania'], [478, 478, 'Uzbekistan'], [479, 479, 'Sri Lanka'],
+      [480, 480, 'Filipine'], [481, 481, 'Belarus'], [482, 482, 'Ucraina'], [484, 484, 'Republica Moldova'], [485, 485, 'Armenia'], [486, 486, 'Georgia'], [487, 487, 'Kazahstan'], [489, 489, 'Hong Kong'],
+      [490, 499, 'Japonia'], [500, 509, 'Marea Britanie'], [520, 521, 'Grecia'], [528, 528, 'Liban'], [529, 529, 'Cipru'], [530, 530, 'Albania'], [531, 531, 'Macedonia de Nord'], [535, 535, 'Malta'], [539, 539, 'Irlanda'],
+      [540, 549, 'Belgia'], [560, 560, 'Portugalia'], [569, 569, 'Islanda'], [570, 579, 'Danemarca'],
+      [590, 590, 'Polonia'], [594, 594, 'România'], [599, 599, 'Ungaria'],
+      [600, 601, 'Africa de Sud'], [611, 611, 'Maroc'], [619, 619, 'Tunisia'], [622, 622, 'Egipt'], [626, 626, 'Iran'], [628, 628, 'Arabia Saudită'], [629, 629, 'Emiratele Arabe Unite'],
+      [640, 649, 'Finlanda'], [690, 699, 'China'], [700, 709, 'Norvegia'], [729, 729, 'Israel'], [730, 739, 'Suedia'],
+      [750, 750, 'Mexic'], [754, 755, 'Canada'], [760, 769, 'Elveția'], [770, 771, 'Columbia'], [775, 775, 'Peru'], [779, 779, 'Argentina'], [780, 780, 'Chile'], [786, 786, 'Ecuador'], [789, 790, 'Brazilia'],
+      [800, 839, 'Italia'], [840, 849, 'Spania'], [858, 858, 'Slovacia'], [859, 859, 'Cehia'], [860, 860, 'Serbia'], [868, 869, 'Turcia'],
+      [870, 879, 'Olanda'], [880, 880, 'Coreea de Sud'], [885, 885, 'Thailanda'], [888, 888, 'Singapore'], [890, 890, 'India'], [893, 893, 'Vietnam'], [899, 899, 'Indonezia'],
+      [900, 919, 'Austria'], [930, 939, 'Australia'], [940, 949, 'Noua Zeelandă'], [955, 955, 'Malaezia']
+    ];
+
+    const COUNTRY_TEXT_RULES = [
+      { country: 'Republica Moldova', phrases: ['republica moldova', 'r. moldova', 'r.moldova', 'moldova', 'молдова', 'республика молдова', 'р. молдова', 'молдавия', 'chisinau', 'кишинев', 'balti', 'бельцы', 'orhei', 'оргеев', 'cahul', 'tiraspol'], iso: ['md', 'rm', 'рм'] },
+      { country: 'România', phrases: ['romania', 'румыния', 'bucuresti', 'cluj', 'timisoara'], iso: ['ro'] },
+      { country: 'Ucraina', phrases: ['ucraina', 'ukraine', 'украина', 'украіна', 'киев', 'одесса', 'львов'], iso: ['ua'] },
+      { country: 'Germania', phrases: ['germania', 'germany', 'deutschland', 'германия'], iso: ['de'] },
+      { country: 'Italia', phrases: ['italia', 'italy', 'италия'], iso: ['it'] },
+      { country: 'Polonia', phrases: ['polonia', 'poland', 'polska', 'польша'], iso: ['pl'] },
+      { country: 'Turcia', phrases: ['turcia', 'turkey', 'turkiye', 'турция'], iso: ['tr'] },
+      { country: 'Franța', phrases: ['franta', 'france', 'франция'], iso: ['fr'] },
+      { country: 'Spania', phrases: ['spania', 'spain', 'espana', 'испания'], iso: ['es'] },
+      { country: 'Rusia', phrases: ['rusia', 'russia', 'россия', 'российская федерация'], iso: ['ru', 'рф'] },
+      { country: 'Belarus', phrases: ['belarus', 'bielorusia', 'беларусь', 'белоруссия'], iso: ['by'] },
+      { country: 'Grecia', phrases: ['grecia', 'greece', 'греция'], iso: ['gr'] },
+      { country: 'Bulgaria', phrases: ['bulgaria', 'болгария'], iso: ['bg'] },
+      { country: 'Ungaria', phrases: ['ungaria', 'hungary', 'венгрия'], iso: ['hu'] },
+      { country: 'Austria', phrases: ['austria', 'австрия'], iso: ['at'] },
+      { country: 'Elveția', phrases: ['elvetia', 'switzerland', 'швейцария'], iso: ['ch'] },
+      { country: 'Olanda', phrases: ['olanda', 'tarile de jos', 'netherlands', 'holland', 'нидерланды', 'голландия'], iso: ['nl'] },
+      { country: 'Belgia', phrases: ['belgia', 'belgium', 'бельгия'], iso: ['be'] },
+      { country: 'Cehia', phrases: ['cehia', 'czech', 'czechia', 'чехия'], iso: ['cz'] },
+      { country: 'Slovacia', phrases: ['slovacia', 'slovakia', 'словакия'], iso: ['sk'] },
+      { country: 'Georgia', phrases: ['georgia', 'грузия'], iso: ['ge'] },
+      { country: 'China', phrases: ['china', 'prc', 'китай', 'кнр'], iso: ['cn'] },
+      { country: 'Marea Britanie', phrases: ['marea britanie', 'regatul unit', 'anglia', 'scotia', 'united kingdom', 'great britain', 'england', 'великобритания', 'англия'], iso: ['uk', 'gb'] },
+      { country: 'SUA', phrases: ['statele unite', 'united states', 'america', 'сша'], iso: ['us', 'usa', 'sua'] },
+      { country: 'Japonia', phrases: ['japonia', 'japan', 'япония'], iso: ['jp'] },
+      { country: 'Coreea de Sud', phrases: ['coreea de sud', 'coreea', 'south korea', 'korea', 'корея', 'южная корея'], iso: ['kr'] },
+      { country: 'Lituania', phrases: ['lituania', 'lithuania', 'литва'], iso: ['lt'] },
+      { country: 'Letonia', phrases: ['letonia', 'latvia', 'латвия'], iso: ['lv'] },
+      { country: 'Estonia', phrases: ['estonia', 'эстония'], iso: ['ee'] },
+      { country: 'Serbia', phrases: ['serbia', 'сербия'], iso: ['rs'] },
+      { country: 'Croația', phrases: ['croatia', 'хорватия'], iso: ['hr'] },
+      { country: 'Slovenia', phrases: ['slovenia', 'словения'], iso: ['si'] },
+      { country: 'Portugalia', phrases: ['portugalia', 'portugal', 'португалия'], iso: ['pt'] },
+      { country: 'Suedia', phrases: ['suedia', 'sweden', 'швеция'], iso: ['se'] },
+      { country: 'Danemarca', phrases: ['danemarca', 'denmark', 'дания'], iso: ['dk'] },
+      { country: 'Norvegia', phrases: ['norvegia', 'norway', 'норвегия'], iso: ['no'] },
+      { country: 'Finlanda', phrases: ['finlanda', 'finland', 'финляндия'], iso: ['fi'] },
+      { country: 'Irlanda', phrases: ['irlanda', 'ireland', 'ирландия'], iso: ['ie'] },
+      { country: 'India', phrases: ['india', 'индия'], iso: ['in'] },
+      { country: 'Vietnam', phrases: ['vietnam', 'вьетнам'], iso: ['vn'] },
+      { country: 'Thailanda', phrases: ['thailanda', 'tailanda', 'thailand', 'таиланд'], iso: ['th'] },
+      { country: 'Sri Lanka', phrases: ['sri lanka', 'шри ланка', 'ceylon', 'цейлон'], iso: ['lk'] },
+      { country: 'Israel', phrases: ['israel', 'израиль'], iso: ['il'] },
+      { country: 'Armenia', phrases: ['armenia', 'армения'], iso: ['am'] },
+      { country: 'Azerbaidjan', phrases: ['azerbaidjan', 'azerbaijan', 'азербайджан'], iso: ['az'] },
+      { country: 'Kazahstan', phrases: ['kazahstan', 'kazakhstan', 'казахстан'], iso: ['kz'] },
+      { country: 'Uzbekistan', phrases: ['uzbekistan', 'узбекистан'], iso: ['uz'] },
+      { country: 'Brazilia', phrases: ['brazilia', 'brazil', 'бразилия'], iso: ['br'] },
+      { country: 'Mexic', phrases: ['mexic', 'mexico', 'мексика'], iso: ['mx'] },
+      { country: 'Ecuador', phrases: ['ecuador', 'эквадор'], iso: ['ec'] },
+      { country: 'Chile', phrases: ['chile', 'чили'], iso: ['cl'] },
+      { country: 'Argentina', phrases: ['argentina', 'аргентина'], iso: ['ar'] },
+      { country: 'Egipt', phrases: ['egipt', 'egypt', 'египет'], iso: ['eg'] },
+      { country: 'Maroc', phrases: ['maroc', 'morocco', 'марокко'], iso: ['ma'] },
+      { country: 'Canada', phrases: ['canada', 'канада'], iso: ['ca'] },
+      { country: 'Australia', phrases: ['australia', 'австралия'], iso: ['au'] },
+      { country: 'Noua Zeelandă', phrases: ['noua zeelanda', 'new zealand', 'новая зеландия'], iso: ['nz'] }
+    ];
+
+    const BRAND_ORIGIN_GROUPS = [
+      ['Republica Moldova', ['jlc','casuta mea','incomlac','lactis','lapmol','bucuria','franzeluta','floris','orhei-vit','orhei vit','naturalis','gura cainarului','apa om','resan','rogob','carmez','basarabia nord','nivalli','mezelini','pegas','cricova','purcari','bostavan','chateau vartely','milestii mici','kvint','barza alba','vitanta','chisinau','rifero','nefis','slavena','panilino','dulcinella','viorica','cahulpan','combinatul de paine','salcioara','colibri','balkan','gitana','fautor','asconi','radacini']],
+      ['România', ['dorna','borsec','bucovina','aqua carpatica','zuzu','napolact','albalact','delaco','covalact','cris-tim','cristim','aldis','caroli','scandia','bucegi','pate ardealul','ardealul','boromir','baneasa','pambac','unisol','spornic','argus','frutti fresh','giusto','ursus','timisoreana','ciuc','bergenbier','murfatlar','jidvei','cotnari','recas','poiana','magura','kandia','alka','rostar','farmec','gerovital','dero','raraul','mandy','siblou','dobra','eugenia','fagaras','raureni']],
+      ['Ucraina', ['roshen','рошен','konti','конти','avk','авк','chumak','чумак','torchin','торчин','veres','верес','sandora','сандора','sadochok','садочок','obolon','оболонь','chernigivske','черниговское','lvivske','львовское','morshynska','моршинская','mirgorodska','миргородская','nemiroff','khortytsa','хортиця','shabo','шабо','galychyna','галичина','yagotynske','яготинське','lasunka','ласунка','shedro','щедро','oleyna','олейна','mivina','мивина','globino','глобино','nasha ryaba','наша ряба','svitoch','світоч','korona','корона','yarych','ярич','zhyvchyk','живчик','kvas taras','квас тарас','lovare','monomax','prypravka','приправка']],
+      ['Germania', ['haribo','ritter sport','schogetten','toffifee','knoppers','storck','nivea','schwarzkopf','persil','henkel','somat','bref','pril','dr. oetker','dr oetker','jacobs','tchibo','dallmayr','eduscho','paulaner','erdinger','krombacher','zott','ehrmann','muller','kuhne','hipp','balea','frosch','schauma','syoss','gliss','werther','merci','alpecin','kinderpingui','milka']],
+      ['Italia', ['barilla','de cecco','divella','la molisana','rummo','lavazza','illy','segafredo','kimbo','nutella','ferrero','raffaello','parmalat','galbani','granarolo','zanetti','mutti','cirio','monini','bertolli','filippo berio','de santis','san pellegrino','martini','cinzano','aperol','campari','peroni','birra moretti','loacker','balocco','bauli','mulino bianco','chanteclair','felce azzurra','proraso','marvis','pasta zara','granoro','kinder','tic tac','buitoni']],
+      ['Polonia', ['maspex','kubus','tymbark','wedel','e.wedel','wawel','mlekovita','mlekpol','laciate','piatnica','sokolow','krakus','pudliszki','winiary','prymat','kamis','bakalland','sante','mokate','ziaja','eveline','bielenda','zywiec','tyskie','goplana','jutrzenka','grzeski','prince polo','lajkonik','lubella','dawtona','tarczynski']],
+      ['Turcia', ['ulker','eti','torku','elvan','solen','pinar','sutas','mehmet efendi','caykur','duru','arko','haci sakir','molfix','sleepy','komili','yudum','peros','bingo','koska','efes','tamek','dimes']],
+      ['Franța', ['president','elle & vire','bonduelle','l\'oreal','loreal','garnier','vichy','la roche-posay','bioderma','yves rocher','evian','perrier','vittel','kronenbourg','hennessy','courvoisier','martell','bonne maman','maille','petit navire','activia','actimel','danone']],
+      ['Rusia', ['бабаевский','красный октябрь','рот фронт','аленка','alenka','яшкино','yashkino','балтика','baltika','макфа','makfa','увелка','uvelka','мистраль','слобода','махеев','maheev','фрутоняня','агуша','простоквашино','домик в деревне','greenfield','принцесса нури','черноголовка','невская косметика','ушастый нянь','бархатные ручки','чистая линия','черный жемчуг','splat','rollton','роллтон']],
+      ['Belarus', ['савушкин','savushkin','брест-литовск','санта бремор','santa bremor','коммунарка','kommunarka','спартак','бабушкина крынка','белита','belita','витэкс','vitex','лидское','аливария','молочный мир','туровский']],
+      ['Elveția', ['lindt','toblerone','nespresso','ricola','movenpick','weleda','nescafe','nestle','maggi']],
+      ['Spania', ['borges','carbonell','chupa chups','estrella damm','san miguel','freixenet','elpozo','campofrio','fragata','jolca','gallo']],
+      ['Grecia', ['minerva','kalamata','olympus','fage','mevgal','metaxa','mythos','loumidis','papadopoulos','7days']],
+      ['Bulgaria', ['deroni','krina','pobeda','devin','bankya','zagorka','kamenitza','kaliakra','olineza','refan','prestige']],
+      ['Olanda', ['heineken','amstel','grolsch','douwe egberts','frico','old amsterdam','bavaria','chocomel','rituals']],
+      ['Belgia', ['stella artois','leffe','hoegaarden','duvel','cote d\'or','guylian','godiva','lotus biscoff','biscoff','alpro']],
+      ['Austria', ['red bull','rauch','happy day','julius meinl','manner','zotter','pfanner','gosser','stiegl','almdudler','kotanyi']],
+      ['Cehia', ['pilsner urquell','kozel','staropramen','budweiser budvar','krusovice','becherovka','mattoni','hame']],
+      ['Ungaria', ['unicum','tokaji','hell energy','xixo','dreher','borsodi','szamos','cerbona']],
+      ['Georgia', ['borjomi','боржоми','nabeglavi','набеглави','natakhtari','натахтари','zedazeni','sarajishvili','kindzmarauli','khvanchkara','teliani valley','badagoni']],
+      ['Lituania', ['svalia','dziugas','pergale','vici']],
+      ['Letonia', ['laima','riga gold','kaija']],
+      ['Estonia', ['kalev']],
+      ['Suedia', ['absolut','wasa','ikea']],
+      ['Danemarca', ['carlsberg','tuborg','lurpak','arla','castello','danisa']],
+      ['Norvegia', ['voss','mollers']],
+      ['Serbia', ['plazma','bambi','smoki','stark','knjaz milos','jelen']],
+      ['Irlanda', ['guinness','jameson','baileys','kerrygold','bushmills']],
+      ['Marea Britanie', ['twinings','pg tips','cadbury','walkers','gordon\'s','beefeater','johnnie walker','chivas','ballantine','rimmel','ahmad tea','ahmad']],
+      ['SUA', ['tabasco','jack daniel','jim beam','pringles','heinz','hellmann','quaker','kellogg','oreo','snickers','twix','bounty','skittles','cerave','neutrogena','vaseline']],
+      ['Japonia', ['kikkoman','asahi','sapporo','kirin','shiseido','yakult','pocky','suntory']],
+      ['Coreea de Sud', ['samyang','nongshim','shin ramyun','choco pie','innisfree','cosrx','holika holika','missha','tony moly','laneige']],
+      ['Mexic', ['corona extra','olmeca','jose cuervo','tajin']],
+      ['Vietnam', ['vifon','trung nguyen']],
+      ['Thailanda', ['aroy-d','sriracha']],
+      ['Sri Lanka', ['dilmah','akbar','basilur']],
+      ['India', ['dabur','himalaya','basmati']]
+    ];
+
+    const FLAT_BRAND_RULES = BRAND_ORIGIN_GROUPS
+      .flatMap(([country, brands]) => brands.map(b => ({ country, key: normHeaderText(b), label: b })))
+      .sort((a, b) => b.key.length - a.key.length);
+
+    const WORD_CHAR_RE = /[a-z0-9\u0400-\u04ff]/;
+    function containsWholePhrase(haystack, phrase) {
+      if (!haystack || !phrase) return false;
+      let pos = haystack.indexOf(phrase);
+      while (pos !== -1) {
+        const before = pos === 0 ? '' : haystack[pos - 1];
+        const after = pos + phrase.length >= haystack.length ? '' : haystack[pos + phrase.length];
+        if (!WORD_CHAR_RE.test(before) && !WORD_CHAR_RE.test(after)) return true;
+        pos = haystack.indexOf(phrase, pos + 1);
+      }
+      return false;
+    }
+
+    function isValidEanCheckDigit(digits) {
+      if (digits.length !== 8 && digits.length !== 13) return false;
+      let sum = 0;
+      const bodyLen = digits.length - 1;
+      for (let i = 0; i < bodyLen; i++) {
+        const d = digits.charCodeAt(i) - 48;
+        const weight = digits.length === 13 ? (i % 2 === 0 ? 1 : 3) : (i % 2 === 0 ? 3 : 1);
+        sum += d * weight;
+      }
+      const check = (10 - (sum % 10)) % 10;
+      return check === (digits.charCodeAt(bodyLen) - 48);
+    }
+
+    function detectCountryByBarcode(code) {
+      const digits = String(code || '').replace(/[\s\-]/g, '');
+      if (!/^\d+$/.test(digits)) return null;
+      if (digits.length !== 13 && !(digits.length === 8 && isValidEanCheckDigit(digits))) return null;
+      const prefix = parseInt(digits.slice(0, 3), 10);
+      if (prefix >= 200 && prefix <= 299) return null;
+      for (const [minP, maxP, country] of GS1_PREFIX_RANGES) {
+        if (prefix >= minP && prefix <= maxP) return { country, source: 'ean', detail: `EAN ${digits.slice(0, 3)}` };
+      }
+      return null;
+    }
+
+    function detectCountryFromText(text, allowStandaloneIso = false) {
+      const norm = normHeaderText(text);
+      if (!norm) return null;
+      for (const rule of COUNTRY_TEXT_RULES) {
+        for (const p of rule.phrases) {
+          if (containsWholePhrase(norm, p)) return { country: rule.country, source: 'text', detail: 'din text' };
+        }
+      }
+      for (const rule of COUNTRY_TEXT_RULES) {
+        for (const iso of rule.iso) {
+          if (allowStandaloneIso && norm === iso) return { country: rule.country, source: 'text', detail: `cod ${iso.toUpperCase()}` };
+          const esc = iso.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const isoRe = new RegExp(`(?:\\(\\s*${esc}\\s*\\)|[,/\\-]\\s*${esc}(?:\\s|$))`, 'i');
+          if (isoRe.test(norm)) return { country: rule.country, source: 'text', detail: `cod ${iso.toUpperCase()}` };
+        }
+      }
+      return null;
+    }
+
+    function detectCountryByBrand(text) {
+      const norm = normHeaderText(text);
+      if (!norm) return null;
+      for (const rule of FLAT_BRAND_RULES) {
+        if (containsWholePhrase(norm, rule.key)) {
+          const niceLabel = rule.label.replace(/\b\w/g, c => c.toUpperCase());
+          return { country: rule.country, source: 'brand', detail: `Brand: ${niceLabel}` };
+        }
+      }
+      return null;
+    }
+
+    function detectCountryOfOrigin({ code = '', name = '', rawOrigin = '' } = {}) {
+      const explicit = String(rawOrigin || '').trim();
+      if (explicit) {
+        const fromText = detectCountryFromText(explicit, true);
+        if (fromText) return { country: fromText.country, source: 'explicit', detail: 'din coloană' };
+        const fromBrand = detectCountryByBrand(explicit);
+        if (fromBrand) return { country: fromBrand.country, source: 'brand', detail: fromBrand.detail };
+        return { country: explicit, source: 'explicit', detail: 'din coloană' };
+      }
+      const byEan = detectCountryByBarcode(code);
+      if (byEan) return byEan;
+      const byText = detectCountryFromText(name, false);
+      if (byText) return byText;
+      const byBrand = detectCountryByBrand(name);
+      if (byBrand) return byBrand;
+      return { country: '', source: 'none', detail: '' };
+    }
+
+    const HEADER_PATTERNS = {
+      name: [/denumir/, /produs/, /nomencl/, /marfa/, /descrier/, /poziti/, /titlu/, /nume/, /name/, /product/, /item/, /title/, /desc/, /наимен/, /товар/, /номенкл/, /назван/, /позиц/, /тмц/, /продукт/, /описан/],
+      price: [/pret.*mdl/, /цена.*mdl/, /\bmdl\b/, /pret.*lei/, /\blei\b/, /pret.*vanz/, /pret.*raft/, /pret.*final/, /pret.*unic/, /pret.*buc/, /pret.*tva/, /цена.*розн/, /розн.*цена/, /розн/, /отпуск/, /цена.*ндс/, /pret/, /price/, /цена/, /прайс/, /стоим/, /cost/, /suma/, /valoar/],
+      oldPrice: [/vechi/, /old/, /anterior/, /старая/, /reduc/, /promo/],
+      pack: [/buc.*amb/, /ambal/, /cantit/, /^buc\b/, /pack/, /qty/, /колич/, /упак/, /в\s*упак/, /^шт\b/],
+      origin: [/tara/, /origin/, /provenien/, /producat/, /country/, /страна/, /происхож/, /производ/],
+      code: [/articol/, /^art\.?\b/, /артик/, /^арт\.?\b/, /cod.*bar/, /barcode/, /^cod\b/, /\bcod\b/, /bare/, /ean/, /sku/, /штрих/, /\bкод\b/],
+      branch: [/filial/, /adres/, /magaz/, /store/, /branch/, /магазин/, /адрес/],
+      copies: [/copii/, /exempl/, /tipar/, /copies/]
+    };
+    const NON_RETAIL_PRICE_HEADER = /vechi|old|anterior|старая|achizit|intrar|закуп|себест|\beur\b|\busd\b|\bron\b/i;
+
+    function detectHeaderRow(rows) {
+      let bestRow = -1, bestScore = 0;
+      for (let r = 0; r < Math.min(rows.length, 15); r++) {
+        const row = rows[r];
+        const cats = new Set();
+        let numCells = 0, nonEmpty = 0;
+        for (let c = 0; c < row.length; c++) {
+          const raw = String(row[c] || '').trim();
+          if (!raw) continue;
+          nonEmpty++;
+          if (/^\d+([.,]\d+)?$/.test(raw)) numCells++;
+          const norm = normHeaderText(raw);
+          for (const [cat, pats] of Object.entries(HEADER_PATTERNS)) {
+            if (pats.some(p => p.test(norm))) { cats.add(cat); break; }
+          }
+        }
+        if (nonEmpty > 0 && numCells / nonEmpty > 0.6) continue;
+        if (cats.size > bestScore) { bestScore = cats.size; bestRow = r; }
+      }
+      if (bestScore >= 2) return bestRow;
+      if (bestScore === 1 && bestRow === 0 && rows.length > 1) return 0;
+      return -1;
+    }
+
+    function analyzeColumns(rows, dataStartRow) {
+      const colCount = rows[0] ? rows[0].length : 0;
+      const sample = rows.slice(dataStartRow, dataStartRow + 40);
+      const stats = [];
+      for (let c = 0; c < colCount; c++) {
+        let nonEmpty = 0, letterCount = 0, barcodeCount = 0, priceCount = 0, mdlCount = 0, decimalCount = 0, totalLen = 0;
+        const uniq = new Set(), seqNums = [];
+        for (let r = 0; r < sample.length; r++) {
+          const val = String((sample[r] && sample[r][c]) || '').trim();
+          if (!val) continue;
+          nonEmpty++; totalLen += val.length; uniq.add(val);
+          const isPrice = isPriceLikeValue(val);
+          const hasMdl = /\b(mdl|lei|leu|лей|леев)\b/i.test(val);
+          const hasLetters = /[a-zA-ZăâîșțĂÂÎȘȚа-яА-ЯёЁ]{2,}/.test(stripCurrencyTokens(val));
+          const isBarcode = !hasMdl && /^\d{6,18}$/.test(val.replace(/\s+/g, ''));
+          if (hasLetters && !isPrice) letterCount++;
+          if (isBarcode) barcodeCount++;
+          if (hasMdl) mdlCount++;
+          if (isPrice) {
+            priceCount++;
+            const num = parseNum(val);
+            if (!Number.isInteger(num)) decimalCount++;
+            if (Number.isInteger(num) && num <= 1000) seqNums.push(num);
+          }
+        }
+        const isSequential = seqNums.length >= 3 && seqNums.every((n, i) => i === 0 || n === seqNums[i - 1] + 1);
+        const letterRatio = nonEmpty ? letterCount / nonEmpty : 0;
+        const barcodeRatio = nonEmpty ? barcodeCount / nonEmpty : 0;
+        const priceRatio = nonEmpty ? priceCount / nonEmpty : 0;
+        const mdlRatio = nonEmpty ? mdlCount / nonEmpty : 0;
+        const decimalRatio = priceCount ? decimalCount / priceCount : 0;
+        const avgLen = nonEmpty ? totalLen / nonEmpty : 0;
+        const uniqRatio = nonEmpty ? uniq.size / nonEmpty : 0;
+        const textScore = letterRatio >= 0.25 ? (letterRatio * 100) + Math.min(avgLen, 45) * 1.6 + (uniqRatio * 20) - (avgLen <= 3.5 ? 40 : 0) : 0;
+        stats.push({ c, nonEmpty, letterRatio, barcodeRatio, priceRatio, mdlRatio, decimalRatio, avgLen, isSequential, textScore });
+      }
+      return stats;
+    }
+
+    function autoDetectMapping(rows) {
+      if (!rows.length) return { headerRowIdx: -1, dataStartRow: 0, nameIdx: 0, priceIdx: 1, oldPriceIdx: -1, packIdx: -1, originIdx: -1, codeIdx: -1, branchIdx: -1, copiesIdx: -1 };
+      const headerRowIdx = detectHeaderRow(rows);
+      const dataStartRow = headerRowIdx >= 0 ? Math.min(headerRowIdx + 1, rows.length - 1) : 0;
+      const header = headerRowIdx >= 0 ? rows[headerRowIdx].map(normHeaderText) : [];
+      const stats = analyzeColumns(rows, dataStartRow);
+      const findByHeader = (patterns, exclude = new Set(), skipFilter = null) => {
+        if (headerRowIdx < 0) return -1;
+        for (const p of patterns) {
+          const idx = header.findIndex((h, i) => !exclude.has(i) && p.test(h) && (!skipFilter || !skipFilter(h, i)));
+          if (idx !== -1) return idx;
+        }
+        return -1;
+      };
+
+      let codeIdx = findByHeader(HEADER_PATTERNS.code);
+      if (codeIdx === -1) {
+        const bc = stats.filter(s => s.barcodeRatio >= 0.5).sort((a, b) => b.barcodeRatio - a.barcodeRatio || b.avgLen - a.avgLen)[0];
+        if (bc) codeIdx = bc.c;
+      }
+
+      let nameIdx = findByHeader(HEADER_PATTERNS.name, new Set(codeIdx >= 0 ? [codeIdx] : []));
+      const bestText = stats.filter(s => s.c !== codeIdx && s.textScore > 0).sort((a, b) => b.textScore - a.textScore)[0];
+      if (nameIdx === -1 || (stats[nameIdx] && stats[nameIdx].letterRatio < 0.15 && bestText)) nameIdx = bestText ? bestText.c : 0;
+
+      const usedForPrice = new Set([nameIdx]);
+      if (codeIdx >= 0) usedForPrice.add(codeIdx);
+      let priceIdx = findByHeader(HEADER_PATTERNS.price, usedForPrice, (h, i) => NON_RETAIL_PRICE_HEADER.test(h) || (stats[i] && stats[i].priceRatio === 0));
+      if (priceIdx === -1) priceIdx = findByHeader(HEADER_PATTERNS.price, usedForPrice, (h, i) => /vechi|old|старая/i.test(h) || (stats[i] && stats[i].priceRatio === 0));
+      if (priceIdx === -1) {
+        const bp = stats.filter(s => !usedForPrice.has(s.c) && !s.isSequential && s.priceRatio >= 0.3)
+          .sort((a, b) => (b.mdlRatio - a.mdlRatio) || (b.decimalRatio - a.decimalRatio) || (b.priceRatio - a.priceRatio) || (a.c - b.c))[0];
+        if (bp) priceIdx = bp.c;
+        else {
+          const anyNum = stats.find(s => !usedForPrice.has(s.c) && s.priceRatio > 0);
+          priceIdx = anyNum ? anyNum.c : (rows[0].length > 1 ? (nameIdx === 0 ? 1 : 0) : 0);
+        }
+      }
+
+      const claimed = new Set([nameIdx, priceIdx]);
+      if (codeIdx >= 0) claimed.add(codeIdx);
+      const oldPriceIdx = findByHeader(HEADER_PATTERNS.oldPrice, claimed); if (oldPriceIdx >= 0) claimed.add(oldPriceIdx);
+      const packIdx = findByHeader(HEADER_PATTERNS.pack, claimed); if (packIdx >= 0) claimed.add(packIdx);
+      const originIdx = findByHeader(HEADER_PATTERNS.origin, claimed); if (originIdx >= 0) claimed.add(originIdx);
+      const branchIdx = findByHeader(HEADER_PATTERNS.branch, claimed); if (branchIdx >= 0) claimed.add(branchIdx);
+      const copiesIdx = findByHeader(HEADER_PATTERNS.copies, claimed);
+
+      return { headerRowIdx, dataStartRow, nameIdx, priceIdx, oldPriceIdx, packIdx, originIdx, codeIdx, branchIdx, copiesIdx };
+    }
+
+    function showImportFeedback(msg, type = 'info') {
+      const el = document.getElementById('import-feedback');
+      el.className = `alert alert-${type}`;
+      el.textContent = msg;
+    }
+
+    function populateMappingSheet(rows, sourceLabel) {
+      if (!rows || !rows.length) { showImportFeedback('Fișierul sau textul lipit nu conține rânduri valide.', 'error'); return; }
+      parsedRows = rows;
+      const colCount = rows[0].length;
+      const detected = autoDetectMapping(rows);
+      const headerRow = detected.headerRowIdx >= 0 ? rows[detected.headerRowIdx] : null;
+      const sampleRow = rows[detected.dataStartRow] || rows[0];
+
+      [
+        ['map-name', detected.nameIdx, false],
+        ['map-price', detected.priceIdx, false],
+        ['map-pack', detected.packIdx, true],
+        ['map-old-price', detected.oldPriceIdx, true],
+        ['map-code', detected.codeIdx, true],
+        ['map-origin', detected.originIdx, true],
+        ['map-branch', detected.branchIdx, true],
+        ['map-copies', detected.copiesIdx, true]
+      ].forEach(([id, selIdx, optional]) => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = '';
+        if (optional) {
+          const opt = document.createElement('option');
+          opt.value = '-1'; opt.textContent = '— Neasociat —';
+          sel.appendChild(opt);
+        }
+        for (let i = 0; i < colCount; i++) {
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          const hVal = headerRow && headerRow[i] ? String(headerRow[i]).trim() : '';
+          let sVal = sampleRow && sampleRow[i] ? String(sampleRow[i]).trim() : '';
+          if (!sVal) {
+            for (let r = detected.dataStartRow; r < Math.min(rows.length, detected.dataStartRow + 15); r++) {
+              if (rows[r] && rows[r][i] && String(rows[r][i]).trim()) { sVal = String(rows[r][i]).trim(); break; }
+            }
+          }
+          let label = colIndexToLetter(i);
+          if (hVal && sVal && hVal !== sVal) label += `: ${hVal.slice(0, 18)} (ex: ${sVal.slice(0, 18)})`;
+          else if (hVal || sVal) label += `: ${(hVal || sVal).slice(0, 32)}`;
+          else label += ': (coloană goală)';
+          opt.textContent = label;
+          sel.appendChild(opt);
+        }
+        sel.value = String(selIdx >= 0 ? selIdx : (optional ? -1 : 0));
+      });
+
+      const startInput = document.getElementById('map-start-row');
+      startInput.max = String(rows.length);
+      startInput.value = String(detected.dataStartRow + 1);
+      document.getElementById('mapping-summary').textContent = `${sourceLabel} • ${rows.length} rânduri • ${colCount} coloane`;
+      updateMappingPreviews();
+      const panel = document.getElementById('mapping-panel');
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showImportFeedback(`Am citit ${rows.length} rânduri din „${sourceLabel}”. Verifică previzualizarea și apasă „Importă și generează prețuri”.`, 'success');
+    }
+
+    function openMappingUI(sheetsOrRows, sourceLabel) {
+      parsedSourceLabel = sourceLabel;
+      const sheets = Array.isArray(sheetsOrRows) && sheetsOrRows.length > 0 && sheetsOrRows[0] && Array.isArray(sheetsOrRows[0].rows)
+        ? sheetsOrRows : [{ name: 'Foaie 1', rows: sheetsOrRows }];
+      parsedSheets = sheets;
+      const sheetWrap = document.getElementById('sheet-selector-wrap');
+      const sheetSel = document.getElementById('map-sheet');
+      sheetSel.innerHTML = '';
+
+      let bestIdx = 0;
+      if (sheets.length > 1) {
+        let bestScore = -1;
+        sheets.forEach((sh, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx); opt.textContent = `${sh.name} (${sh.rows.length})`;
+          sheetSel.appendChild(opt);
+          const det = autoDetectMapping(sh.rows);
+          let valid = 0;
+          for (let r = det.dataStartRow; r < Math.min(sh.rows.length, det.dataStartRow + 50); r++) {
+            const p = parseNum(sh.rows[r] && sh.rows[r][det.priceIdx]);
+            if (Number.isFinite(p) && p > 0) valid++;
+          }
+          if (valid * 10 + sh.rows.length > bestScore) { bestScore = valid * 10 + sh.rows.length; bestIdx = idx; }
+        });
+        sheetSel.value = String(bestIdx);
+        sheetWrap.classList.remove('hidden');
+      } else {
+        sheetWrap.classList.add('hidden');
+      }
+      const chosen = sheets[bestIdx];
+      populateMappingSheet(chosen.rows, sheets.length > 1 ? `${sourceLabel} — ${chosen.name}` : sourceLabel);
+    }
+
+    function updateMappingPreviews() {
+      if (!parsedRows.length) return;
+      const curr = state.settings.currency || 'MDL';
+      const startRow = Math.max(0, (parseInt(document.getElementById('map-start-row').value, 10) || 1) - 1);
+      const nameIdx = parseInt(document.getElementById('map-name').value, 10);
+      const priceIdx = parseInt(document.getElementById('map-price').value, 10);
+      const packIdx = parseInt(document.getElementById('map-pack').value, 10);
+      const originIdx = parseInt(document.getElementById('map-origin').value, 10);
+      const codeIdx = parseInt(document.getElementById('map-code').value, 10);
+      const markup = parseFloat(document.getElementById('map-markup').value) || 0;
+      const roundMode = document.getElementById('map-round').value;
+      const autoOrigin = document.getElementById('map-auto-origin').checked;
+
+      const warnEl = document.getElementById('mapping-warning');
+      const checkSample = parsedRows.slice(startRow, startRow + 10);
+      const names = checkSample.map(r => String((r && r[nameIdx]) || '').trim()).filter(Boolean);
+      const digitNames = names.filter(n => /^\d+([.,]\d+)?$/.test(n.replace(/\s+/g, '')));
+      const validPrices = checkSample.filter(r => { const n = parseNum(r && r[priceIdx]); return Number.isFinite(n) && n > 0; });
+
+      if (names.length === 0) {
+        warnEl.textContent = 'Atenție: coloana aleasă pentru „Denumire produs” este goală la rândurile selectate.';
+        warnEl.classList.remove('hidden');
+      } else if (digitNames.length >= Math.ceil(names.length * 0.6)) {
+        warnEl.textContent = `Atenție: coloana „Denumire produs” conține doar cifre (ex: ${digitNames[0]}). Selectează coloana cu numele produsului!`;
+        warnEl.classList.remove('hidden');
+      } else if (validPrices.length === 0) {
+        const sCell = checkSample.map(r => String((r && r[priceIdx]) || '').trim()).find(Boolean) || '(gol)';
+        warnEl.textContent = `Atenție: coloana aleasă pentru „Preț (${curr})” nu conține numere valide (găsit: „${sCell}”).`;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      const previewItems = [];
+      let totalValid = 0, autoOriginCount = 0;
+      for (let i = startRow; i < parsedRows.length; i++) {
+        const r = parsedRows[i];
+        const name = String((r && r[nameIdx]) || '').trim();
+        const rawPrice = parseNum(r && r[priceIdx]);
+        if (!name || !Number.isFinite(rawPrice) || rawPrice <= 0) continue;
+        totalValid++;
+        const code = codeIdx >= 0 ? String((r && r[codeIdx]) || '').trim() : '';
+        const rawOrigin = originIdx >= 0 ? String((r && r[originIdx]) || '').trim() : '';
+        const detected = autoOrigin ? detectCountryOfOrigin({ code, name, rawOrigin }) : { country: rawOrigin, source: rawOrigin ? 'explicit' : 'none', detail: '' };
+        if (detected.country && detected.source !== 'explicit') autoOriginCount++;
+        if (previewItems.length < 3) {
+          const packRaw = packIdx >= 0 ? parseInt(parseNum(r[packIdx]), 10) : 1;
+          const unitPrice = applyRounding((rawPrice / (Number.isFinite(packRaw) && packRaw >= 1 ? packRaw : 1)) * (1 + markup / 100), roundMode);
+          previewItems.push({ name, unitPrice, code, origin: detected.country || state.settings.defaultOrigin || '', originDetail: detected.detail, isAuto: detected.source !== 'explicit' && detected.source !== 'none' });
+        }
+      }
+
+      document.getElementById('btn-confirm-import').textContent = totalValid > 0 ? `Importă și generează prețuri (${totalValid})` : 'Importă și generează prețuri';
+      const resBox = document.getElementById('mapped-result-preview');
+      if (previewItems.length) {
+        resBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--bs-muted);margin-bottom:4px;">
+            <span>Previzualizare etichete:</span>
+            <span style="color:#15803d;">${totalValid} produse${autoOriginCount > 0 ? ` • ${autoOriginCount} țări detectate auto` : ''}</span>
+          </div>
+          ${previewItems.map(it => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px solid var(--bs-border);">
+              <div style="min-width:0;">
+                <div class="truncate" style="font-weight:700;">${escapeHtml(it.name)}</div>
+                <div style="font-size:10px;color:var(--bs-muted);display:flex;flex-wrap:wrap;gap:6px;">
+                  ${it.code ? `<span class="mono">Art: ${escapeHtml(it.code)}</span>` : ''}
+                  ${it.origin ? `<span>Țară: <strong style="color:${it.isAuto ? '#15803d' : 'inherit'};">${escapeHtml(it.origin)}</strong>${it.isAuto && it.originDetail ? ` (${escapeHtml(it.originDetail)})` : ''}</span>` : ''}
+                </div>
+              </div>
+              <span class="tabular" style="font-weight:900;color:#d91e2a;flex-shrink:0;">${splitPrice(it.unitPrice).formatted} ${escapeHtml(curr)} / 1 buc</span>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        resBox.innerHTML = `<div style="color:#dc2626;font-weight:700;">Nu au fost găsite prețuri valide în coloana ${colIndexToLetter(priceIdx)}. Alege coloana corectă din „Preț (${escapeHtml(curr)})”.</div>`;
+      }
+      renderMappingPreviewTable(startRow, { nameIdx, priceIdx, codeIdx, packIdx });
+    }
+
+    function renderMappingPreviewTable(startRow, activeMap) {
+      const container = document.getElementById('mapping-preview-table');
+      const sliceFrom = Math.max(0, startRow - 1);
+      const sample = parsedRows.slice(sliceFrom, sliceFrom + 5);
+      if (!sample.length) { container.innerHTML = ''; return; }
+      const cols = sample[0].length;
+      const badge = (c) => {
+        if (c === activeMap.nameIdx) return '<span class="col-pill" style="background:#d91e2a;">DENUMIRE</span>';
+        if (c === activeMap.priceIdx) return '<span class="col-pill" style="background:#15803d;">PREȚ</span>';
+        if (c === activeMap.codeIdx) return '<span class="col-pill" style="background:#374151;">COD</span>';
+        if (c === activeMap.packIdx) return '<span class="col-pill" style="background:#d97706;">BUC</span>';
+        return '';
+      };
+      let html = '<table class="preview-table"><thead><tr><th>#</th>';
+      for (let c = 0; c < cols; c++) html += `<th class="mono">${colIndexToLetter(c)}${badge(c)}</th>`;
+      html += '</tr></thead><tbody>';
+      sample.forEach((row, idx) => {
+        const abs = sliceFrom + idx;
+        html += `<tr style="${abs < startRow ? 'opacity:0.7;font-weight:700;' : ''}"><td class="mono" style="color:var(--bs-muted);">${abs + 1}</td>`;
+        for (let c = 0; c < cols; c++) html += `<td>${escapeHtml(row[c] || '')}</td>`;
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function decodeTextBuffer(u8) {
+      if (u8.length >= 2 && u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8);
+      if (u8.length >= 2 && u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8);
+      let text = new TextDecoder('utf-8').decode(u8);
+      if (text.includes('\uFFFD')) { try { text = new TextDecoder('windows-1251').decode(u8); } catch {} }
+      return text;
+    }
+
+    async function handleFileUpload(file) {
+      if (!file) return;
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      try {
+        const ab = await file.arrayBuffer();
+        const u8 = new Uint8Array(ab);
+        const isZip = u8.length >= 4 && u8[0] === 0x50 && u8[1] === 0x4B;
+        if (ext === 'xlsx' || isZip) {
+          openMappingUI(await parseXlsxFile(ab), file.name);
+        } else {
+          if (u8.length >= 4 && u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0) {
+            showImportFeedback('Acest fișier este format Excel vechi (.xls binar 97-2003). Salvează-l din Excel ca .xlsx sau .csv, ori copiază rândurile în „Lipește din Excel”.', 'error');
+            return;
+          }
+          const text = decodeTextBuffer(u8);
+          openMappingUI(parseXmlSpreadsheetOrHtml(text) || parseDelimitedText(text), file.name);
+        }
+      } catch (err) {
+        showImportFeedback(`Eroare la citirea fișierului: ${err.message}`, 'error');
+      }
+    }
+
+    function normalizeBranchValue(raw) {
+      const s = normHeaderText(raw);
+      if (!s) return state.branchFilter;
+      const hasZ = s.includes('zelin'), hasT = s.includes('test');
+      if (hasZ && hasT) return 'both';
+      if (hasZ) return 'zelinski';
+      if (hasT) return 'testemitanu';
+      return state.branchFilter;
+    }
+
+    function showProductsFeedback(msg, kind = 'success') {
+      const el = document.getElementById('products-feedback');
+      if (!el) return;
+      el.className = `alert ${kind === 'error' ? 'alert-err' : kind === 'warn' ? 'alert-warn' : 'alert-ok'}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showProductsFeedback._t);
+      showProductsFeedback._t = setTimeout(() => el.classList.add('hidden'), 6500);
+    }
+
+    function commitExcelImport() {
+      const startRow = Math.max(0, (parseInt(document.getElementById('map-start-row').value, 10) || 1) - 1);
+      const nameIdx = parseInt(document.getElementById('map-name').value, 10);
+      const priceIdx = parseInt(document.getElementById('map-price').value, 10);
+      const packIdx = parseInt(document.getElementById('map-pack').value, 10);
+      const oldIdx = parseInt(document.getElementById('map-old-price').value, 10);
+      const originIdx = parseInt(document.getElementById('map-origin').value, 10);
+      const codeIdx = parseInt(document.getElementById('map-code').value, 10);
+      const branchIdx = parseInt(document.getElementById('map-branch').value, 10);
+      const copiesIdx = parseInt(document.getElementById('map-copies').value, 10);
+      const markup = parseFloat(document.getElementById('map-markup').value) || 0;
+      const roundMode = document.getElementById('map-round').value;
+      const mode = document.getElementById('map-mode').value;
+      const autoOrigin = document.getElementById('map-auto-origin').checked;
+
+      const imported = [];
+      let autoOriginCount = 0;
+      for (let i = startRow; i < parsedRows.length; i++) {
+        const r = parsedRows[i];
+        const name = String((r && r[nameIdx]) || '').trim();
+        const rawPrice = parseNum(r && r[priceIdx]);
+        if (!name || !Number.isFinite(rawPrice) || rawPrice <= 0) continue;
+        const packRaw = packIdx >= 0 ? parseInt(parseNum(r[packIdx]), 10) : 1;
+        const unitPrice = applyRounding((rawPrice / (Number.isFinite(packRaw) && packRaw >= 1 ? packRaw : 1)) * (1 + markup / 100), roundMode);
+        let oldPrice = oldIdx >= 0 ? parseNum(r[oldIdx]) : NaN;
+        if (!Number.isFinite(oldPrice) || oldPrice <= unitPrice) oldPrice = null;
+        const copiesRaw = copiesIdx >= 0 ? parseInt(parseNum(r[copiesIdx]), 10) : 1;
+        const code = codeIdx >= 0 ? String((r && r[codeIdx]) || '').trim() : '';
+        const rawOrigin = originIdx >= 0 ? String((r && r[originIdx]) || '').trim() : '';
+        let origin = rawOrigin;
+        if (autoOrigin) {
+          const det = detectCountryOfOrigin({ code, name, rawOrigin });
+          if (det.country) { origin = det.country; if (det.source !== 'explicit') autoOriginCount++; }
+        }
+        imported.push({
+          id: 'imp_' + Date.now() + '_' + i,
+          name, price: unitPrice, packQty: 1, oldPrice, origin, code,
+          copies: Number.isFinite(copiesRaw) && copiesRaw >= 1 ? Math.min(50, copiesRaw) : 1,
+          style: 'inherit',
+          branch: branchIdx >= 0 ? normalizeBranchValue(r[branchIdx]) : state.branchFilter,
+          selected: true
+        });
+      }
+
+      if (!imported.length) {
+        showImportFeedback('Nu am găsit produse valide (verifică coloanele Denumire și Preț).', 'error');
+        return;
+      }
+      state.products = mode === 'replace' ? imported : [...imported, ...state.products];
+      document.getElementById('mapping-panel').classList.add('hidden');
+      document.getElementById('paste-area').value = '';
+      parsedRows = []; parsedSheets = [];
+      saveState(); switchTab('products'); renderAll();
+      const extraOriginMsg = autoOriginCount > 0 ? ` Țara de origine a fost identificată automat pentru ${autoOriginCount} din ${imported.length} produse.` : '';
+      showImportFeedback(`Succes! Au fost importate ${imported.length} produse.${extraOriginMsg}`, 'success');
+      showProductsFeedback(`Import reușit: ${imported.length} produse.${extraOriginMsg}`, 'success');
+    }
+
+    function getFilteredProducts() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      return state.products.filter(p => {
+        const matchBranch = state.branchFilter === 'both' || p.branch === 'both' || p.branch === state.branchFilter;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.code || '').toLowerCase().includes(q) || (p.origin || '').toLowerCase().includes(q);
+        return matchBranch && matchQ;
+      });
+    }
+
+    function expandPrintableTags() {
+      const tags = [];
+      state.products.filter(p => p.selected && (state.branchFilter === 'both' || p.branch === 'both' || p.branch === state.branchFilter)).forEach(p => {
+        const copies = Math.max(1, parseInt(p.copies, 10) || 1);
+        let branches = [];
+        if (state.branchFilter === 'zelinski') branches = ['zelinski'];
+        else if (state.branchFilter === 'testemitanu') branches = ['testemitanu'];
+        else if (p.branch === 'zelinski' || p.branch === 'testemitanu') branches = [p.branch];
+        else branches = state.settings.bothMode === 'duplicate' ? ['zelinski', 'testemitanu'] : ['both'];
+        branches.forEach(bKey => { for (let c = 0; c < copies; c++) tags.push({ product: p, branchKey: bKey }); });
+      });
+      return tags;
+    }
+
+    function renderShelfTagHtml(product, branchKey) {
+      const s = state.settings;
+      const effectiveModel = product.style === 'inherit' ? state.globalStyle : product.style;
+      const isOldModel = effectiveModel === 'promo_old';
+      const styleClass = `tag-${isOldModel ? 'promo' : effectiveModel}`;
+      const unitPrice = computeUnitPrice(product);
+      const { intPart, decPart } = splitPrice(unitPrice);
+      const hasOld = isOldModel && Number.isFinite(Number(product.oldPrice)) && Number(product.oldPrice) > unitPrice;
+      const discountPct = hasOld ? Math.round((1 - unitPrice / Number(product.oldPrice)) * 100) : 0;
+      const title = s.uppercase ? product.name.toUpperCase() : product.name;
+      const bannerLeft = escapeHtml(isOldModel ? 'REDUCERE' : (s.bannerText || 'PREȚ UNIC'));
+      const bannerRight = escapeHtml(s.storeName || 'BunicaShop');
+      const unitText = escapeHtml(s.unitLabel || '1 BUC');
+      const currText = escapeHtml(s.currency || 'MDL');
+      const articleVal = (product.code || '').trim();
+      const originVal = (product.origin && product.origin.trim()) ? product.origin.trim() : (s.defaultOrigin || '');
+      const companyVal = s.showCompany && s.companyName ? s.companyName.trim() : '';
+      const addressRaw = s.showAddress ? getBranchAddressText(branchKey) : '';
+      const longAddrClass = addressRaw.length > 38 ? 'has-long-address' : '';
+
+      if (effectiveModel === 'classic') {
+        const isSquareSmall = state.sizePreset === '4x4';
+        return `
+          <article class="shelf-tag tag-classic ${longAddrClass} ${state.selectedEditId === product.id ? 'is-selected' : ''}" data-edit-tag="${escapeHtml(product.id)}" title="Apasă pentru a edita produsul">
+            <div class="classic-top">
+              <div class="classic-left">
+                <div class="classic-store truncate">${bannerRight}</div>
+                ${isSquareSmall ? `<div class="classic-pret-label">Preț</div>` : ''}
+                ${s.showDate && s.date ? `<div class="classic-meta">Data: ${escapeHtml(s.date)}</div>` : ''}
+                <div class="classic-art-row">
+                  ${articleVal ? `<span class="classic-meta mono">Articol: ${escapeHtml(articleVal)}</span>` : '<span></span>'}
+                  ${!isSquareSmall ? `<span class="classic-pret-label">Preț</span>` : ''}
+                </div>
+              </div>
+              <div class="classic-right">
+                <div class="classic-price-row ${intPart.length >= 4 ? 'condensed' : ''}">
+                  <span class="classic-price-num price-font">${intPart}</span>
+                  ${decPart ? `<span class="classic-price-dec price-font">${decPart}</span>` : ''}
+                </div>
+                <div class="classic-curr">${currText}</div>
+              </div>
+            </div>
+            <div class="classic-middle">
+              <div class="classic-name">${escapeHtml(title)}</div>
+              ${s.showOrigin && originVal ? `<div class="classic-origin">Țara de origine: <strong>${escapeHtml(originVal)}</strong></div>` : ''}
+            </div>
+            <div class="classic-bottom">
+              ${s.showBarcode && articleVal ? `<div class="classic-barcode-block">${generateBarcodeSvg(articleVal)}<div class="classic-barcode-digits">${escapeHtml(articleVal)}</div></div>` : ''}
+              ${(companyVal || addressRaw) ? `<div class="classic-footer">${companyVal ? `<span class="tag-footer-company">${escapeHtml(companyVal)}</span>` : ''}${addressRaw ? `<span class="tag-footer-address">${escapeHtml(addressRaw)}</span>` : ''}</div>` : ''}
+            </div>
+          </article>`;
+      }
+
+      return `
+        <article class="shelf-tag ${styleClass} ${longAddrClass} ${state.selectedEditId === product.id ? 'is-selected' : ''}" data-edit-tag="${escapeHtml(product.id)}" title="Apasă pentru a edita produsul">
+          <div class="tag-top-bar">
+            <span class="truncate">${bannerLeft}</span>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;min-width:0;">
+              <span class="truncate" style="font-weight:800;opacity:0.95;">${bannerRight}</span>
+              ${hasOld && s.showDiscount && discountPct > 0 ? `<span class="discount-chip">-${discountPct}%</span>` : ''}
+            </div>
+          </div>
+          <div class="tag-body-top">
+            <div class="tag-title">${escapeHtml(title)}</div>
+            ${(articleVal || (s.showOrigin && originVal)) ? `
+              <div class="tag-meta-row">
+                ${articleVal ? `<span class="tag-article mono">Art: ${escapeHtml(articleVal)}</span>` : ''}
+                ${s.showOrigin && originVal ? `<span class="tag-origin">Țara de origine: <strong>${escapeHtml(originVal)}</strong></span>` : ''}
+              </div>` : ''}
+          </div>
+          <div class="tag-price-wrap">
+            <div class="tag-left-col">
+              ${hasOld ? `<div style="font-size:10px;opacity:0.75;font-weight:600;line-height:1;margin-bottom:2px;">Preț vechi:</div><div class="old-price-strike price-font tabular">${splitPrice(product.oldPrice).formatted}</div>` : `<div class="tag-unit-pill">${unitText}</div>`}
+              ${product.packQty > 1 ? `<div style="font-size:9px;opacity:0.75;font-weight:600;margin-top:2px;">din ${product.packQty} buc</div>` : ''}
+            </div>
+            <div class="tag-price-right ${decPart ? 'align-top' : 'align-base'} ${intPart.length >= 4 ? 'condensed' : ''}">
+              <span class="tag-price-int price-font">${intPart}</span>
+              <div class="tag-price-side" style="${decPart ? 'padding-top:2px;' : 'padding-bottom:2px;'}">
+                ${decPart ? `<span class="tag-price-dec price-font">${decPart}</span>` : ''}
+                <span class="tag-currency" style="font-size:${decPart ? '10px;margin-top:3px;' : '13px;'}">${currText}</span>
+                ${hasOld ? `<span style="font-size:8.5px;font-weight:800;text-transform:uppercase;line-height:1;margin-top:2px;opacity:0.8;">/${unitText}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="tag-footer">
+            <div class="tag-footer-text">
+              ${companyVal ? `<span class="tag-footer-company">${escapeHtml(companyVal)}</span>` : ''}
+              ${(addressRaw || (s.showDate && s.date)) ? `<span class="tag-footer-address">${addressRaw ? escapeHtml(addressRaw) : ''}${s.showDate && s.date ? `<span class="tag-footer-date mono">${addressRaw ? '• ' : ''}${escapeHtml(s.date)}</span>` : ''}</span>` : ''}
+            </div>
+            ${s.showBarcode && articleVal ? `<div class="tag-barcode-wrap">${generateBarcodeSvg(articleVal)}</div>` : ''}
+          </div>
+        </article>`;
+    }
+
+    function renderProductList() {
+      const container = document.getElementById('product-list');
+      const list = getFilteredProducts();
+      const curr = escapeHtml(state.settings.currency || 'MDL');
+      document.getElementById('tab-product-count').textContent = state.products.length;
+      if (!list.length) {
+        container.innerHTML = `<div style="padding:28px 12px;text-align:center;font-size:12px;color:var(--bs-muted);border:1px dashed var(--bs-border-strong);border-radius:8px;">Niciun produs găsit. Adaugă un produs sau importă un Excel.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(p => {
+        const { formatted } = splitPrice(computeUnitPrice(p));
+        return `
+          <div class="product-row ${state.selectedEditId === p.id ? 'is-editing' : ''}">
+            <input type="checkbox" data-toggle-id="${p.id}" ${p.selected ? 'checked' : ''} style="accent-color:var(--bs-accent);width:15px;height:15px;cursor:pointer;flex-shrink:0;" />
+            <div class="product-row-info" data-edit-id="${p.id}">
+              <div class="product-row-name truncate">${escapeHtml(p.name)}</div>
+              <div class="product-row-meta">
+                <strong class="tabular" style="color:var(--bs-text);">${formatted} ${curr} / 1 buc</strong>
+                ${p.packQty > 1 ? `<span>(${p.price}/${p.packQty} buc)</span>` : ''}
+                ${p.code ? `<span class="mono">Art: ${escapeHtml(p.code)}</span>` : ''}
+                <span class="chip">${getBranchShortLabel(p.branch)}</span>
+                ${p.copies > 1 ? `<strong>×${p.copies}</strong>` : ''}
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="icon-btn" data-edit-id="${p.id}" title="Editează"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+              <button type="button" class="icon-btn del" data-delete-id="${p.id}" title="Șterge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderPreview() {
+      const sheet = document.getElementById('a4-sheet');
+      const grid = document.getElementById('tags-grid');
+      const emptyEl = document.getElementById('empty-preview');
+      const tags = expandPrintableTags();
+      sheet.className = `a4-sheet-preview size-${state.sizePreset} ${state.settings.showCutlines ? 'cut-guides' : 'no-cut-guides'}`;
+      grid.className = `grid-size-${state.sizePreset}`;
+      document.getElementById('print-count-badge').textContent = tags.length;
+      const pages = Math.max(1, Math.ceil(tags.length / (PER_PAGE[state.sizePreset] || 12)));
+      document.getElementById('page-estimate').textContent = `${tags.length} etichete • ${pages} ${pages === 1 ? 'pagină' : 'pagini'} A4`;
+      document.getElementById('active-branch-summary').textContent = `Filială activă: ${getBranchShortLabel(state.branchFilter)}`;
+      if (!tags.length) { grid.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+      emptyEl.classList.add('hidden');
+      grid.innerHTML = tags.map(t => renderShelfTagHtml(t.product, t.branchKey)).join('');
+    }
+
+    function syncControls() {
+      document.getElementById('app-shell').classList.toggle('theme-dark', Boolean(state.darkTheme));
+      document.querySelectorAll('.branch-btn').forEach(b => b.classList.toggle('active', b.dataset.branchFilter === state.branchFilter));
+      document.querySelectorAll('.style-btn').forEach(b => b.classList.toggle('active', b.dataset.style === state.globalStyle));
+      document.getElementById('size-select').value = state.sizePreset;
+
+      const s = state.settings;
+      document.getElementById('brand-currency-badge').textContent = s.currency || 'MDL';
+      document.getElementById('s-store-name').value = s.storeName;
+      document.getElementById('s-company-name').value = s.companyName;
+      document.getElementById('s-addr-zelinski').value = s.addrZelinski;
+      document.getElementById('s-addr-testemitanu').value = s.addrTestemitanu;
+      document.getElementById('s-banner-text').value = s.bannerText;
+      document.getElementById('s-unit-label').value = s.unitLabel;
+      document.getElementById('s-currency').value = s.currency || 'MDL';
+      document.getElementById('s-default-origin').value = s.defaultOrigin ?? '';
+      document.getElementById('s-date').value = s.date;
+      document.getElementById('s-both-mode').value = s.bothMode;
+      document.getElementById('s-show-origin').checked = s.showOrigin !== false;
+      document.getElementById('s-show-company').checked = s.showCompany;
+      document.getElementById('s-show-barcode').checked = s.showBarcode;
+      document.getElementById('s-show-date').checked = s.showDate;
+      document.getElementById('s-show-address').checked = s.showAddress;
+      document.getElementById('s-show-cutlines').checked = s.showCutlines;
+      document.getElementById('s-show-discount').checked = s.showDiscount;
+      document.getElementById('s-uppercase').checked = s.uppercase;
+      document.getElementById('s-show-bani').checked = Boolean(s.showBani);
+
+      document.querySelectorAll('.studio-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === state.activeTab));
+      document.getElementById('panel-products').classList.toggle('hidden', state.activeTab !== 'products');
+      document.getElementById('panel-excel').classList.toggle('hidden', state.activeTab !== 'excel');
+      document.getElementById('panel-settings').classList.toggle('hidden', state.activeTab !== 'settings');
+    }
+
+    function renderAll() { syncControls(); renderProductList(); renderPreview(); }
+    function switchTab(tab) { state.activeTab = tab; syncControls(); }
+
+    function buildStandaloneHtmlDoc() {
+      const includeProducts = document.getElementById('share-include-products').checked;
+      const defaultBranch = document.getElementById('share-default-branch').value;
+      const bakedConfig = {
+        bakedAt: Date.now(), branchFilter: defaultBranch, globalStyle: state.globalStyle, sizePreset: state.sizePreset,
+        settings: { ...state.settings }, products: includeProducts ? state.products : []
+      };
+      const clone = document.documentElement.cloneNode(true);
+      clone.removeAttribute('class');
+      clone.querySelectorAll('meta[http-equiv="Content-Security-Policy"]').forEach(el => el.remove());
+      ['product-list', 'tags-grid', 'mapping-preview-table', 'mapped-result-preview'].forEach(id => { const el = clone.querySelector('#' + id); if (el) el.innerHTML = ''; });
+      const codeBoxClone = clone.querySelector('#share-code-box');
+      if (codeBoxClone) codeBoxClone.textContent = '';
+      ['mapping-panel', 'import-feedback', 'products-feedback', 'origin-detect-hint', 'mapping-warning', 'share-modal', 'share-status', 'share-fallback-area', 'help-modal', 'unit-calc-preview', 'btn-cancel-edit'].forEach(id => {
+        const el = clone.querySelector('#' + id); if (el) el.classList.add('hidden');
+      });
+      const bakedEl = clone.querySelector('#baked-store-config');
+      if (bakedEl) bakedEl.textContent = JSON.stringify(bakedConfig).replace(/<\//g, '<\\/');
+      const suffix = defaultBranch === 'zelinski' ? '_Zelinski' : defaultBranch === 'testemitanu' ? '_Testemitanu' : '';
+      return { filename: `BunicaShop_Generator_Preturi${suffix}.html`, htmlDoc: '<!DOCTYPE html>\n' + clone.outerHTML };
+    }
+
+    function showShareFallback(filename, htmlDoc, statusMsg, statusType) {
+      const statusEl = document.getElementById('share-status');
+      statusEl.className = `alert alert-${statusType}`;
+      statusEl.textContent = statusMsg;
+      document.getElementById('share-target-filename').textContent = filename;
+      document.getElementById('share-code-box').value = htmlDoc;
+      document.getElementById('share-fallback-area').classList.remove('hidden');
+    }
+
+    async function downloadStandaloneAppForColleagues() {
+      const { filename, htmlDoc } = buildStandaloneHtmlDoc();
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          const handle = await window.showSaveFilePicker({ suggestedName: filename, types: [{ description: 'Aplicație HTML BunicaShop', accept: { 'text/html': ['.html'] } }] });
+          const writable = await handle.createWritable();
+          await writable.write(htmlDoc);
+          await writable.close();
+          const statusEl = document.getElementById('share-status');
+          statusEl.className = 'alert alert-ok';
+          statusEl.textContent = `Salvat cu succes ca „${handle.name || filename}”!`;
+          statusEl.classList.remove('hidden');
+          document.getElementById('share-fallback-area').classList.add('hidden');
+          return;
+        } catch (err) { if (err && err.name === 'AbortError') return; }
+      }
+      try { triggerDownload(new Blob([htmlDoc], { type: 'text/html;charset=utf-8' }), filename); } catch {}
+      showShareFallback(filename, htmlDoc, `Fișierul „${filename}” a fost descărcat (sau poți copia codul de mai jos).`, 'info');
+    }
+
+    async function copyStandaloneAppCode() {
+      const { filename, htmlDoc } = buildStandaloneHtmlDoc();
+      showShareFallback(filename, htmlDoc, 'Se copiază codul...', 'info');
+      const box = document.getElementById('share-code-box');
+      let copied = false;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(htmlDoc); copied = true; } } catch {}
+      if (!copied) { try { box.focus(); box.select(); box.setSelectionRange(0, htmlDoc.length); copied = document.execCommand('copy'); } catch {} }
+      const statusEl = document.getElementById('share-status');
+      statusEl.className = copied ? 'alert alert-success' : 'alert alert-warn';
+      statusEl.textContent = copied ? `Codul aplicației a fost copiat! Salvează ca „${filename}”.` : `Apasă în caseta de mai jos (Ctrl+A, Ctrl+C) și salvează ca „${filename}”.`;
+    }
+
+    let originManuallyEdited = false;
+    function setOriginHint(text, isWarn = false) {
+      const hint = document.getElementById('origin-detect-hint');
+      if (!hint) return;
+      if (!text) { hint.textContent = ''; hint.classList.add('hidden'); return; }
+      hint.style.color = isWarn ? '#b45309' : '#15803d';
+      hint.textContent = text;
+      hint.classList.remove('hidden');
+    }
+    function runFormOriginDetect(force = false) {
+      if (!force && originManuallyEdited) return;
+      const name = document.getElementById('f-name').value.trim();
+      const code = document.getElementById('f-code').value.trim();
+      const det = detectCountryOfOrigin({ code, name });
+      const originInput = document.getElementById('f-origin');
+      if (det.country) { originInput.value = det.country; originManuallyEdited = false; setOriginHint(`✓ Auto: ${det.country}${det.detail ? ` (${det.detail})` : ''}`); }
+      else if (force) setOriginHint('Nu s-a recunoscut automat — completează manual sau lasă implicit.', true);
+      else if (!originManuallyEdited) { originInput.value = ''; setOriginHint(''); }
+    }
+    function updateUnitCalcHint() {
+      const price = parseNum(document.getElementById('f-price').value);
+      const pack = Math.max(1, parseInt(document.getElementById('f-pack').value, 10) || 1);
+      const box = document.getElementById('unit-calc-preview');
+      if (Number.isFinite(price) && price > 0 && pack > 1) {
+        box.classList.remove('hidden');
+        document.getElementById('unit-calc-value').textContent = `${splitPrice(price / pack).formatted} ${state.settings.currency || 'MDL'}`;
+      } else box.classList.add('hidden');
+    }
+
+    function startEditProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      state.selectedEditId = id;
+      switchTab('products');
+      document.getElementById('edit-id').value = p.id;
+      document.getElementById('f-name').value = p.name;
+      document.getElementById('f-price').value = p.price;
+      document.getElementById('f-pack').value = p.packQty || 1;
+      document.getElementById('f-old-price').value = p.oldPrice ?? '';
+      document.getElementById('f-origin').value = p.origin || '';
+      document.getElementById('f-code').value = p.code || '';
+      document.getElementById('f-copies').value = p.copies || 1;
+      document.getElementById('f-style').value = p.style || 'inherit';
+      document.getElementById('f-branch').value = p.branch || 'both';
+      originManuallyEdited = Boolean(p.origin && p.origin.trim());
+      setOriginHint('');
+      document.getElementById('form-mode-title').textContent = 'Editează produsul selectat';
+      document.getElementById('btn-submit-product').textContent = 'Salvează modificările';
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      updateUnitCalcHint(); renderProductList(); renderPreview();
+      document.getElementById('f-name').focus();
+    }
+
+    function resetForm() {
+      state.selectedEditId = null;
+      originManuallyEdited = false;
+      setOriginHint('');
+      document.getElementById('product-form').reset();
+      document.getElementById('edit-id').value = '';
+      document.getElementById('f-pack').value = '1';
+      document.getElementById('f-copies').value = '1';
+      document.getElementById('f-branch').value = state.branchFilter;
+      document.getElementById('form-mode-title').textContent = 'Adaugă produs rapid';
+      document.getElementById('btn-submit-product').textContent = '+ Adaugă etichetă';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      document.getElementById('unit-calc-preview').classList.add('hidden');
+      renderProductList(); renderPreview();
+    }
+
+    document.querySelectorAll('.branch-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.branchFilter = btn.dataset.branchFilter;
+      if (!state.selectedEditId) document.getElementById('f-branch').value = state.branchFilter;
+      saveState(); renderAll();
+    }));
+    document.querySelectorAll('.style-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.globalStyle = btn.dataset.style; saveState(); renderAll();
+    }));
+    document.getElementById('size-select').addEventListener('change', (e) => { state.sizePreset = e.target.value; saveState(); renderAll(); });
+    document.querySelectorAll('.studio-tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+    document.getElementById('btn-quick-import').addEventListener('click', () => { switchTab('excel'); setMobileView('editor'); });
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    document.getElementById('btn-theme').addEventListener('click', () => { state.darkTheme = !state.darkTheme; saveState(); syncControls(); });
+
+    document.getElementById('btn-share-app').addEventListener('click', () => {
+      document.getElementById('share-prod-count').textContent = state.products.length;
+      document.getElementById('share-default-branch').value = state.branchFilter;
+      document.getElementById('share-status').classList.add('hidden');
+      document.getElementById('share-fallback-area').classList.add('hidden');
+      document.getElementById('share-modal').classList.remove('hidden');
+    });
+    ['btn-close-share', 'btn-cancel-share'].forEach(id => document.getElementById(id).addEventListener('click', () => document.getElementById('share-modal').classList.add('hidden')));
+    document.getElementById('btn-do-download-app').addEventListener('click', downloadStandaloneAppForColleagues);
+    document.getElementById('btn-copy-app-code').addEventListener('click', copyStandaloneAppCode);
+    document.getElementById('btn-help').addEventListener('click', () => document.getElementById('help-modal').classList.remove('hidden'));
+    ['btn-close-help', 'btn-ok-help'].forEach(id => document.getElementById(id).addEventListener('click', () => document.getElementById('help-modal').classList.add('hidden')));
+
+    function setMobileView(view) {
+      const ed = document.getElementById('editor-pane'), pr = document.getElementById('preview-pane');
+      const bEd = document.getElementById('mobile-view-editor'), bPr = document.getElementById('mobile-view-preview');
+      const isEd = view === 'editor';
+      ed.classList.toggle('pane-hidden-mobile', !isEd);
+      pr.classList.toggle('pane-hidden-mobile', isEd);
+      bEd.classList.toggle('active', isEd);
+      bPr.classList.toggle('active', !isEd);
+    }
+    document.getElementById('mobile-view-editor').addEventListener('click', () => setMobileView('editor'));
+    document.getElementById('mobile-view-preview').addEventListener('click', () => setMobileView('preview'));
+
+    document.getElementById('f-price').addEventListener('input', updateUnitCalcHint);
+    document.getElementById('f-pack').addEventListener('input', updateUnitCalcHint);
+    document.getElementById('f-name').addEventListener('input', () => runFormOriginDetect(false));
+    document.getElementById('f-code').addEventListener('input', () => runFormOriginDetect(false));
+    document.getElementById('f-origin').addEventListener('input', () => {
+      originManuallyEdited = document.getElementById('f-origin').value.trim().length > 0;
+      setOriginHint('');
+    });
+    document.getElementById('btn-detect-form-origin').addEventListener('click', () => runFormOriginDetect(true));
+    document.getElementById('btn-cancel-edit').addEventListener('click', resetForm);
+    document.getElementById('product-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('f-name').value.trim();
+      const price = parseNum(document.getElementById('f-price').value);
+      const packQty = Math.max(1, parseInt(document.getElementById('f-pack').value, 10) || 1);
+      const oldRaw = parseNum(document.getElementById('f-old-price').value);
+      const oldPrice = Number.isFinite(oldRaw) && oldRaw > 0 ? oldRaw : null;
+      const code = document.getElementById('f-code').value.trim();
+      let origin = document.getElementById('f-origin').value.trim();
+      if (!origin) {
+        const autoDet = detectCountryOfOrigin({ code, name });
+        if (autoDet.country) origin = autoDet.country;
+      }
+      const copies = Math.max(1, Math.min(50, parseInt(document.getElementById('f-copies').value, 10) || 1));
+      const style = document.getElementById('f-style').value;
+      const branch = document.getElementById('f-branch').value;
+      const editId = document.getElementById('edit-id').value;
+      if (!name || !Number.isFinite(price) || price <= 0) return;
+      if (editId) {
+        const idx = state.products.findIndex(p => p.id === editId);
+        if (idx !== -1) state.products[idx] = { ...state.products[idx], name, price, packQty, oldPrice, origin, code, copies, style, branch };
+      } else {
+        state.products.unshift({ id: 'p_' + Date.now(), name, price, packQty, oldPrice, origin, code, copies, style, branch, selected: true });
+      }
+      saveState(); resetForm();
+    });
+
+    document.getElementById('product-list').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-delete-id]');
+      if (delBtn) {
+        state.products = state.products.filter(p => p.id !== delBtn.dataset.deleteId);
+        if (state.selectedEditId === delBtn.dataset.deleteId) resetForm();
+        saveState(); renderAll(); return;
+      }
+      const tog = e.target.closest('[data-toggle-id]');
+      if (tog) {
+        const p = state.products.find(x => x.id === tog.dataset.toggleId);
+        if (p) { p.selected = tog.checked; saveState(); renderPreview(); }
+        return;
+      }
+      const ed = e.target.closest('[data-edit-id]');
+      if (ed) startEditProduct(ed.dataset.editId);
+    });
+
+    document.getElementById('tags-grid').addEventListener('click', (e) => {
+      const card = e.target.closest('[data-edit-tag]');
+      if (card) { startEditProduct(card.dataset.editTag); setMobileView('editor'); }
+    });
+
+    document.getElementById('search-input').addEventListener('input', renderProductList);
+    document.getElementById('btn-auto-origin').addEventListener('click', () => {
+      if (!state.products.length) return;
+      let detectedCount = 0;
+      state.products.forEach(p => {
+        const det = detectCountryOfOrigin({ code: p.code, name: p.name });
+        if (det.country) { p.origin = det.country; detectedCount++; }
+      });
+      saveState(); renderAll();
+      showProductsFeedback(detectedCount > 0 ? `Țara de origine a fost identificată automat pentru ${detectedCount} din ${state.products.length} produse.` : 'Nu s-au găsit coduri EAN sau branduri cunoscute în lista actuală.', detectedCount > 0 ? 'success' : 'warn');
+    });
+    document.getElementById('btn-toggle-all').addEventListener('click', () => {
+      const filtered = getFilteredProducts();
+      const allSel = filtered.every(p => p.selected);
+      filtered.forEach(p => { p.selected = !allSel; });
+      saveState(); renderAll();
+    });
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      if (!state.products.length) return;
+      state.products = []; resetForm(); saveState(); renderAll();
+    });
+
+    document.getElementById('btn-download-template').addEventListener('click', () => {
+      const curr = state.settings.currency || 'MDL';
+      downloadXlsx('Model_Import_Produse_BunicaShop.xlsx',
+        ['Denumire produs', 'Articol / Cod', `Pret (${curr})`, 'Buc/ambalaj', 'Pret vechi', 'Tara de origine', 'Magazin', 'Copii'],
+        [
+          ['Lapte pasteurizat JLC 2,5% 1 L', '4840022001014', 22, 1, 26, 'Republica Moldova', 'Ambele', 1],
+          ['Apa minerala Dorna Carbogazoasa 1,5 L', '5941199002418', 14, 1, 19, 'Romania', 'Zelinski', 1],
+          ['Ciocolata Bucuria 90 g (bax 12 buc)', '4840014003811', 228, 12, '', 'Republica Moldova', 'Testemitanu', 1],
+          ['Paste Barilla Spaghetti Nr.5 500 g', '8076800195057', 38, 1, '', '', 'Ambele', 1],
+          ['Bomboane Roshen Konafetto 200 g', 'ART-205', 45, 1, 52, '', 'Ambele', 1],
+          ['Ulei floarea-soarelui Floris rafinat 1 L', '4840147000125', 33, 1, '', 'Republica Moldova', 'Ambele', 2]
+        ]);
+    });
+
+    document.getElementById('btn-export-xlsx').addEventListener('click', () => {
+      const curr = state.settings.currency || 'MDL';
+      downloadXlsx(`preturi_bunicashop_${state.settings.date.replace(/\./g, '-')}.xlsx`,
+        ['Denumire produs', 'Articol / Cod', `Pret / 1 buc (${curr})`, 'Buc/ambalaj', 'Pret vechi', 'Tara de origine', 'Magazin', 'Copii'],
+        state.products.map(p => [
+          p.name, p.code || '', state.settings.showBani ? Number(computeUnitPrice(p).toFixed(2)) : Math.round(computeUnitPrice(p)),
+          1, p.oldPrice ?? '', p.origin || state.settings.defaultOrigin || '', getBranchShortLabel(p.branch), p.copies || 1
+        ]));
+    });
+
+    const fileInput = document.getElementById('excel-file-input'), dropzone = document.getElementById('dropzone');
+    document.getElementById('btn-browse-excel').addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) { handleFileUpload(e.target.files[0]); fileInput.value = ''; } });
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drop-active'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drop-active'));
+    dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('drop-active'); if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFileUpload(e.dataTransfer.files[0]); });
+
+    document.getElementById('btn-parse-paste').addEventListener('click', () => {
+      openMappingUI(parseDelimitedText(document.getElementById('paste-area').value), 'Date lipite din Excel');
+    });
+    document.getElementById('map-sheet').addEventListener('change', (e) => {
+      const sh = parsedSheets[parseInt(e.target.value, 10) || 0];
+      if (sh) populateMappingSheet(sh.rows, `${parsedSourceLabel} — ${sh.name}`);
+    });
+    document.querySelectorAll('.map-select').forEach(s => s.addEventListener('change', updateMappingPreviews));
+    ['map-start-row', 'map-markup'].forEach(id => document.getElementById(id).addEventListener('input', updateMappingPreviews));
+    document.getElementById('map-round').addEventListener('change', updateMappingPreviews);
+    document.getElementById('map-auto-origin').addEventListener('change', updateMappingPreviews);
+    document.getElementById('btn-confirm-import').addEventListener('click', commitExcelImport);
+    document.getElementById('btn-cancel-mapping').addEventListener('click', () => {
+      document.getElementById('mapping-panel').classList.add('hidden'); parsedRows = []; parsedSheets = [];
+    });
+
+    [
+      ['s-store-name', 'storeName', 'value'],
+      ['s-company-name', 'companyName', 'value'],
+      ['s-addr-zelinski', 'addrZelinski', 'value'],
+      ['s-addr-testemitanu', 'addrTestemitanu', 'value'],
+      ['s-banner-text', 'bannerText', 'value'],
+      ['s-unit-label', 'unitLabel', 'value'],
+      ['s-currency', 'currency', 'value'],
+      ['s-default-origin', 'defaultOrigin', 'value'],
+      ['s-date', 'date', 'value'],
+      ['s-both-mode', 'bothMode', 'value'],
+      ['s-show-origin', 'showOrigin', 'checked'],
+      ['s-show-company', 'showCompany', 'checked'],
+      ['s-show-barcode', 'showBarcode', 'checked'],
+      ['s-show-date', 'showDate', 'checked'],
+      ['s-show-address', 'showAddress', 'checked'],
+      ['s-show-cutlines', 'showCutlines', 'checked'],
+      ['s-show-discount', 'showDiscount', 'checked'],
+      ['s-uppercase', 'uppercase', 'checked'],
+      ['s-show-bani', 'showBani', 'checked']
+    ].forEach(([id, key, prop]) => {
+      const el = document.getElementById(id);
+      el.addEventListener(prop === 'checked' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+        state.settings[key] = el[prop];
+        saveState();
+        if (key === 'currency' || key === 'showBani') {
+          renderAll();
+          if (parsedRows.length) updateMappingPreviews();
+        } else {
+          renderPreview();
+        }
+      });
+    });
+
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      state.products = structuredClone(DEMO_PRODUCTS); saveState(); renderAll();
+    });
+
+    renderAll();
+  })();
+  </script>
+</body>
+</html>

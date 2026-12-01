@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Generator de prețuri pentru magazin — BunicaShop (Zelinski &amp; Testemițanu)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
   <style>
     /* ============================================================
        100% OFFLINE STANDALONE STYLES — ZERO EXTERNAL DEPENDENCIES
@@ -1250,10 +1251,83 @@
     .product-list::-webkit-scrollbar { width: 6px; }
     .product-list::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.35); border-radius: 999px; }
 
+    body.modal-open { overflow: hidden !important; }
+
     @media (max-width: 1024px) {
-      .mobile-switch { display: flex; }
-      .workspace { grid-template-columns: 1fr; padding: 12px; }
+      .mobile-switch {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        position: sticky;
+        top: 0;
+        z-index: 35;
+        background: var(--bs-card);
+        border-bottom: 1px solid var(--bs-border);
+        padding: 8px 10px;
+        margin: 0;
+      }
+      .mobile-switch button {
+        padding: 8px 4px;
+        font-size: 11.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mobile-switch button.mobile-scan-btn {
+        background: #f59e0b;
+        border-color: #d97706;
+        color: #111827;
+        font-weight: 800;
+      }
+      .workspace { grid-template-columns: 1fr; padding: 10px; gap: 12px; }
       .pane-hidden-mobile { display: none !important; }
+    }
+    @media (max-width: 768px) {
+      .topbar {
+        position: relative !important;
+        padding: 8px 10px;
+      }
+      .topbar-inner { gap: 8px; }
+      .brand { display: none !important; }
+      #btn-quick-import, #btn-share-app { display: none !important; }
+      .branch-switch { flex: 1; justify-content: space-between; }
+      .branch-btn { flex: 1; padding: 6px 6px; font-size: 11.5px; text-align: center; }
+      .actions-row { width: 100%; justify-content: space-between; gap: 6px; }
+      .actions-row .btn { flex: 1; justify-content: center; padding: 8px 10px; font-size: 12px; }
+
+      /* Full-screen separate scrollable pages for Scanner & Modals on phone (fixes frozen scroll on iPhone!) */
+      .modal-backdrop {
+        padding: 0 !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        background: var(--bs-bg) !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+      }
+      .modal-card,
+      .scanner-modal-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 100dvh !important;
+        max-height: none !important;
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        padding: 0 12px 28px !important;
+      }
+      .modal-head {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bs-card);
+        border-bottom: 1px solid var(--bs-border);
+        margin: 0 -12px 4px;
+        padding: 10px 12px;
+      }
+      .scan-video-box video { max-height: 36vh; }
     }
     @media (max-width: 600px) {
       .grid-size-compact, .grid-size-4x4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1355,10 +1429,12 @@
       </div>
     </header>
 
-    <!-- MOBILE VIEW SWITCHER -->
+    <!-- MOBILE VIEW SWITCHER (4 PAGINI SEPARATE PE TELEFON) -->
     <div class="mobile-switch no-print">
-      <button type="button" id="mobile-view-editor" class="active">Produse &amp; Excel</button>
-      <button type="button" id="mobile-view-preview">Previzualizare Etichete</button>
+      <button type="button" id="mobile-view-editor" class="active">📦 Produse</button>
+      <button type="button" id="mobile-view-preview">🏷️ Etichete</button>
+      <button type="button" id="mobile-view-excel">📥 Excel</button>
+      <button type="button" id="mobile-view-scanner" class="mobile-scan-btn">📷 Scaner</button>
     </div>
 
     <!-- MAIN STUDIO -->
@@ -1702,36 +1778,45 @@
       </section>
     </main>
 
-    <!-- MODAL: INSTANT STORE BARCODE SCANNER (CAMERA + USB/BLUETOOTH) -->
+    <!-- MODAL: INSTANT STORE BARCODE SCANNER (CAMERA + PHOTO + USB/BLUETOOTH) -->
     <div id="scanner-modal" class="modal-backdrop no-print hidden">
       <div class="modal-card scanner-modal-card" role="dialog" aria-modal="true" aria-labelledby="scanner-modal-title">
         <div class="modal-head">
-          <div>
-            <h2 id="scanner-modal-title" class="modal-title">📷 Scaner Instant — Prețuri în Magazin</h2>
-            <div style="font-size:11.5px;color:var(--bs-muted);">Scanează cu camera telefonului sau cititor USB/Bluetooth din tot soldul încărcat</div>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <button type="button" id="btn-back-scanner" class="btn btn-sm" style="flex-shrink:0;font-weight:800;">← Înapoi</button>
+            <div style="min-width:0;">
+              <h2 id="scanner-modal-title" class="modal-title truncate">📷 Scaner Instant</h2>
+              <div class="truncate" style="font-size:11px;color:var(--bs-muted);">iPhone / Android / Poză / USB</div>
+            </div>
           </div>
           <button type="button" id="btn-close-scanner" class="icon-btn" aria-label="Închide">✕</button>
         </div>
 
         <!-- Camera viewport -->
         <div class="scan-video-box">
-          <video id="scan-video" class="hidden" playsinline muted></video>
-          <div id="scan-cam-placeholder" style="padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <video id="scan-video" class="hidden" autoplay playsinline muted></video>
+          <div id="scan-cam-placeholder" style="padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;">
             <div style="font-size:12.5px;font-weight:700;color:#f8fafc;">Scanează codul de bare de pe produs</div>
-            <div style="font-size:11px;color:#94a3b8;">Funcționează cu camera din spate (Android / iPhone / webcam) sau direct cu cititor USB/Bluetooth</div>
-            <button type="button" id="btn-start-cam" class="btn btn-scan btn-sm">📷 Pornește Camera</button>
+            <div style="font-size:11px;color:#94a3b8;">Funcționează pe iPhone (Safari) și Android (Chrome) — EAN-13, EAN-8, UPC, Code128</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <button type="button" id="btn-start-cam" class="btn btn-scan btn-sm">📷 Pornește Camera</button>
+              <label class="btn btn-sm" style="background:#1e293b;color:#ffffff;border-color:#475569;cursor:pointer;">
+                📸 Scanează din poză
+                <input id="scan-photo-input" type="file" accept="image/*" capture="environment" class="hidden" />
+              </label>
+            </div>
           </div>
           <div id="scan-aim-line" class="scan-aim-line hidden"></div>
         </div>
 
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <span id="scan-status-text" style="font-size:11.5px;font-weight:600;color:var(--bs-muted);">Gata de scanare (Cameră sau USB/Bluetooth)…</span>
+          <span id="scan-status-text" style="font-size:11.5px;font-weight:600;color:var(--bs-muted);">Gata de scanare (Cameră, Poză sau USB)…</span>
           <button type="button" id="btn-stop-cam" class="btn btn-sm btn-danger hidden">Oprește Camera</button>
         </div>
 
         <!-- USB / Bluetooth / Manual Barcode Input -->
         <form id="scan-manual-form" style="display:flex;gap:6px;">
-          <input id="scan-input" class="input mono" type="text" autocomplete="off" placeholder="Scanează cu cititor USB sau scrie codul EAN / articol..." style="font-weight:700;font-size:13px;" />
+          <input id="scan-input" class="input mono" type="text" inputmode="numeric" autocomplete="off" placeholder="Scanează cu USB sau scrie codul EAN / articol..." style="font-weight:700;font-size:13px;" />
           <button type="submit" class="btn btn-primary btn-sm">Caută</button>
         </form>
 
@@ -1976,10 +2061,11 @@
           if (!k) continue;
           if (!barcodeIndex.has(k)) barcodeIndex.set(k, p);
           const digits = k.replace(/\D+/g, '');
-          if (digits.length >= 6) {
+          if (digits.length >= 5) {
             if (!barcodeIndex.has(digits)) barcodeIndex.set(digits, p);
+            if (digits.length === 12 && !barcodeIndex.has('0' + digits)) barcodeIndex.set('0' + digits, p);
             const noZero = digits.replace(/^0+/, '');
-            if (noZero.length >= 6 && !barcodeIndex.has(noZero)) barcodeIndex.set(noZero, p);
+            if (noZero.length >= 5 && !barcodeIndex.has(noZero)) barcodeIndex.set(noZero, p);
           }
         }
       }
@@ -1989,17 +2075,18 @@
       if (!k) return null;
       if (barcodeIndex.has(k)) return barcodeIndex.get(k);
       const digits = k.replace(/\D+/g, '');
-      if (digits.length >= 6) {
+      if (digits.length >= 5) {
         if (barcodeIndex.has(digits)) return barcodeIndex.get(digits);
+        if (digits.length === 12 && barcodeIndex.has('0' + digits)) return barcodeIndex.get('0' + digits);
         const noZero = digits.replace(/^0+/, '');
-        if (noZero.length >= 6 && barcodeIndex.has(noZero)) return barcodeIndex.get(noZero);
+        if (noZero.length >= 5 && barcodeIndex.has(noZero)) return barcodeIndex.get(noZero);
       }
       // Fallback exact/partial match
       return state.products.find(p =>
         normalizeScanKey(p.barcode) === k ||
         normalizeScanKey(p.code) === k ||
         normalizeScanKey(p.altCode) === k ||
-        (digits.length >= 6 && (String(p.barcode || '').includes(digits) || String(p.code || '').includes(digits)))
+        (digits.length >= 5 && (String(p.barcode || '').includes(digits) || String(p.code || '').includes(digits)))
       ) || state.products.find(p => String(p.name || '').toLowerCase().includes(k)) || null;
     }
 
@@ -2104,24 +2191,86 @@
     }
 
     function generateBarcodeSvg(code) {
-      const clean = String(code || '').replace(/\s+/g, '');
-      const bars = [];
-      let x = 0;
-      bars.push([x, 1.4]); x += 2.6;
-      bars.push([x, 1.4]); x += 2.6;
-      for (let i = 0; i < Math.min(clean.length, 16); i++) {
-        const ch = clean.charCodeAt(i);
-        const w1 = ((ch % 3) + 1) * 0.95;
-        const g1 = (((ch >> 2) % 2) + 1) * 0.95;
-        const w2 = (((ch >> 3) % 2) + 1) * 0.95;
-        const g2 = (((ch >> 4) % 2) + 1) * 0.95;
-        bars.push([x, w1]); x += w1 + g1;
-        bars.push([x, w2]); x += w2 + g2;
+      const clean = String(code || '').trim();
+      if (!clean) return '';
+      const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+      const G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+      const R = ['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
+      const PARITY = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+
+      // Real ISO EAN-13 (13 digits, or 12 digits with auto check-digit)
+      if (/^\d{12,13}$/.test(clean)) {
+        let ean13 = clean;
+        if (clean.length === 12) {
+          let sum = 0;
+          for (let i = 0; i < 12; i++) sum += parseInt(clean[i], 10) * (i % 2 === 0 ? 1 : 3);
+          ean13 = clean + String((10 - (sum % 10)) % 10);
+        }
+        const pattern = PARITY[parseInt(ean13[0], 10)];
+        let bits = '101';
+        for (let i = 1; i <= 6; i++) {
+          const d = parseInt(ean13[i], 10);
+          bits += pattern[i - 1] === 'L' ? L[d] : G[d];
+        }
+        bits += '01010';
+        for (let i = 7; i <= 12; i++) bits += R[parseInt(ean13[i], 10)];
+        bits += '101';
+        const pad = 8;
+        const totalW = pad * 2 + bits.length;
+        let rects = '';
+        for (let i = 0; i < bits.length; i++) {
+          if (bits[i] === '1') {
+            const isGuard = i < 3 || (i >= 45 && i < 50) || i >= 92;
+            rects += `<rect x="${pad + i}" y="1" width="1.05" height="${isGuard ? 24 : 21}" fill="#111111" />`;
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} 26" style="height:22px;width:100%;max-width:108px;display:block;background:#ffffff;border-radius:2px;" preserveAspectRatio="none" aria-label="Cod de bare ${escapeHtml(ean13)}"><rect width="100%" height="100%" fill="#ffffff" />${rects}</svg>`;
       }
-      bars.push([x, 1.4]); x += 2.6;
-      bars.push([x, 1.4]); x += 2.0;
-      const rects = bars.map(([bx, bw]) => `<rect x="${bx.toFixed(2)}" y="0" width="${bw.toFixed(2)}" height="16" fill="currentColor" />`).join('');
-      return `<svg viewBox="0 0 ${x.toFixed(1)} 16" style="height:14px;width:100%;max-width:94px;display:block;" preserveAspectRatio="none" aria-hidden="true">${rects}</svg>`;
+
+      // Real ISO EAN-8 (8 digits)
+      if (/^\d{8}$/.test(clean)) {
+        let bits = '101';
+        for (let i = 0; i < 4; i++) bits += L[parseInt(clean[i], 10)];
+        bits += '01010';
+        for (let i = 4; i < 8; i++) bits += R[parseInt(clean[i], 10)];
+        bits += '101';
+        const pad = 8;
+        const totalW = pad * 2 + bits.length;
+        let rects = '';
+        for (let i = 0; i < bits.length; i++) {
+          if (bits[i] === '1') {
+            const isGuard = i < 3 || (i >= 31 && i < 36) || i >= 64;
+            rects += `<rect x="${pad + i}" y="1" width="1.05" height="${isGuard ? 24 : 21}" fill="#111111" />`;
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} 26" style="height:22px;width:100%;max-width:108px;display:block;background:#ffffff;border-radius:2px;" preserveAspectRatio="none" aria-label="Cod de bare ${escapeHtml(clean)}"><rect width="100%" height="100%" fill="#ffffff" />${rects}</svg>`;
+      }
+
+      // Real Code 39 fallback (SKUs / alphanumeric / other lengths)
+      const C39 = {
+        '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn',
+        '6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw',
+        'C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn',
+        'I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww',
+        'O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn',
+        'U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn',
+        '-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','*':'nwnnwnwnn'
+      };
+      const safe = clean.toUpperCase().replace(/[^0-9A-Z\-. ]/g, '').slice(0, 16) || 'SKU';
+      const encoded = `*${safe}*`;
+      let x = 8;
+      let rects = '';
+      for (const ch of encoded) {
+        const seq = C39[ch] || C39['-'];
+        for (let i = 0; i < seq.length; i++) {
+          const w = seq[i] === 'w' ? 2.5 : 1;
+          if (i % 2 === 0) rects += `<rect x="${x.toFixed(1)}" y="1" width="${w}" height="22" fill="#111111" />`;
+          x += w;
+        }
+        x += 1.2;
+      }
+      const totalW = x + 8;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW.toFixed(1)} 26" style="height:22px;width:100%;max-width:108px;display:block;background:#ffffff;border-radius:2px;" preserveAspectRatio="none" aria-label="Cod de bare ${escapeHtml(safe)}"><rect width="100%" height="100%" fill="#ffffff" />${rects}</svg>`;
     }
 
     function getBranchAddressText(branchKey) {
@@ -3693,18 +3842,29 @@
     }
 
     /* ============================================================
-       INSTANT STORE BARCODE SCANNER (CAMERA + OFFLINE EAN-13 + USB)
+       INSTANT STORE BARCODE SCANNER (NATIVE + ZXing iOS + ADAPTIVE PURE-JS + PHOTO)
        ============================================================ */
     const scanState = {
       stream: null,
       rafId: null,
       detector: null,
+      zxingReader: null,
       canvas: null,
       ctx: null,
+      lastFrameAt: 0,
       lastCode: '',
       lastAt: 0,
       lastFoundId: null
     };
+
+    function notifyParentOverlay(isOpen) {
+      document.body.classList.toggle('modal-open', Boolean(isOpen));
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'BS_STORES_OVERLAY', open: Boolean(isOpen) }, '*');
+        }
+      } catch {}
+    }
 
     function playScanBeep(ok = true) {
       try {
@@ -3723,112 +3883,187 @@
       } catch {}
     }
 
-    // Pure-JS 100% offline EAN-13 scanline decoder fallback (for iPhone Safari / Firefox / Desktop webcams without native BarcodeDetector)
+    // Pure-JS 100% offline adaptive local-threshold EAN-13 + EAN-8 decoder fallback
     const EAN_L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
     const EAN_G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
     const EAN_R = ['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
     const EAN_FIRST = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+    function matchEanDigitRuns(r0, r1, r2, r3, tables) {
+      const u = (r0 + r1 + r2 + r3) / 7;
+      if (u < 0.55) return null;
+      const w0 = r0 / u, w1 = r1 / u, w2 = r2 / u, w3 = r3 / u;
+      let best = null, bestErr = 1.55;
+      for (const [kind, tbl] of tables) {
+        for (let d = 0; d < 10; d++) {
+          const p = tbl[d];
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, seg = 0;
+          for (let k = 0; k < 7; k++) {
+            if (k > 0 && p[k] !== p[k - 1]) seg++;
+            if (seg === 0) b0++; else if (seg === 1) b1++; else if (seg === 2) b2++; else b3++;
+          }
+          const err = Math.abs(w0 - b0) + Math.abs(w1 - b1) + Math.abs(w2 - b2) + Math.abs(w3 - b3);
+          if (err < bestErr) { bestErr = err; best = { d, kind }; }
+        }
+      }
+      return best;
+    }
     function decodeEan13Runs(runs, startIdx) {
       if (startIdx + 59 > runs.length) return null;
       const g1 = (runs[startIdx] + runs[startIdx + 1] + runs[startIdx + 2]) / 3;
-      if (g1 < 1) return null;
-      if (Math.abs(runs[startIdx] - g1) > g1 * 0.65 || Math.abs(runs[startIdx + 1] - g1) > g1 * 0.65 || Math.abs(runs[startIdx + 2] - g1) > g1 * 0.65) return null;
-      const matchDigit = (r0, r1, r2, r3, tables) => {
-        const u = (r0 + r1 + r2 + r3) / 7;
-        if (u < 0.7) return null;
-        const w = [r0 / u, r1 / u, r2 / u, r3 / u];
-        let best = null, bestErr = 1.45;
-        for (const [kind, tbl] of tables) {
-          for (let d = 0; d < 10; d++) {
-            const p = tbl[d];
-            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, seg = 0;
-            for (let k = 0; k < 7; k++) {
-              if (k > 0 && p[k] !== p[k - 1]) seg++;
-              if (seg === 0) b0++; else if (seg === 1) b1++; else if (seg === 2) b2++; else b3++;
-            }
-            const err = Math.abs(w[0] - b0) + Math.abs(w[1] - b1) + Math.abs(w[2] - b2) + Math.abs(w[3] - b3);
-            if (err < bestErr) { bestErr = err; best = { d, kind }; }
-          }
-        }
-        return best;
-      };
+      if (g1 < 0.7) return null;
+      if (Math.abs(runs[startIdx] - g1) > g1 * 0.7 || Math.abs(runs[startIdx + 1] - g1) > g1 * 0.7 || Math.abs(runs[startIdx + 2] - g1) > g1 * 0.7) return null;
       let idx = startIdx + 3, parity = '', digits = '';
       for (let i = 0; i < 6; i++) {
-        const m = matchDigit(runs[idx], runs[idx + 1], runs[idx + 2], runs[idx + 3], [['L', EAN_L], ['G', EAN_G]]);
+        const m = matchEanDigitRuns(runs[idx], runs[idx + 1], runs[idx + 2], runs[idx + 3], [['L', EAN_L], ['G', EAN_G]]);
         if (!m) return null;
         parity += m.kind; digits += m.d; idx += 4;
       }
       const firstDigit = EAN_FIRST.indexOf(parity);
       if (firstDigit < 0) return null;
-      // center guard 1-1-1-1-1
       const cg = (runs[idx] + runs[idx + 1] + runs[idx + 2] + runs[idx + 3] + runs[idx + 4]) / 5;
-      if (cg < 0.8) return null;
-      for (let k = 0; k < 5; k++) if (Math.abs(runs[idx + k] - cg) > cg * 0.75) return null;
+      if (cg < 0.6) return null;
+      for (let k = 0; k < 5; k++) if (Math.abs(runs[idx + k] - cg) > cg * 0.8) return null;
       idx += 5;
       for (let i = 0; i < 6; i++) {
-        const m = matchDigit(runs[idx], runs[idx + 1], runs[idx + 2], runs[idx + 3], [['R', EAN_R]]);
+        const m = matchEanDigitRuns(runs[idx], runs[idx + 1], runs[idx + 2], runs[idx + 3], [['R', EAN_R]]);
         if (!m) return null;
         digits += m.d; idx += 4;
       }
       const full = String(firstDigit) + digits;
       return isValidEanCheckDigit(full) ? full : null;
     }
-    function detectEan13FromVideoCanvas(video) {
-      const vw = video.videoWidth || 640, vh = video.videoHeight || 360;
-      if (!vw || !vh) return null;
-      const w = Math.min(640, vw), h = Math.round((vh / vw) * w);
-      if (!scanState.canvas) { scanState.canvas = document.createElement('canvas'); scanState.ctx = scanState.canvas.getContext('2d', { willReadFrequently: true }); }
-      if (scanState.canvas.width !== w || scanState.canvas.height !== h) { scanState.canvas.width = w; scanState.canvas.height = h; }
-      scanState.ctx.drawImage(video, 0, 0, w, h);
-      const scanYs = [0.5, 0.44, 0.56, 0.38, 0.62];
+    function decodeEan8Runs(runs, startIdx) {
+      if (startIdx + 43 > runs.length) return null;
+      const g1 = (runs[startIdx] + runs[startIdx + 1] + runs[startIdx + 2]) / 3;
+      if (g1 < 0.7) return null;
+      if (Math.abs(runs[startIdx] - g1) > g1 * 0.7 || Math.abs(runs[startIdx + 1] - g1) > g1 * 0.7 || Math.abs(runs[startIdx + 2] - g1) > g1 * 0.7) return null;
+      let idx = startIdx + 3, digits = '';
+      for (let i = 0; i < 4; i++) {
+        const m = matchEanDigitRuns(runs[idx], runs[idx + 1], runs[idx + 2], runs[idx + 3], [['L', EAN_L]]);
+        if (!m) return null;
+        digits += m.d; idx += 4;
+      }
+      const cg = (runs[idx] + runs[idx + 1] + runs[idx + 2] + runs[idx + 3] + runs[idx + 4]) / 5;
+      if (cg < 0.6) return null;
+      for (let k = 0; k < 5; k++) if (Math.abs(runs[idx + k] - cg) > cg * 0.8) return null;
+      idx += 5;
+      for (let i = 0; i < 4; i++) {
+        const m = matchEanDigitRuns(runs[idx], runs[idx + 1], runs[idx + 2], runs[idx + 3], [['R', EAN_R]]);
+        if (!m) return null;
+        digits += m.d; idx += 4;
+      }
+      return isValidEanCheckDigit(digits) ? digits : null;
+    }
+    function detectEanFromCanvasAdaptive(canvas, ctx) {
+      const w = canvas.width, h = canvas.height;
+      if (!w || !h) return null;
+      const scanYs = [0.5, 0.45, 0.55, 0.4, 0.6, 0.34, 0.66, 0.28, 0.72];
+      const halfWin = Math.max(12, Math.round(w / 28));
       for (const frac of scanYs) {
         const y = Math.floor(h * frac);
-        const img = scanState.ctx.getImageData(0, y, w, 1).data;
+        const img = ctx.getImageData(0, y, w, 1).data;
         const lum = new Uint8Array(w);
-        let sum = 0;
+        const pref = new Int32Array(w + 1);
         for (let x = 0; x < w; x++) {
           const v = (img[x * 4] * 77 + img[x * 4 + 1] * 150 + img[x * 4 + 2] * 29) >> 8;
-          lum[x] = v; sum += v;
+          lum[x] = v;
+          pref[x + 1] = pref[x] + v;
         }
-        const avg = sum / w;
         const runs = [];
-        let curDark = lum[0] < avg * 0.92, len = 1;
-        for (let x = 1; x < w; x++) {
-          const isDark = lum[x] < avg * 0.92;
-          if (isDark === curDark) len++;
+        let curDark = false, len = 0;
+        for (let x = 0; x < w; x++) {
+          const lo = Math.max(0, x - halfWin);
+          const hi = Math.min(w, x + halfWin);
+          const localAvg = (pref[hi] - pref[lo]) / (hi - lo);
+          const isDark = lum[x] < localAvg * 0.93;
+          if (x === 0) { curDark = isDark; len = 1; }
+          else if (isDark === curDark) len++;
           else { runs.push({ dark: curDark, len }); curDark = isDark; len = 1; }
         }
         runs.push({ dark: curDark, len });
-        if (runs.length < 60) continue;
+        if (runs.length < 44) continue;
         const lens = runs.map(r => r.len);
-        for (let i = 0; i <= runs.length - 59; i++) {
-          if (!runs[i].dark) continue;
-          const hit = decodeEan13Runs(lens, i);
-          if (hit) return hit;
-        }
-        // Try reversed scanline (upside-down barcode)
-        const revLens = lens.slice().reverse();
-        const revDark = runs.map(r => r.dark).reverse();
-        for (let i = 0; i <= revLens.length - 59; i++) {
-          if (!revDark[i]) continue;
-          const hit = decodeEan13Runs(revLens, i);
-          if (hit) return hit;
+        const darks = runs.map(r => r.dark);
+        for (const dir of [0, 1]) {
+          const aL = dir ? lens.slice().reverse() : lens;
+          const aD = dir ? darks.slice().reverse() : darks;
+          for (let i = 0; i <= aL.length - 59; i++) {
+            if (!aD[i]) continue;
+            const hit13 = decodeEan13Runs(aL, i);
+            if (hit13) return hit13;
+          }
+          for (let i = 0; i <= aL.length - 43; i++) {
+            if (!aD[i]) continue;
+            const hit8 = decodeEan8Runs(aL, i);
+            if (hit8) return hit8;
+          }
         }
       }
       return null;
     }
 
+    function getStoreZxingReader() {
+      if (!window.ZXing || !window.ZXing.BrowserMultiFormatReader) return null;
+      if (!scanState.zxingReader) {
+        try {
+          const hints = new Map();
+          if (window.ZXing.DecodeHintType && window.ZXing.BarcodeFormat) {
+            hints.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+              window.ZXing.BarcodeFormat.EAN_13,
+              window.ZXing.BarcodeFormat.EAN_8,
+              window.ZXing.BarcodeFormat.UPC_A,
+              window.ZXing.BarcodeFormat.UPC_E,
+              window.ZXing.BarcodeFormat.CODE_128,
+              window.ZXing.BarcodeFormat.CODE_39,
+              window.ZXing.BarcodeFormat.ITF,
+              window.ZXing.BarcodeFormat.QR_CODE
+            ]);
+            hints.set(window.ZXing.DecodeHintType.TRY_HARDER, true);
+          }
+          scanState.zxingReader = new window.ZXing.BrowserMultiFormatReader(hints);
+        } catch {
+          scanState.zxingReader = new window.ZXing.BrowserMultiFormatReader();
+        }
+      }
+      return scanState.zxingReader;
+    }
+
+    function decodeStoreCanvasWithZxing(canvas) {
+      const reader = getStoreZxingReader();
+      if (!reader || !window.ZXing) return null;
+      try {
+        const lum = new window.ZXing.HTMLCanvasElementLuminanceSource(canvas);
+        const bin = new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(lum));
+        const res = reader.decodeBitmap(bin);
+        if (res && typeof res.getText === 'function') return String(res.getText() || '').trim();
+      } catch {}
+      return null;
+    }
+
+    function detectBarcodeFromVideo(video) {
+      const vw = video.videoWidth || 640, vh = video.videoHeight || 360;
+      if (!vw || !vh) return null;
+      const w = Math.min(800, vw), h = Math.round((vh / vw) * w);
+      if (!scanState.canvas) { scanState.canvas = document.createElement('canvas'); scanState.ctx = scanState.canvas.getContext('2d', { willReadFrequently: true }); }
+      if (scanState.canvas.width !== w || scanState.canvas.height !== h) { scanState.canvas.width = w; scanState.canvas.height = h; }
+      scanState.ctx.drawImage(video, 0, 0, w, h);
+      return decodeStoreCanvasWithZxing(scanState.canvas) || detectEanFromCanvasAdaptive(scanState.canvas, scanState.ctx);
+    }
+
     function openScannerModal() {
       document.getElementById('scan-input').value = '';
       document.getElementById('scan-result').classList.add('hidden');
-      document.getElementById('scan-status-text').textContent = 'Gata de scanare (Cameră sau cititor USB/Bluetooth)…';
+      document.getElementById('scan-status-text').textContent = 'Gata de scanare (Cameră, Poză sau USB)…';
       updateFilterPillCounts();
-      document.getElementById('scanner-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('scan-input')?.focus(), 60);
+      const modal = document.getElementById('scanner-modal');
+      modal.classList.remove('hidden');
+      modal.scrollTop = 0;
+      notifyParentOverlay(true);
     }
     function closeScannerModal() {
       stopScannerCamera();
       document.getElementById('scanner-modal').classList.add('hidden');
+      notifyParentOverlay(false);
     }
     async function startScannerCamera() {
       const statusEl = document.getElementById('scan-status-text');
@@ -3837,7 +4072,7 @@
       const aim = document.getElementById('scan-aim-line');
       const stopBtn = document.getElementById('btn-stop-cam');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusEl.textContent = 'Camera nu este disponibilă aici (necesită HTTPS). Folosiți cititorul USB/Bluetooth sau introduceți codul.';
+        statusEl.textContent = 'Camera live nu este disponibilă. Folosiți „📸 Scanează din poză” sau cititorul USB.';
         return;
       }
       try {
@@ -3846,7 +4081,16 @@
           audio: false
         });
         scanState.stream = stream;
+        try {
+          const track = stream.getVideoTracks()[0];
+          if (track && track.applyConstraints) {
+            track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+          }
+        } catch {}
         video.srcObject = stream;
+        video.setAttribute('playsinline', 'true');
+        video.setAttribute('muted', 'true');
+        video.muted = true;
         await video.play();
         video.classList.remove('hidden');
         ph.classList.add('hidden');
@@ -3858,15 +4102,19 @@
             statusEl.textContent = 'Cameră activă (Scanare rapidă nativă) — îndreptați spre codul de bare…';
           } catch {
             scanState.detector = null;
-            statusEl.textContent = 'Cameră activă (Decodor EAN-13 offline) — centrați linia roșie pe codul de bare…';
           }
         } else {
           scanState.detector = null;
-          statusEl.textContent = 'Cameră activă (Decodor EAN-13 offline) — centrați linia roșie pe codul de bare…';
         }
+        if (!scanState.detector) {
+          statusEl.textContent = getStoreZxingReader()
+            ? 'Cameră activă (Scaner iPhone/Multi-format) — centrați codul de bare…'
+            : 'Cameră activă (Decodor EAN-13/8 offline) — centrați linia roșie pe codul de bare…';
+        }
+        scanState.lastFrameAt = 0;
         scanCameraTick();
       } catch (err) {
-        statusEl.textContent = `Acces cameră blocat (${err.message || err}). Folosiți cititorul USB/Bluetooth sau introduceți codul.`;
+        statusEl.textContent = `Acces cameră blocat (${err.message || err}). Încercați „📸 Scanează din poză” sau introduceți codul.`;
       }
     }
     function stopScannerCamera() {
@@ -3882,13 +4130,15 @@
       const video = document.getElementById('scan-video');
       if (!scanState.stream || !video) return;
       try {
-        if (video.readyState >= 2) {
+        const nowTick = Date.now();
+        if (video.readyState >= 2 && nowTick - (scanState.lastFrameAt || 0) >= 120) {
+          scanState.lastFrameAt = nowTick;
           let detectedCode = null;
           if (scanState.detector) {
             const codes = await scanState.detector.detect(video);
             if (codes && codes.length) detectedCode = String(codes[0].rawValue || '').trim();
           } else {
-            detectedCode = detectEan13FromVideoCanvas(video);
+            detectedCode = detectBarcodeFromVideo(video);
           }
           if (detectedCode) {
             const now = Date.now();
@@ -3901,6 +4151,43 @@
         }
       } catch {}
       if (scanState.stream) scanState.rafId = requestAnimationFrame(scanCameraTick);
+    }
+    async function scanStorePhotoFile(file) {
+      if (!file) return;
+      const statusEl = document.getElementById('scan-status-text');
+      statusEl.textContent = 'Se analizează fotografia codului de bare…';
+      try {
+        const imgUrl = URL.createObjectURL(file);
+        const img = new Image();
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = imgUrl; });
+        const maxW = 1400;
+        const scale = Math.min(1, maxW / (img.naturalWidth || maxW));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(imgUrl);
+
+        let detected = null;
+        if ('BarcodeDetector' in window) {
+          try {
+            const det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'itf', 'qr_code'] });
+            const codes = await det.detect(canvas);
+            if (codes && codes.length) detected = String(codes[0].rawValue || '').trim();
+          } catch {}
+        }
+        if (!detected) detected = decodeStoreCanvasWithZxing(canvas) || detectEanFromCanvasAdaptive(canvas, ctx);
+        if (detected) {
+          statusEl.textContent = `Cod detectat din poză: ${detected}`;
+          processStoreScan(detected);
+        } else {
+          playScanBeep(false);
+          statusEl.textContent = 'Nu s-a putut citi codul din poză. Încercați o poză mai clară, de aproape, pe orizontală.';
+        }
+      } catch (err) {
+        statusEl.textContent = `Eroare citire poză (${err.message || err}).`;
+      }
     }
 
     function printSingleTag(productId) {
@@ -4085,8 +4372,14 @@
     document.querySelectorAll('.studio-tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
     document.getElementById('btn-open-scanner').addEventListener('click', openScannerModal);
     document.getElementById('btn-close-scanner').addEventListener('click', closeScannerModal);
+    document.getElementById('btn-back-scanner').addEventListener('click', closeScannerModal);
     document.getElementById('btn-start-cam').addEventListener('click', startScannerCamera);
     document.getElementById('btn-stop-cam').addEventListener('click', stopScannerCamera);
+    document.getElementById('scan-photo-input').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) scanStorePhotoFile(f);
+      e.target.value = '';
+    });
     document.getElementById('scan-manual-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const inp = document.getElementById('scan-input');
@@ -4094,7 +4387,6 @@
       if (!val) return;
       processStoreScan(val);
       inp.value = '';
-      inp.focus();
     });
     document.getElementById('btn-scan-clear-queue').addEventListener('click', () => {
       state.products.forEach(p => { p.selected = false; });
@@ -4107,7 +4399,7 @@
       setTimeout(() => window.print(), 80);
     });
 
-    document.getElementById('btn-quick-import').addEventListener('click', () => { switchTab('excel'); setMobileView('editor'); });
+    document.getElementById('btn-quick-import').addEventListener('click', () => { switchTab('excel'); setMobileView('excel'); });
     document.getElementById('btn-print').addEventListener('click', () => {
       printOnlyProductId = null;
       renderPreview(true);
@@ -4130,24 +4422,43 @@
       document.getElementById('share-status').classList.add('hidden');
       document.getElementById('share-fallback-area').classList.add('hidden');
       document.getElementById('share-modal').classList.remove('hidden');
+      notifyParentOverlay(true);
     });
-    ['btn-close-share', 'btn-cancel-share'].forEach(id => document.getElementById(id).addEventListener('click', () => document.getElementById('share-modal').classList.add('hidden')));
+    ['btn-close-share', 'btn-cancel-share'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+      document.getElementById('share-modal').classList.add('hidden');
+      notifyParentOverlay(false);
+    }));
     document.getElementById('btn-do-download-app').addEventListener('click', downloadStandaloneAppForColleagues);
     document.getElementById('btn-copy-app-code').addEventListener('click', copyStandaloneAppCode);
-    document.getElementById('btn-help').addEventListener('click', () => document.getElementById('help-modal').classList.remove('hidden'));
-    ['btn-close-help', 'btn-ok-help'].forEach(id => document.getElementById(id).addEventListener('click', () => document.getElementById('help-modal').classList.add('hidden')));
+    document.getElementById('btn-help').addEventListener('click', () => {
+      document.getElementById('help-modal').classList.remove('hidden');
+      notifyParentOverlay(true);
+    });
+    ['btn-close-help', 'btn-ok-help'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+      document.getElementById('help-modal').classList.add('hidden');
+      notifyParentOverlay(false);
+    }));
 
     function setMobileView(view) {
       const ed = document.getElementById('editor-pane'), pr = document.getElementById('preview-pane');
-      const bEd = document.getElementById('mobile-view-editor'), bPr = document.getElementById('mobile-view-preview');
-      const isEd = view === 'editor';
-      ed.classList.toggle('pane-hidden-mobile', !isEd);
-      pr.classList.toggle('pane-hidden-mobile', isEd);
-      bEd.classList.toggle('active', isEd);
-      bPr.classList.toggle('active', !isEd);
+      const bEd = document.getElementById('mobile-view-editor');
+      const bPr = document.getElementById('mobile-view-preview');
+      const bEx = document.getElementById('mobile-view-excel');
+      const isPr = view === 'preview';
+      const isEx = view === 'excel';
+      if (isEx) switchTab('excel');
+      else if (view === 'editor' && state.activeTab === 'excel') switchTab('products');
+      ed.classList.toggle('pane-hidden-mobile', isPr);
+      pr.classList.toggle('pane-hidden-mobile', !isPr);
+      bEd?.classList.toggle('active', !isPr && !isEx);
+      bPr?.classList.toggle('active', isPr);
+      bEx?.classList.toggle('active', isEx);
+      try { window.scrollTo(0, 0); } catch {}
     }
-    document.getElementById('mobile-view-editor').addEventListener('click', () => setMobileView('editor'));
+    document.getElementById('mobile-view-editor').addEventListener('click', () => { switchTab('products'); setMobileView('editor'); });
     document.getElementById('mobile-view-preview').addEventListener('click', () => setMobileView('preview'));
+    document.getElementById('mobile-view-excel').addEventListener('click', () => setMobileView('excel'));
+    document.getElementById('mobile-view-scanner').addEventListener('click', openScannerModal);
 
     document.getElementById('f-price').addEventListener('input', updateUnitCalcHint);
     document.getElementById('f-pack').addEventListener('input', updateUnitCalcHint);

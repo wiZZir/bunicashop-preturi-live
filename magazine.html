@@ -1913,6 +1913,27 @@
         </div>
       </div>
     </div>
+
+    <!-- MODAL: PDF PREVIEW BEFORE SHARE/DOWNLOAD (STANDALONE FALLBACK) -->
+    <div id="mag-pdf-preview-modal" class="modal-backdrop hidden no-print" style="z-index:80;">
+      <div class="modal-card" style="max-width:780px;max-height:94vh;padding:0;overflow:hidden;background:#0f172a;color:#ffffff;border-color:#334155;" role="dialog" aria-modal="true" aria-labelledby="mag-pdf-preview-title">
+        <div class="modal-head" style="padding:10px 14px;background:#0f172a;border-bottom:1px solid #334155;margin:0;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <button type="button" id="btn-mag-pdf-back" class="btn btn-sm" style="background:#1e293b;color:#ffffff;border-color:#475569;font-weight:800;">← Înapoi</button>
+            <div style="min-width:0;">
+              <h2 id="mag-pdf-preview-title" class="modal-title truncate" style="color:#ffffff;">👁️ Previzualizare PDF</h2>
+              <div id="mag-pdf-preview-meta" class="truncate" style="font-size:11px;color:#cbd5e1;">Verifică etichetele înainte de trimitere</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="btn-mag-pdf-share" class="btn btn-sm" style="background:#16a34a;border-color:#16a34a;color:#ffffff;font-weight:800;">📤 Trimite / Salvează PDF</button>
+            <button type="button" id="btn-mag-pdf-download" class="btn btn-sm" style="background:#334155;border-color:#475569;color:#ffffff;">⬇️ Descarcă</button>
+            <button type="button" id="btn-mag-pdf-print" class="btn btn-primary btn-sm">🖨️ Imprimă</button>
+          </div>
+        </div>
+        <div id="mag-pdf-preview-pages" style="overflow-y:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px;background:#1e293b;max-height:calc(94vh - 64px);-webkit-overflow-scrolling:touch;"></div>
+      </div>
+    </div>
   </div>
 
   <script id="baked-store-config" type="application/json">{"bakedAt":1795868568210,"branchFilter":"both","globalStyle":"standard","sizePreset":"standard","settings":{"storeName":"BunicaShop","companyName":"Holding Start Consulting SRL","addrZelinski":"str. N. Zelinski, Chișinău","addrTestemitanu":"str. N. Testemițanu, Chișinău","bannerText":"PREȚ UNIC","unitLabel":"1 BUC","currency":"MDL","defaultOrigin":"","date":"28.11.2026","bothMode":"combined","showOrigin":true,"showCompany":true,"showBarcode":true,"showDate":true,"showAddress":true,"showCutlines":true,"showDiscount":true,"uppercase":true,"showBani":false},"products":[{"id":"p1","name":"Lapte pasteurizat JLC 2,5% 1L","price":22,"packQty":1,"oldPrice":26,"origin":"Republica Moldova","code":"4840022001014","copies":1,"style":"inherit","branch":"both","selected":true},{"id":"p2","name":"Apă minerală Dorna Carbogazoasă 1,5L","price":14,"packQty":1,"oldPrice":19,"origin":"România","code":"5941199002418","copies":1,"style":"inherit","branch":"both","selected":true},{"id":"p3","name":"Ulei floarea-soarelui Floris rafinat 1L","price":33,"packQty":1,"oldPrice":null,"origin":"Republica Moldova","code":"4840147000125","copies":1,"style":"inherit","branch":"zelinski","selected":true},{"id":"p4","name":"Cafea solubilă Jacobs Monarch 190g","price":140,"packQty":1,"oldPrice":175,"origin":"Germania","code":"8711000530276","copies":1,"style":"inherit","branch":"both","selected":true},{"id":"p5","name":"Ciocolată Bucuria Lapte & Alune 90g (bax 12 buc)","price":228,"packQty":12,"oldPrice":null,"origin":"Republica Moldova","code":"4840014003811","copies":1,"style":"inherit","branch":"testemitanu","selected":true},{"id":"p6","name":"Pâine Franzeluta Botanica feliată 500g","price":10,"packQty":1,"oldPrice":null,"origin":"Republica Moldova","code":"4840001001158","copies":1,"style":"inherit","branch":"both","selected":true}]}</script>
@@ -4787,8 +4808,10 @@
           ctx.strokeRect(x, y, cellW, cellH);
         });
 
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
         pages.push({
-          jpegBytes: magDataUrlToUint8(canvas.toDataURL('image/jpeg', 0.92)),
+          dataUrl,
+          jpegBytes: magDataUrlToUint8(dataUrl),
           widthPx: pageW,
           heightPx: pageH,
           widthPt: 595.28,
@@ -4798,27 +4821,66 @@
 
       const pdfBytes = buildMagPdfFromJpegPages(pages);
       const fname = `BunicaShop_Magazine_${sizeKey.toUpperCase()}_${(s.date || 'azi').replace(/\./g, '-')}.pdf`;
+      const subtitle = `Magazine (${sizeKey.toUpperCase()}) • ${tags.length} ${tags.length === 1 ? 'etichetă' : 'etichete'} • ${pages.length} ${pages.length === 1 ? 'pagină' : 'pagini'} A4`;
+      const pageDataUrls = pages.map(p => p.dataUrl);
 
-      // Prefer delegating Share/Download to top-level parent when inside iframe (iOS Safari blocks navigator.share in iframes!)
+      // When inside parent app, open the top-level full-screen PDF Preview modal (so iOS/Android Share Sheet uses a direct top-level tap!)
       if (window.parent && window.parent !== window) {
         try {
-          window.parent.postMessage({ type: 'BS_SHARE_PDF', bytes: Array.from(pdfBytes), filename: fname }, '*');
-          showProductsFeedback(`✓ PDF generat (${pages.length} ${pages.length === 1 ? 'pagină' : 'pagini'} A4) — alege Salvează / Trimite / Print!`, 'success');
+          window.parent.postMessage({
+            type: 'BS_PREVIEW_PDF',
+            pageDataUrls,
+            bytes: Array.from(pdfBytes),
+            filename: fname,
+            subtitle
+          }, '*');
           return;
         } catch {}
       }
 
-      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-      try {
-        if (typeof File === 'function' && navigator.share && navigator.canShare) {
-          const f = new File([blob], fname, { type: 'application/pdf' });
-          if (navigator.canShare({ files: [f] })) {
-            await navigator.share({ files: [f], title: fname });
-            return;
+      openMagPdfPreviewModal({ pageDataUrls, pdfBytes, filename: fname, subtitle, singleProductId });
+    }
+
+    const magPdfPreviewState = { bytes: null, filename: 'Etichete_Magazin.pdf', singleProductId: null };
+    function openMagPdfPreviewModal({ pageDataUrls, pdfBytes, filename, subtitle, singleProductId }) {
+      magPdfPreviewState.bytes = pdfBytes;
+      magPdfPreviewState.filename = filename;
+      magPdfPreviewState.singleProductId = singleProductId || null;
+      const modal = document.getElementById('mag-pdf-preview-modal');
+      const pagesEl = document.getElementById('mag-pdf-preview-pages');
+      const metaEl = document.getElementById('mag-pdf-preview-meta');
+      if (!modal || !pagesEl) return;
+      if (metaEl) metaEl.textContent = subtitle || filename;
+      pagesEl.innerHTML = pageDataUrls.map((src, idx) => `
+        <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="font-size:11px;font-weight:700;color:#cbd5e1;text-transform:uppercase;">Pagina ${idx + 1} din ${pageDataUrls.length}</div>
+          <img src="${src}" alt="Pagina PDF ${idx + 1}" style="width:100%;max-width:740px;height:auto;border-radius:8px;border:1px solid #475569;background:#ffffff;display:block;" />
+        </div>
+      `).join('');
+      modal.classList.remove('hidden');
+      pagesEl.scrollTop = 0;
+      notifyParentOverlay(true);
+    }
+    function closeMagPdfPreviewModal() {
+      document.getElementById('mag-pdf-preview-modal')?.classList.add('hidden');
+      notifyParentOverlay(false);
+    }
+    async function shareMagPreviewPdf(forceDownload = false) {
+      if (!magPdfPreviewState.bytes) return;
+      const blob = new Blob([magPdfPreviewState.bytes], { type: 'application/pdf' });
+      const fname = magPdfPreviewState.filename;
+      if (!forceDownload) {
+        try {
+          if (typeof File === 'function' && navigator.share && navigator.canShare) {
+            const f = new File([blob], fname, { type: 'application/pdf' });
+            if (navigator.canShare({ files: [f] })) {
+              await navigator.share({ files: [f], title: fname });
+              return;
+            }
           }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
         }
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -4831,8 +4893,15 @@
         try { window.open(url, '_blank'); } catch {}
       }
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-      showProductsFeedback(`✓ PDF generat (${pages.length} ${pages.length === 1 ? 'pagină' : 'pagini'} A4)!`, 'success');
+      showProductsFeedback(`✓ Fișierul ${fname} a fost descărcat!`, 'success');
     }
+    document.getElementById('btn-mag-pdf-back')?.addEventListener('click', closeMagPdfPreviewModal);
+    document.getElementById('btn-mag-pdf-share')?.addEventListener('click', () => shareMagPreviewPdf(false));
+    document.getElementById('btn-mag-pdf-download')?.addEventListener('click', () => shareMagPreviewPdf(true));
+    document.getElementById('btn-mag-pdf-print')?.addEventListener('click', () => {
+      closeMagPdfPreviewModal();
+      triggerStorePrint(magPdfPreviewState.singleProductId);
+    });
 
     window.triggerStorePrint = triggerStorePrint;
     window.exportMagazinePdf = exportMagazinePdf;

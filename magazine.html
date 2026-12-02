@@ -1418,9 +1418,13 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
             <span>Trimite colegilor (.html)</span>
           </button>
+          <button type="button" id="btn-export-pdf" class="btn" style="background:#0f172a;border-color:#0f172a;color:#ffffff;" title="Generează și salvează/trimite direct fișier PDF (ideal pe telefon)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            <span>PDF</span>
+          </button>
           <button type="button" id="btn-print" class="btn btn-primary">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-            <span>Imprimă / PDF</span>
+            <span>Imprimă</span>
             <span id="print-count-badge" class="badge-count tabular">6</span>
           </button>
           <button type="button" id="btn-help" class="btn btn-icon hide-xs" title="Instrucțiuni rapide pentru colegi">?</button>
@@ -1839,8 +1843,9 @@
             <span id="scan-queue-count" class="tabular" style="font-weight:900;color:var(--bs-accent);">0</span> etichete
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" id="btn-scan-clear-queue" class="btn btn-sm" title="Debifează toate etichetele din coada de tipar">Golește coada</button>
-            <button type="button" id="btn-scan-print-queue" class="btn btn-primary btn-sm">🖨️ Tipărește coada</button>
+            <button type="button" id="btn-scan-clear-queue" class="btn btn-sm" title="Debifează toate etichetele din coada de tipar">Golește</button>
+            <button type="button" id="btn-scan-pdf-queue" class="btn btn-sm" style="background:#0f172a;border-color:#0f172a;color:#ffffff;">📄 PDF coada</button>
+            <button type="button" id="btn-scan-print-queue" class="btn btn-primary btn-sm">🖨️ Tipărește</button>
           </div>
         </div>
       </div>
@@ -4190,13 +4195,485 @@
       }
     }
 
-    function printSingleTag(productId) {
-      const p = state.products.find(x => x.id === productId);
-      if (!p) return;
-      printOnlyProductId = productId;
-      renderPreview(true);
-      setTimeout(() => window.print(), 80);
+    function getScopedMagazinePrintCss() {
+      const styleEl = document.querySelector('head style');
+      if (!styleEl) return '';
+      // Extract shelf-tag & print grid styling scoped cleanly for top-level #stores-print-mirror
+      return `#stores-print-mirror { --bs-accent: #d91e2a; --bs-text: #111827; --bs-muted: #6b7280; --bs-border: #e5e7eb; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }\n` +
+        styleEl.textContent
+          .replace(/html,\s*body,\s*#app-shell\s*\{[\s\S]*?\}/g, '')
+          .replace(/@page\s*\{[^}]*\}/g, '');
     }
+
+    function triggerStorePrint(singleProductId = null) {
+      const prevOnly = printOnlyProductId;
+      printOnlyProductId = singleProductId || null;
+      const tags = expandPrintableTags();
+      if (!tags.length) {
+        printOnlyProductId = prevOnly;
+        showProductsFeedback('Nu sunt etichete selectate pentru tipărire! Scanează sau bifează cel puțin un produs.', 'warn');
+        return;
+      }
+      renderPreview(true);
+      const sheet = document.getElementById('a4-sheet');
+
+      // When running inside parent iframe, print from TOP-LEVEL window (fixes mobile Safari & Chrome iframe print failures!)
+      if (window.parent && window.parent !== window && sheet) {
+        try {
+          window.parent.postMessage({
+            type: 'BS_PRINT_STORES',
+            html: sheet.outerHTML,
+            css: getScopedMagazinePrintCss()
+          }, '*');
+          setTimeout(() => {
+            if (printOnlyProductId) { printOnlyProductId = null; renderPreview(false); }
+          }, 500);
+          return;
+        } catch {}
+      }
+
+      // Standalone direct print — synchronous inside user gesture (critical for iPhone/Android!)
+      const wasScannerOpen = !document.getElementById('scanner-modal').classList.contains('hidden');
+      if (wasScannerOpen) document.getElementById('scanner-modal').classList.add('hidden');
+      void document.body.offsetHeight;
+      try {
+        window.print();
+      } catch {
+        exportMagazinePdf(singleProductId);
+      } finally {
+        if (wasScannerOpen) document.getElementById('scanner-modal').classList.remove('hidden');
+      }
+    }
+
+    function printSingleTag(productId) {
+      triggerStorePrint(productId);
+    }
+
+    /* ============================================================
+       DIRECT REAL MULTI-PAGE A4 PDF GENERATOR (100% OFFLINE PURE-JS)
+       Funcționează pe orice telefon (iPhone, Android, PWA, WhatsApp)
+       ============================================================ */
+    function buildMagPdfFromJpegPages(pages) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const offsets = [0];
+      let byteLen = 0;
+      const push = (val) => {
+        const u8 = typeof val === 'string' ? enc.encode(val) : val;
+        chunks.push(u8);
+        byteLen += u8.length;
+      };
+      const startObj = (id) => { offsets[id] = byteLen; push(`${id} 0 obj\n`); };
+      push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+      const pageIds = pages.map((_, i) => 3 + i * 3);
+      startObj(1); push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+      startObj(2); push(`<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pages.length} >>\nendobj\n`);
+      pages.forEach((pg, i) => {
+        const pId = 3 + i * 3, imgId = pId + 1, cId = pId + 2;
+        const wPt = pg.widthPt.toFixed(2), hPt = pg.heightPt.toFixed(2);
+        startObj(pId);
+        push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${cId} 0 R >>\nendobj\n`);
+        startObj(imgId);
+        push(`<< /Type /Image /Subtype /Image /Width ${pg.widthPx} /Height ${pg.heightPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.jpegBytes.length} >>\nstream\n`);
+        push(pg.jpegBytes);
+        push('\nendstream\nendobj\n');
+        const cmd = `q\n${wPt} 0 0 ${hPt} 0 0 cm\n/Im0 Do\nQ\n`;
+        startObj(cId);
+        push(`<< /Length ${cmd.length} >>\nstream\n${cmd}endstream\nendobj\n`);
+      });
+      const xrefPos = byteLen;
+      const totalObjs = 3 + pages.length * 3;
+      push(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
+      for (let id = 1; id < totalObjs; id++) {
+        push(String(offsets[id]).padStart(10, '0') + ' 00000 n \n');
+      }
+      push(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+      const out = new Uint8Array(byteLen);
+      let pos = 0;
+      for (const ch of chunks) { out.set(ch, pos); pos += ch.length; }
+      return out;
+    }
+
+    function magDataUrlToUint8(dataUrl) {
+      const b64 = String(dataUrl || '').split(',')[1] || '';
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function drawMagBarcodeCanvas(ctx, codeRaw, x, y, w, h, showDigits = false) {
+      const clean = String(codeRaw || '').trim();
+      if (!clean) return;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = '#111111';
+      let bits = '';
+      if (/^\d{12,13}$/.test(clean)) {
+        let ean = clean;
+        if (ean.length === 12) {
+          let sum = 0; for (let i = 0; i < 12; i++) sum += parseInt(ean[i], 10) * (i % 2 === 0 ? 1 : 3);
+          ean += String((10 - (sum % 10)) % 10);
+        }
+        const pat = EAN_FIRST[parseInt(ean[0], 10)];
+        bits = '101';
+        for (let i = 1; i <= 6; i++) bits += pat[i - 1] === 'L' ? EAN_L[parseInt(ean[i], 10)] : EAN_G[parseInt(ean[i], 10)];
+        bits += '01010';
+        for (let i = 7; i <= 12; i++) bits += EAN_R[parseInt(ean[i], 10)];
+        bits += '101';
+      } else if (/^\d{8}$/.test(clean)) {
+        bits = '101';
+        for (let i = 0; i < 4; i++) bits += EAN_L[parseInt(clean[i], 10)];
+        bits += '01010';
+        for (let i = 4; i < 8; i++) bits += EAN_R[parseInt(clean[i], 10)];
+        bits += '101';
+      }
+      const padX = w * 0.06;
+      const barH = showDigits ? h * 0.68 : h * 0.84;
+      if (bits) {
+        const mw = (w - padX * 2) / bits.length;
+        for (let i = 0; i < bits.length; i++) {
+          if (bits[i] === '1') ctx.fillRect(x + padX + i * mw, y + h * 0.06, Math.max(1, mw + 0.15), barH);
+        }
+      } else {
+        const C39 = {'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn','U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','*':'nwnnwnwnn'};
+        const encStr = `*${clean.toUpperCase().replace(/[^0-9A-Z\-. ]/g, '').slice(0, 14) || 'SKU'}*`;
+        const unit = (w - padX * 2) / (encStr.length * 16);
+        let cx = x + padX;
+        for (const ch of encStr) {
+          const seq = C39[ch] || C39['-'];
+          for (let i = 0; i < seq.length; i++) {
+            const bw = (seq[i] === 'w' ? 2.4 : 1) * unit;
+            if (i % 2 === 0) ctx.fillRect(cx, y + h * 0.06, bw, barH);
+            cx += bw;
+          }
+          cx += unit;
+        }
+      }
+      if (showDigits) {
+        ctx.font = `700 ${Math.max(8, Math.round(h * 0.24))}px monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(clean.slice(0, 18), x + w / 2, y + h - 1);
+      }
+    }
+
+    function wrapMagCanvasText(ctx, text, maxW, maxLines) {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = '';
+      for (const w of words) {
+        const next = cur ? cur + ' ' + w : w;
+        if (ctx.measureText(next).width <= maxW) cur = next;
+        else {
+          if (cur) lines.push(cur);
+          cur = w;
+          if (lines.length >= maxLines) break;
+        }
+      }
+      if (cur && lines.length < maxLines) lines.push(cur);
+      return lines.slice(0, maxLines);
+    }
+
+    async function exportMagazinePdf(singleProductId = null) {
+      const prevOnly = printOnlyProductId;
+      printOnlyProductId = singleProductId || null;
+      const tags = expandPrintableTags();
+      printOnlyProductId = prevOnly;
+      if (!tags.length) {
+        showProductsFeedback('Nu sunt etichete selectate pentru PDF! Scanează sau bifează cel puțin un produs.', 'warn');
+        return;
+      }
+
+      const s = state.settings;
+      const sizeKey = state.sizePreset || 'standard';
+      const layoutMap = {
+        '10x7': { cols: 2, rows: 4, wMm: 99, hMm: 69, gapMm: 1.5 },
+        '8x4': { cols: 2, rows: 6, wMm: 80, hMm: 40, gapMm: 2 },
+        '4x4': { cols: 4, rows: 6, wMm: 40, hMm: 40, gapMm: 1.5 },
+        compact: { cols: 3, rows: 6, wMm: 62, hMm: 42, gapMm: 2.5 },
+        standard: { cols: 2, rows: 6, wMm: 92, hMm: 44, gapMm: 3.5 },
+        medium: { cols: 2, rows: 4, wMm: 94, hMm: 64, gapMm: 4 },
+        large: { cols: 2, rows: 3, wMm: 94, hMm: 86, gapMm: 4 },
+        poster: { cols: 2, rows: 2, wMm: 95, hMm: 132, gapMm: 4 },
+        a4: { cols: 1, rows: 1, wMm: 198, hMm: 284, gapMm: 0 }
+      };
+      const lay = layoutMap[sizeKey] || layoutMap.standard;
+      const dpi = 200;
+      const mmPx = (mm) => Math.round((mm / 25.4) * dpi);
+      const pageW = mmPx(210), pageH = mmPx(297);
+      const cellW = mmPx(lay.wMm), cellH = mmPx(lay.hMm), gap = mmPx(lay.gapMm);
+      const gridW = lay.cols * cellW + (lay.cols - 1) * gap;
+      const gridH = lay.rows * cellH + (lay.rows - 1) * gap;
+      const offX = Math.max(mmPx(5), Math.floor((pageW - gridW) / 2));
+      const offY = Math.max(mmPx(5), Math.floor((pageH - gridH) / 2));
+      const perPage = lay.cols * lay.rows;
+      const pages = [];
+
+      for (let start = 0; start < tags.length; start += perPage) {
+        const canvas = document.createElement('canvas');
+        canvas.width = pageW;
+        canvas.height = pageH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, pageW, pageH);
+        const slice = tags.slice(start, start + perPage);
+
+        slice.forEach(({ product, branchKey }, idx) => {
+          const col = idx % lay.cols, row = Math.floor(idx / lay.cols);
+          const x = offX + col * (cellW + gap), y = offY + row * (cellH + gap);
+          const effectiveModel = product.style === 'inherit' ? state.globalStyle : product.style;
+          const unitPrice = computeUnitPrice(product);
+          const { intPart, decPart } = splitPrice(unitPrice);
+          const isOldModel = effectiveModel === 'promo_old';
+          const hasOld = isOldModel && Number.isFinite(Number(product.oldPrice)) && Number(product.oldPrice) > unitPrice;
+          const discountPct = hasOld ? Math.round((1 - unitPrice / Number(product.oldPrice)) * 100) : 0;
+          const title = s.uppercase ? product.name.toUpperCase() : product.name;
+          const bannerLeft = isOldModel ? 'REDUCERE' : (s.bannerText || 'PREȚ UNIC');
+          const bannerRight = s.storeName || 'BunicaShop';
+          const unitText = s.unitLabel || '1 BUC';
+          const currText = s.currency || 'MDL';
+          const articleVal = (product.code || splitBarcodeTokens(product.barcode)[0] || '').trim();
+          const barcodeVal = (splitBarcodeTokens(product.barcode)[0] || product.code || '').trim();
+          const originVal = (product.origin && product.origin.trim()) ? product.origin.trim() : (s.defaultOrigin || '');
+          const companyVal = s.showCompany && s.companyName ? s.companyName.trim() : '';
+          const addressRaw = s.showAddress ? getBranchAddressText(branchKey) : '';
+
+          if (s.showCutlines) {
+            ctx.save();
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#9ca3af';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x - 2, y - 2, cellW + 4, cellH + 4);
+            ctx.restore();
+          }
+
+          if (effectiveModel === 'classic') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x, y, cellW, cellH);
+            ctx.strokeStyle = '#111111';
+            ctx.lineWidth = Math.max(2, Math.round(cellH * 0.008));
+            ctx.strokeRect(x, y, cellW, cellH);
+
+            const pad = Math.round(Math.min(cellW, cellH) * 0.045);
+            ctx.fillStyle = '#111111';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            const storeFs = Math.max(13, Math.round(cellH * 0.068));
+            ctx.font = `900 ${storeFs}px sans-serif`;
+            ctx.fillText(bannerRight, x + pad, y + pad);
+
+            const metaFs = Math.max(9, Math.round(cellH * 0.038));
+            ctx.font = `600 ${metaFs}px sans-serif`;
+            let ly = y + pad + storeFs * 1.18;
+            if (s.showDate && s.date) { ctx.fillText(`Data: ${s.date}`, x + pad, ly); ly += metaFs * 1.25; }
+            if (articleVal) { ctx.fillText(`Art: ${articleVal}`, x + pad, ly); }
+
+            // Price top-right
+            const pFs = Math.max(24, Math.round(cellH * (intPart.length >= 4 ? 0.24 : 0.30)));
+            ctx.font = `900 ${pFs}px sans-serif`;
+            ctx.textAlign = 'right';
+            ctx.fillText(decPart ? `${intPart},${decPart}` : intPart, x + cellW - pad, y + pad * 0.8);
+            ctx.font = `800 ${Math.max(10, Math.round(cellH * 0.055))}px sans-serif`;
+            ctx.fillText(currText, x + cellW - pad, y + pad * 0.8 + pFs * 0.96);
+
+            // Product name centered
+            const nameFs = Math.max(12, Math.round(cellH * 0.072));
+            ctx.font = `900 ${nameFs}px sans-serif`;
+            ctx.textAlign = 'center';
+            const lines = wrapMagCanvasText(ctx, title, cellW - pad * 2, 3);
+            const midY = y + cellH * 0.44;
+            lines.forEach((ln, li) => ctx.fillText(ln, x + cellW / 2, midY + li * (nameFs * 1.15)));
+            if (s.showOrigin && originVal) {
+              ctx.font = `700 ${Math.max(9, Math.round(cellH * 0.042))}px sans-serif`;
+              ctx.fillText(`Țara de origine: ${originVal}`, x + cellW / 2, midY + lines.length * (nameFs * 1.15) + pad * 0.5);
+            }
+            if (s.showBarcode && barcodeVal) {
+              const bcW = Math.round(cellW * 0.64), bcH = Math.round(cellH * 0.16);
+              drawMagBarcodeCanvas(ctx, barcodeVal, x + (cellW - bcW) / 2, y + cellH - pad - bcH - metaFs * 1.6, bcW, bcH, true);
+            }
+            ctx.font = `700 ${Math.max(8, Math.round(cellH * 0.032))}px sans-serif`;
+            ctx.textBaseline = 'bottom';
+            const footTxt = [companyVal, addressRaw].filter(Boolean).join(' • ');
+            if (footTxt) ctx.fillText(footTxt.slice(0, 68), x + cellW / 2, y + cellH - pad * 0.5);
+            return;
+          }
+
+          // Linella color models: standard / promo / red / promo_old
+          const isPromo = effectiveModel === 'promo' || effectiveModel === 'promo_old';
+          const isRed = effectiveModel === 'red';
+          const bg = isRed ? '#d91e2a' : (isPromo ? '#ffe600' : '#ffffff');
+          const fg = isRed ? '#ffffff' : '#111111';
+          const topBg = isRed ? '#ffe600' : '#d91e2a';
+          const topFg = isRed ? '#111111' : '#ffffff';
+          const priceColor = isRed ? '#ffe600' : (isPromo ? '#111111' : '#d91e2a');
+          const footBg = isRed ? '#b3121d' : (isPromo ? '#f7d800' : '#f3f4f6');
+
+          ctx.fillStyle = bg;
+          ctx.fillRect(x, y, cellW, cellH);
+          ctx.strokeStyle = isRed ? '#b3121d' : '#d91e2a';
+          ctx.lineWidth = Math.max(2, Math.round(cellH * 0.01));
+          ctx.strokeRect(x, y, cellW, cellH);
+
+          // Top banner
+          const topH = Math.round(cellH * 0.13);
+          ctx.fillStyle = topBg;
+          ctx.fillRect(x, y, cellW, topH);
+          const pad = Math.round(cellW * 0.038);
+          ctx.fillStyle = topFg;
+          ctx.font = `900 ${Math.max(10, Math.round(topH * 0.52))}px sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(bannerLeft, x + pad, y + topH / 2);
+          ctx.textAlign = 'right';
+          const rightBanner = hasOld && s.showDiscount && discountPct > 0 ? `${bannerRight}  -${discountPct}%` : bannerRight;
+          ctx.fillText(rightBanner, x + cellW - pad, y + topH / 2);
+
+          // Title & meta
+          const titleFs = Math.max(11, Math.round(cellH * (sizeKey === 'a4' ? 0.056 : 0.088)));
+          ctx.fillStyle = fg;
+          ctx.font = `900 ${titleFs}px sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          const lines = wrapMagCanvasText(ctx, title, cellW - pad * 2, 2);
+          const titleY = y + topH + Math.round(cellH * 0.03);
+          lines.forEach((ln, li) => ctx.fillText(ln, x + pad, titleY + li * (titleFs * 1.15)));
+
+          const metaY = titleY + Math.max(1, lines.length) * (titleFs * 1.15) + Math.round(cellH * 0.015);
+          const metaFs = Math.max(8, Math.round(cellH * (sizeKey === 'a4' ? 0.028 : 0.048)));
+          ctx.font = `700 ${metaFs}px sans-serif`;
+          const metaParts = [];
+          if (articleVal) metaParts.push(`Art: ${articleVal}`);
+          if (s.showOrigin && originVal) metaParts.push(`Țara: ${originVal}`);
+          if (metaParts.length) ctx.fillText(metaParts.join('  •  '), x + pad, metaY);
+
+          // Footer dimensions
+          const footH = Math.round(cellH * 0.16);
+          const priceAreaTop = metaY + metaFs * 1.3;
+          const priceAreaBot = y + cellH - footH;
+          const priceAreaH = Math.max(30, priceAreaBot - priceAreaTop);
+          const priceCy = priceAreaTop + priceAreaH * 0.52;
+
+          // Left pill or old price
+          if (hasOld) {
+            ctx.fillStyle = fg;
+            ctx.font = `700 ${Math.max(9, Math.round(priceAreaH * 0.14))}px sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('Preț vechi:', x + pad, priceCy - priceAreaH * 0.06);
+            const oldStr = splitPrice(product.oldPrice).formatted;
+            const oldFs = Math.max(14, Math.round(priceAreaH * 0.30));
+            ctx.font = `900 ${oldFs}px sans-serif`;
+            ctx.textBaseline = 'top';
+            ctx.fillText(oldStr, x + pad, priceCy - priceAreaH * 0.02);
+            const ow = ctx.measureText(oldStr).width;
+            ctx.strokeStyle = isRed ? '#111111' : '#d91e2a';
+            ctx.lineWidth = Math.max(2, Math.round(oldFs * 0.1));
+            ctx.beginPath();
+            ctx.moveTo(x + pad - 2, priceCy + oldFs * 0.65);
+            ctx.lineTo(x + pad + ow + 2, priceCy + oldFs * 0.18);
+            ctx.stroke();
+          } else {
+            const pillFs = Math.max(10, Math.round(priceAreaH * 0.18));
+            ctx.font = `900 ${pillFs}px sans-serif`;
+            const pw = ctx.measureText(unitText).width + pillFs * 1.1;
+            const ph = pillFs * 1.65;
+            ctx.fillStyle = isRed ? '#111111' : '#111111';
+            ctx.fillRect(x + pad, priceCy - ph / 2, pw, ph);
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(unitText, x + pad + pw / 2, priceCy);
+          }
+
+          // Big right price
+          const intFs = Math.max(24, Math.round(priceAreaH * (intPart.length >= 4 ? 0.72 : 0.88)));
+          const currFs = Math.max(10, Math.round(priceAreaH * 0.18));
+          const decFs = Math.max(14, Math.round(intFs * 0.42));
+          ctx.fillStyle = priceColor;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'alphabetic';
+          const sideW = Math.max(currFs * 2.5, decPart ? decFs * 1.4 : currFs * 2.4);
+          ctx.font = `900 ${intFs}px sans-serif`;
+          const baseY = priceCy + intFs * 0.34;
+          ctx.fillText(intPart, x + cellW - pad - sideW, baseY);
+          if (decPart) {
+            ctx.font = `900 ${decFs}px sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.fillText(decPart, x + cellW - pad - sideW + 3, baseY - intFs * 0.38);
+          }
+          ctx.font = `900 ${currFs}px sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.fillText(currText, x + cellW - pad - sideW + 3, baseY);
+
+          // Footer bar + real scannable barcode
+          ctx.fillStyle = footBg;
+          ctx.fillRect(x, y + cellH - footH, cellW, footH);
+          const bcW = s.showBarcode && barcodeVal ? Math.round(cellW * 0.32) : 0;
+          if (bcW > 0) {
+            drawMagBarcodeCanvas(ctx, barcodeVal, x + cellW - pad - bcW, y + cellH - footH + Math.round(footH * 0.12), bcW, Math.round(footH * 0.76), false);
+          }
+          ctx.fillStyle = fg;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          const fFs = Math.max(8, Math.round(footH * 0.30));
+          const fMaxW = cellW - pad * 2 - (bcW ? bcW + 8 : 0);
+          ctx.font = `800 ${fFs}px sans-serif`;
+          if (companyVal) ctx.fillText(companyVal.slice(0, 42), x + pad, y + cellH - footH + Math.round(footH * 0.15), fMaxW);
+          ctx.font = `600 ${Math.max(7, Math.round(footH * 0.26))}px sans-serif`;
+          const addrLine = [addressRaw, s.showDate && s.date ? s.date : ''].filter(Boolean).join(' • ');
+          if (addrLine) ctx.fillText(addrLine.slice(0, 56), x + pad, y + cellH - footH + Math.round(footH * 0.54), fMaxW);
+        });
+
+        pages.push({
+          jpegBytes: magDataUrlToUint8(canvas.toDataURL('image/jpeg', 0.92)),
+          widthPx: pageW,
+          heightPx: pageH,
+          widthPt: 595.28,
+          heightPt: 841.89
+        });
+      }
+
+      const pdfBytes = buildMagPdfFromJpegPages(pages);
+      const fname = `BunicaShop_Magazine_${sizeKey.toUpperCase()}_${(s.date || 'azi').replace(/\./g, '-')}.pdf`;
+
+      // Prefer delegating Share/Download to top-level parent when inside iframe (iOS Safari blocks navigator.share in iframes!)
+      if (window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({ type: 'BS_SHARE_PDF', bytes: Array.from(pdfBytes), filename: fname }, '*');
+          showProductsFeedback(`✓ PDF generat (${pages.length} ${pages.length === 1 ? 'pagină' : 'pagini'} A4) — alege Salvează / Trimite / Print!`, 'success');
+          return;
+        } catch {}
+      }
+
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      try {
+        if (typeof File === 'function' && navigator.share && navigator.canShare) {
+          const f = new File([blob], fname, { type: 'application/pdf' });
+          if (navigator.canShare({ files: [f] })) {
+            await navigator.share({ files: [f], title: fname });
+            return;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 100);
+      if (/iPad|iPhone|iPod/i.test(navigator.userAgent || '')) {
+        try { window.open(url, '_blank'); } catch {}
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      showProductsFeedback(`✓ PDF generat (${pages.length} ${pages.length === 1 ? 'pagină' : 'pagini'} A4)!`, 'success');
+    }
+
+    window.triggerStorePrint = triggerStorePrint;
+    window.exportMagazinePdf = exportMagazinePdf;
 
     function renderScanResultCard(product, scannedCode, autoAddedMsg = '') {
       const box = document.getElementById('scan-result');
@@ -4294,8 +4771,9 @@
           </div>
 
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" id="btn-scan-print-one" class="btn btn-primary btn-sm" style="flex:1;">🖨️ Tipărește DOAR această etichetă</button>
-            <button type="button" id="btn-scan-edit-full" class="btn btn-sm">✏️ Editează complet</button>
+            <button type="button" id="btn-scan-print-one" class="btn btn-primary btn-sm" style="flex:1;">🖨️ Tipărește</button>
+            <button type="button" id="btn-scan-pdf-one" class="btn btn-sm" style="flex:1;background:#0f172a;border-color:#0f172a;color:#ffffff;">📄 Salvează PDF</button>
+            <button type="button" id="btn-scan-edit-full" class="btn btn-sm">✏️ Editează</button>
           </div>
         </div>`;
 
@@ -4322,6 +4800,9 @@
       });
       document.getElementById('btn-scan-print-one').addEventListener('click', () => {
         printSingleTag(product.id);
+      });
+      document.getElementById('btn-scan-pdf-one').addEventListener('click', () => {
+        exportMagazinePdf(product.id);
       });
       document.getElementById('btn-scan-edit-full').addEventListener('click', () => {
         closeScannerModal();
@@ -4393,17 +4874,19 @@
       saveState(); renderAll();
       showProductsFeedback('Coada de tipar a fost golită (tot soldul rămâne încărcat pentru scanare).', 'info');
     });
+    document.getElementById('btn-scan-pdf-queue').addEventListener('click', () => {
+      exportMagazinePdf(null);
+    });
     document.getElementById('btn-scan-print-queue').addEventListener('click', () => {
-      printOnlyProductId = null;
-      renderPreview(true);
-      setTimeout(() => window.print(), 80);
+      triggerStorePrint(null);
     });
 
     document.getElementById('btn-quick-import').addEventListener('click', () => { switchTab('excel'); setMobileView('excel'); });
+    document.getElementById('btn-export-pdf').addEventListener('click', () => {
+      exportMagazinePdf(null);
+    });
     document.getElementById('btn-print').addEventListener('click', () => {
-      printOnlyProductId = null;
-      renderPreview(true);
-      setTimeout(() => window.print(), 60);
+      triggerStorePrint(null);
     });
     window.addEventListener('beforeprint', () => { renderPreview(true); });
     window.addEventListener('afterprint', () => {

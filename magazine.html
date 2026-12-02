@@ -4622,16 +4622,93 @@
 
     renderAll();
 
-    // Hydrate large full-stock catalog from IndexedDB if stored there
-    if (state.productsInIdb || state.products.length === 0) {
-      idbLoadProducts().then(prods => {
-        if (Array.isArray(prods) && prods.length > 0) {
-          state.products = prods;
-          rebuildBarcodeIndex();
-          renderAll();
+    const NOMENCLATOR_VER = 'Nomenclator_02.12.2026_09.29.53';
+    const NOMENCLATOR_VER_KEY = 'bunicashop_mag_nomenclator_ver';
+
+    async function fetchBundledNomenclator() {
+      if (window.__EMBEDDED_NOMENCLATOR__ && Array.isArray(window.__EMBEDDED_NOMENCLATOR__.items)) {
+        return window.__EMBEDDED_NOMENCLATOR__;
+      }
+      try {
+        if (window.parent && window.parent !== window && window.parent.__EMBEDDED_NOMENCLATOR__ && Array.isArray(window.parent.__EMBEDDED_NOMENCLATOR__.items)) {
+          return window.parent.__EMBEDDED_NOMENCLATOR__;
         }
-      });
+      } catch {}
+      if (typeof fetch === 'function' && window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+        try {
+          const res = await fetch('./nomenclator_data.json?v=20261202_0929', { cache: 'no-cache' });
+          if (res && res.ok) return await res.json();
+        } catch {}
+      }
+      return null;
     }
+
+    function applyBundledNomenclator(data, existingProducts = []) {
+      if (!data || !Array.isArray(data.items) || !data.items.length) return false;
+      const prevByKey = new Map();
+      for (const p of existingProducts) {
+        const k1 = normalizeScanKey(p.barcode);
+        const k2 = normalizeScanKey(p.code);
+        if (k1) prevByKey.set(k1, p);
+        if (k2) prevByKey.set(k2, p);
+      }
+      const next = [];
+      for (let i = 0; i < data.items.length; i++) {
+        const row = data.items[i];
+        const name = String(row[0] || '').trim();
+        const sku = String(row[1] || '').trim();
+        const bc = String(row[2] || '').trim();
+        const price = Number(row[3]) || 0;
+        const stock = row[5] !== undefined && row[5] !== null ? Number(row[5]) : null;
+        if (!name || price <= 0) continue;
+        const firstBc = splitBarcodeTokens(bc)[0] || '';
+        const prev = prevByKey.get(normalizeScanKey(bc)) || prevByKey.get(normalizeScanKey(sku));
+        next.push({
+          id: 'nom_' + i,
+          name,
+          price,
+          packQty: 1,
+          oldPrice: prev ? prev.oldPrice : null,
+          origin: prev ? (prev.origin || '') : '',
+          barcode: bc,
+          code: sku || firstBc,
+          altCode: '',
+          stock,
+          copies: prev ? (prev.copies || 1) : 1,
+          style: prev ? (prev.style || 'inherit') : 'inherit',
+          branch: prev ? (prev.branch || 'both') : 'both',
+          selected: false
+        });
+      }
+      if (!next.length) return false;
+      state.products = next;
+      saveState();
+      try { localStorage.setItem(NOMENCLATOR_VER_KEY, data.version || NOMENCLATOR_VER); } catch {}
+      renderAll();
+      showProductsFeedback(`✓ Nomenclator ${data.updatedAt || '02.12.2026'} încărcat: ${next.length} produse (${data.withBarcode || 0} cu cod de bare) — gata pentru Scaner Instant!`, 'success');
+      return true;
+    }
+
+    (async () => {
+      let existing = state.products;
+      if (state.productsInIdb || state.products.length === 0) {
+        try {
+          const prods = await idbLoadProducts();
+          if (Array.isArray(prods) && prods.length > 0) {
+            state.products = prods;
+            existing = prods;
+            rebuildBarcodeIndex();
+            renderAll();
+          }
+        } catch {}
+      }
+      let loadedVer = '';
+      try { loadedVer = localStorage.getItem(NOMENCLATOR_VER_KEY) || ''; } catch {}
+      if (loadedVer !== NOMENCLATOR_VER || state.products.length <= 12) {
+        const data = await fetchBundledNomenclator();
+        if (data) applyBundledNomenclator(data, existing);
+      }
+    })();
   })();
   </script>
 </body>

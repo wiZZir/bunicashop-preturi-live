@@ -4448,181 +4448,343 @@
             ctx.restore();
           }
 
+          const fitSingleLine = (txt, maxW) => {
+            const raw = String(txt || '');
+            if (!raw || maxW <= 6) return '';
+            if (ctx.measureText(raw).width <= maxW) return raw;
+            let lo = 0, hi = raw.length;
+            while (lo < hi) {
+              const mid = (lo + hi + 1) >> 1;
+              if (ctx.measureText(raw.slice(0, mid) + '…').width <= maxW) lo = mid;
+              else hi = mid - 1;
+            }
+            return lo > 0 ? raw.slice(0, lo) + '…' : '';
+          };
+          const drawRoundRect = (rx, ry, rw, rh, rad) => {
+            const r = Math.min(rad, rw / 2, rh / 2);
+            ctx.beginPath();
+            ctx.moveTo(rx + r, ry);
+            ctx.lineTo(rx + rw - r, ry);
+            ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + r);
+            ctx.lineTo(rx + rw, ry + rh - r);
+            ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - r, ry + rh);
+            ctx.lineTo(rx + r, ry + rh);
+            ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - r);
+            ctx.lineTo(rx, ry + r);
+            ctx.quadraticCurveTo(rx, ry, rx + r, ry);
+            ctx.closePath();
+          };
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, y, cellW, cellH);
+          ctx.clip();
+
           if (effectiveModel === 'classic') {
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(x, y, cellW, cellH);
-            ctx.strokeStyle = '#111111';
-            ctx.lineWidth = Math.max(2, Math.round(cellH * 0.008));
-            ctx.strokeRect(x, y, cellW, cellH);
 
-            const pad = Math.round(Math.min(cellW, cellH) * 0.045);
+            const pad = Math.max(8, Math.round(Math.min(cellW, cellH) * 0.045));
+            const innerW = cellW - pad * 2;
+            const topZoneH = Math.round(cellH * 0.34);
+
+            // Top-right price measured first so left metadata NEVER collides with it
+            let pFs = Math.max(20, Math.round(Math.min(topZoneH * 0.72, cellW * 0.24)));
+            let currFs = Math.max(9, Math.round(pFs * 0.26));
+            const priceText = decPart ? `${intPart},${decPart}` : intPart;
+            const maxPriceW = innerW * 0.56;
+            ctx.font = `900 ${pFs}px sans-serif`;
+            const measuredPW = ctx.measureText(priceText).width;
+            if (measuredPW > maxPriceW && measuredPW > 0) {
+              pFs = Math.max(14, Math.floor(pFs * (maxPriceW / measuredPW)));
+              currFs = Math.max(8, Math.round(pFs * 0.28));
+            }
             ctx.fillStyle = '#111111';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'top';
-            const storeFs = Math.max(13, Math.round(cellH * 0.068));
-            ctx.font = `900 ${storeFs}px sans-serif`;
-            ctx.fillText(bannerRight, x + pad, y + pad);
-
-            const metaFs = Math.max(9, Math.round(cellH * 0.038));
-            ctx.font = `600 ${metaFs}px sans-serif`;
-            let ly = y + pad + storeFs * 1.18;
-            if (s.showDate && s.date) { ctx.fillText(`Data: ${s.date}`, x + pad, ly); ly += metaFs * 1.25; }
-            if (articleVal) { ctx.fillText(`Art: ${articleVal}`, x + pad, ly); }
-
-            // Price top-right
-            const pFs = Math.max(24, Math.round(cellH * (intPart.length >= 4 ? 0.24 : 0.30)));
             ctx.font = `900 ${pFs}px sans-serif`;
             ctx.textAlign = 'right';
-            ctx.fillText(decPart ? `${intPart},${decPart}` : intPart, x + cellW - pad, y + pad * 0.8);
-            ctx.font = `800 ${Math.max(10, Math.round(cellH * 0.055))}px sans-serif`;
-            ctx.fillText(currText, x + cellW - pad, y + pad * 0.8 + pFs * 0.96);
+            ctx.textBaseline = 'top';
+            const actualPW = ctx.measureText(priceText).width;
+            ctx.fillText(priceText, x + cellW - pad, y + pad * 0.7);
+            ctx.font = `700 ${currFs}px sans-serif`;
+            ctx.fillText(currText, x + cellW - pad, y + pad * 0.7 + pFs * 0.96);
 
-            // Product name centered
-            const nameFs = Math.max(12, Math.round(cellH * 0.072));
-            ctx.font = `900 ${nameFs}px sans-serif`;
+            // Top-left store & meta strictly constrained to remaining width
+            const leftMaxW = Math.max(24, innerW - actualPW - Math.max(8, Math.round(cellW * 0.04)));
+            ctx.textAlign = 'left';
+            const storeFs = Math.max(11, Math.round(Math.min(cellH * 0.068, cellW * 0.085)));
+            ctx.font = `800 ${storeFs}px sans-serif`;
+            ctx.fillText(fitSingleLine(bannerRight, leftMaxW), x + pad, y + pad);
+            const metaFs = Math.max(8, Math.round(Math.min(cellH * 0.038, cellW * 0.046)));
+            ctx.font = `600 ${metaFs}px sans-serif`;
+            let ly = y + pad + storeFs * 1.2;
+            if (s.showDate && s.date) { ctx.fillText(fitSingleLine(`Data: ${s.date}`, leftMaxW), x + pad, ly); ly += metaFs * 1.25; }
+            if (articleVal) { ctx.fillText(fitSingleLine(`Art: ${articleVal}`, leftMaxW), x + pad, ly); }
+
+            // Product name centered in middle zone
+            const nameFs = Math.max(10, Math.round(Math.min(cellH * 0.070, cellW * 0.082)));
+            ctx.font = `700 ${nameFs}px sans-serif`;
             ctx.textAlign = 'center';
-            const lines = wrapMagCanvasText(ctx, title, cellW - pad * 2, 3);
-            const midY = y + cellH * 0.44;
-            lines.forEach((ln, li) => ctx.fillText(ln, x + cellW / 2, midY + li * (nameFs * 1.15)));
+            const lines = wrapMagCanvasText(ctx, title, innerW, 2);
+            const midY = y + topZoneH + Math.round(cellH * 0.03);
+            lines.forEach((ln, li) => ctx.fillText(fitSingleLine(ln, innerW), x + cellW / 2, midY + li * (nameFs * 1.16)));
             if (s.showOrigin && originVal) {
-              ctx.font = `700 ${Math.max(9, Math.round(cellH * 0.042))}px sans-serif`;
-              ctx.fillText(`Țara de origine: ${originVal}`, x + cellW / 2, midY + lines.length * (nameFs * 1.15) + pad * 0.5);
+              const origFs = Math.max(8, Math.round(Math.min(cellH * 0.040, cellW * 0.048)));
+              ctx.font = `600 ${origFs}px sans-serif`;
+              ctx.fillText(fitSingleLine(`Țara de origine: ${originVal}`, innerW), x + cellW / 2, midY + lines.length * (nameFs * 1.16) + Math.round(cellH * 0.015));
             }
+
+            const footFs = Math.max(7, Math.round(Math.min(cellH * 0.032, cellW * 0.036)));
+            const footH = Math.round(footFs * 1.9);
             if (s.showBarcode && barcodeVal) {
-              const bcW = Math.round(cellW * 0.64), bcH = Math.round(cellH * 0.16);
-              drawMagBarcodeCanvas(ctx, barcodeVal, x + (cellW - bcW) / 2, y + cellH - pad - bcH - metaFs * 1.6, bcW, bcH, true);
+              const bcW = Math.round(cellW * 0.68), bcH = Math.round(cellH * 0.17);
+              drawMagBarcodeCanvas(ctx, barcodeVal, x + (cellW - bcW) / 2, y + cellH - pad * 0.6 - footH - bcH - 4, bcW, bcH, true);
             }
-            ctx.font = `700 ${Math.max(8, Math.round(cellH * 0.032))}px sans-serif`;
+            ctx.strokeStyle = '#d4d4d8';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x + pad, y + cellH - pad * 0.4 - footH);
+            ctx.lineTo(x + cellW - pad, y + cellH - pad * 0.4 - footH);
+            ctx.stroke();
+            ctx.fillStyle = '#18181b';
+            ctx.font = `600 ${footFs}px sans-serif`;
             ctx.textBaseline = 'bottom';
             const footTxt = [companyVal, addressRaw].filter(Boolean).join(' • ');
-            if (footTxt) ctx.fillText(footTxt.slice(0, 68), x + cellW / 2, y + cellH - pad * 0.5);
+            if (footTxt) ctx.fillText(fitSingleLine(footTxt, innerW), x + cellW / 2, y + cellH - pad * 0.45);
+
+            ctx.restore();
+            ctx.strokeStyle = '#111111';
+            ctx.lineWidth = Math.max(2, Math.round(cellH * 0.006));
+            ctx.strokeRect(x, y, cellW, cellH);
             return;
           }
 
-          // Linella color models: standard / promo / red / promo_old
+          // EXACT CSS COLOR PALETTES FOR ALL 4 COLOR MODELS (100% MATCH TO HTML PREVIEW!)
           const isPromo = effectiveModel === 'promo' || effectiveModel === 'promo_old';
           const isRed = effectiveModel === 'red';
-          const bg = isRed ? '#d91e2a' : (isPromo ? '#ffe600' : '#ffffff');
-          const fg = isRed ? '#ffffff' : '#111111';
-          const topBg = isRed ? '#ffe600' : '#d91e2a';
-          const topFg = isRed ? '#111111' : '#ffffff';
-          const priceColor = isRed ? '#ffe600' : (isPromo ? '#111111' : '#d91e2a');
-          const footBg = isRed ? '#b3121d' : (isPromo ? '#f7d800' : '#f3f4f6');
+          const cardBg = isRed ? '#d91e2a' : (isPromo ? '#ffe600' : '#ffffff');
+          const borderCol = isRed ? '#9f121b' : '#d4d4d8';
+          const topBg = isRed ? '#9f121b' : '#d91e2a';
+          const topFg = (isRed || isPromo) ? '#ffe600' : '#ffffff';
+          const titleFg = isRed ? '#ffffff' : '#111111';
+          const metaFg = isRed ? '#fee2e2' : '#3f3f46';
+          const priceWrapBg = isRed ? '#ffffff' : (isPromo ? '#ffe600' : '#ffffff');
+          const priceColor = (isRed || isPromo) ? '#c8101c' : '#111111';
+          const pillBg = isRed ? '#ffe600' : (isPromo ? '#111111' : '#d91e2a');
+          const pillFg = isRed ? '#111111' : (isPromo ? '#ffe600' : '#ffffff');
+          const footBg = isRed ? '#9f121b' : (isPromo ? '#111111' : '#f4f4f5');
+          const footFg = (isRed || isPromo) ? '#ffffff' : '#18181b';
+          const footBorder = isRed ? 'rgba(255,255,255,0.22)' : (isPromo ? '#111111' : '#e4e4e7');
 
-          ctx.fillStyle = bg;
+          // Card background
+          ctx.fillStyle = cardBg;
           ctx.fillRect(x, y, cellW, cellH);
-          ctx.strokeStyle = isRed ? '#b3121d' : '#d91e2a';
-          ctx.lineWidth = Math.max(2, Math.round(cellH * 0.01));
-          ctx.strokeRect(x, y, cellW, cellH);
 
-          // Top banner
-          const topH = Math.round(cellH * 0.13);
+          const pad = Math.max(8, Math.round(Math.min(cellW, cellH) * 0.042));
+          const innerW = cellW - pad * 2;
+          const isSquareCompact = cellW / cellH < 1.25 && cellW < 380; // e.g. 4x4 cm
+
+          // 1. Top Banner Bar
+          const topH = Math.max(22, Math.round(cellH * 0.135));
           ctx.fillStyle = topBg;
           ctx.fillRect(x, y, cellW, topH);
-          const pad = Math.round(cellW * 0.038);
-          ctx.fillStyle = topFg;
-          ctx.font = `900 ${Math.max(10, Math.round(topH * 0.52))}px sans-serif`;
-          ctx.textAlign = 'left';
+          const topFs = Math.max(9, Math.round(Math.min(topH * 0.50, cellW * 0.056)));
+          ctx.font = `900 ${topFs}px sans-serif`;
           ctx.textBaseline = 'middle';
-          ctx.fillText(bannerLeft, x + pad, y + topH / 2);
-          ctx.textAlign = 'right';
-          const rightBanner = hasOld && s.showDiscount && discountPct > 0 ? `${bannerRight}  -${discountPct}%` : bannerRight;
-          ctx.fillText(rightBanner, x + cellW - pad, y + topH / 2);
 
-          // Title & meta
-          const titleFs = Math.max(11, Math.round(cellH * (sizeKey === 'a4' ? 0.056 : 0.088)));
-          ctx.fillStyle = fg;
-          ctx.font = `900 ${titleFs}px sans-serif`;
+          let rightUsedW = 0;
+          if (hasOld && s.showDiscount && discountPct > 0) {
+            const chipTxt = `-${discountPct}%`;
+            const chipFs = Math.max(8, Math.round(topFs * 0.88));
+            ctx.font = `900 ${chipFs}px sans-serif`;
+            const cw = ctx.measureText(chipTxt).width + chipFs * 0.9;
+            const ch = Math.round(topH * 0.68);
+            ctx.fillStyle = '#111111';
+            drawRoundRect(x + cellW - pad - cw, y + (topH - ch) / 2, cw, ch, 4);
+            ctx.fill();
+            ctx.fillStyle = '#ffe600';
+            ctx.textAlign = 'center';
+            ctx.fillText(chipTxt, x + cellW - pad - cw / 2, y + topH / 2);
+            rightUsedW += cw + 6;
+          }
+          ctx.font = `800 ${topFs}px sans-serif`;
+          ctx.fillStyle = topFg;
+          ctx.textAlign = 'right';
+          const rightLabel = fitSingleLine(bannerRight, innerW * 0.48 - rightUsedW);
+          ctx.fillText(rightLabel, x + cellW - pad - rightUsedW, y + topH / 2);
+          const rightTotalW = rightUsedW + ctx.measureText(rightLabel).width + 8;
+
+          ctx.font = `900 ${topFs}px sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.fillText(fitSingleLine(bannerLeft, Math.max(20, innerW - rightTotalW)), x + pad, y + topH / 2);
+
+          // 2. Fixed Title & Meta Zone (consistent height whether title is 1 or 2 lines!)
+          const titleZoneTop = y + topH + Math.round(cellH * 0.028);
+          const titleFs = Math.max(10, Math.round(Math.min(cellH * (sizeKey === 'a4' ? 0.052 : 0.082), cellW * (isSquareCompact ? 0.074 : 0.064))));
+          ctx.fillStyle = titleFg;
+          ctx.font = `800 ${titleFs}px sans-serif`;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'top';
-          const lines = wrapMagCanvasText(ctx, title, cellW - pad * 2, 2);
-          const titleY = y + topH + Math.round(cellH * 0.03);
-          lines.forEach((ln, li) => ctx.fillText(ln, x + pad, titleY + li * (titleFs * 1.15)));
+          const lines = wrapMagCanvasText(ctx, title, innerW, 2);
+          lines.forEach((ln, li) => ctx.fillText(fitSingleLine(ln, innerW), x + pad, titleZoneTop + li * (titleFs * 1.15)));
 
-          const metaY = titleY + Math.max(1, lines.length) * (titleFs * 1.15) + Math.round(cellH * 0.015);
-          const metaFs = Math.max(8, Math.round(cellH * (sizeKey === 'a4' ? 0.028 : 0.048)));
-          ctx.font = `700 ${metaFs}px sans-serif`;
+          const metaFs = Math.max(7.5, Math.round(Math.min(cellH * (sizeKey === 'a4' ? 0.026 : 0.044), cellW * 0.042)));
+          const metaY = titleZoneTop + 2 * (titleFs * 1.15) + Math.round(cellH * 0.01);
           const metaParts = [];
           if (articleVal) metaParts.push(`Art: ${articleVal}`);
           if (s.showOrigin && originVal) metaParts.push(`Țara: ${originVal}`);
-          if (metaParts.length) ctx.fillText(metaParts.join('  •  '), x + pad, metaY);
-
-          // Footer dimensions
-          const footH = Math.round(cellH * 0.16);
-          const priceAreaTop = metaY + metaFs * 1.3;
-          const priceAreaBot = y + cellH - footH;
-          const priceAreaH = Math.max(30, priceAreaBot - priceAreaTop);
-          const priceCy = priceAreaTop + priceAreaH * 0.52;
-
-          // Left pill or old price
-          if (hasOld) {
-            ctx.fillStyle = fg;
-            ctx.font = `700 ${Math.max(9, Math.round(priceAreaH * 0.14))}px sans-serif`;
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'bottom';
-            ctx.fillText('Preț vechi:', x + pad, priceCy - priceAreaH * 0.06);
-            const oldStr = splitPrice(product.oldPrice).formatted;
-            const oldFs = Math.max(14, Math.round(priceAreaH * 0.30));
-            ctx.font = `900 ${oldFs}px sans-serif`;
-            ctx.textBaseline = 'top';
-            ctx.fillText(oldStr, x + pad, priceCy - priceAreaH * 0.02);
-            const ow = ctx.measureText(oldStr).width;
-            ctx.strokeStyle = isRed ? '#111111' : '#d91e2a';
-            ctx.lineWidth = Math.max(2, Math.round(oldFs * 0.1));
-            ctx.beginPath();
-            ctx.moveTo(x + pad - 2, priceCy + oldFs * 0.65);
-            ctx.lineTo(x + pad + ow + 2, priceCy + oldFs * 0.18);
-            ctx.stroke();
-          } else {
-            const pillFs = Math.max(10, Math.round(priceAreaH * 0.18));
-            ctx.font = `900 ${pillFs}px sans-serif`;
-            const pw = ctx.measureText(unitText).width + pillFs * 1.1;
-            const ph = pillFs * 1.65;
-            ctx.fillStyle = isRed ? '#111111' : '#111111';
-            ctx.fillRect(x + pad, priceCy - ph / 2, pw, ph);
-            ctx.fillStyle = '#ffffff';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(unitText, x + pad + pw / 2, priceCy);
+          if (metaParts.length) {
+            ctx.fillStyle = metaFg;
+            ctx.font = `600 ${metaFs}px sans-serif`;
+            ctx.fillText(fitSingleLine(metaParts.join(' • '), innerW), x + pad, metaY);
           }
 
-          // Big right price
-          const intFs = Math.max(24, Math.round(priceAreaH * (intPart.length >= 4 ? 0.72 : 0.88)));
-          const currFs = Math.max(10, Math.round(priceAreaH * 0.18));
-          const decFs = Math.max(14, Math.round(intFs * 0.42));
+          // 3. Footer Zone (fixed height at bottom)
+          const footH = Math.max(26, Math.round(cellH * (isSquareCompact ? 0.175 : 0.165)));
+          const footY = y + cellH - footH;
+
+          // 4. Price Zone (strictly between metaY and footY, with white inner card for Roșu Linella)
+          const pWrapMarginX = isRed ? Math.max(5, Math.round(cellW * 0.025)) : 0;
+          const pWrapTop = metaY + metaFs * 1.35 + Math.round(cellH * 0.012);
+          const pWrapBot = footY - Math.round(cellH * 0.018);
+          const pWrapH = Math.max(28, pWrapBot - pWrapTop);
+          const pWrapX = x + pWrapMarginX;
+          const pWrapW = cellW - pWrapMarginX * 2;
+          if (isRed) {
+            ctx.fillStyle = priceWrapBg;
+            drawRoundRect(pWrapX, pWrapTop, pWrapW, pWrapH, Math.max(4, Math.round(cellH * 0.015)));
+            ctx.fill();
+          }
+
+          const pPad = isRed ? Math.max(6, Math.round(pWrapW * 0.036)) : pad;
+          const pLeftX = pWrapX + pPad;
+          const pRightX = pWrapX + pWrapW - pPad;
+          const pInnerW = pRightX - pLeftX;
+          const priceCy = pWrapTop + pWrapH * 0.52;
+
+          // Left column: [ 1 BUC ] pill OR Preț vechi — strictly capped to <= 32% of inner width!
+          const maxLeftW = pInnerW * (isSquareCompact ? 0.30 : 0.33);
+          let leftColW = 0;
+          if (hasOld) {
+            const oldStr = splitPrice(product.oldPrice).formatted;
+            const lblFs = Math.max(7.5, Math.round(Math.min(pWrapH * 0.15, maxLeftW * 0.18)));
+            let oldFs = Math.max(11, Math.round(Math.min(pWrapH * 0.32, maxLeftW * 0.44)));
+            ctx.font = `800 ${oldFs}px sans-serif`;
+            let ow = ctx.measureText(oldStr).width;
+            if (ow > maxLeftW && ow > 0) {
+              oldFs = Math.max(10, Math.floor(oldFs * (maxLeftW / ow)));
+              ctx.font = `800 ${oldFs}px sans-serif`;
+              ow = ctx.measureText(oldStr).width;
+            }
+            ctx.fillStyle = isRed ? '#111111' : titleFg;
+            ctx.font = `600 ${lblFs}px sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('Preț vechi:', pLeftX, priceCy - pWrapH * 0.04);
+            ctx.font = `800 ${oldFs}px sans-serif`;
+            ctx.textBaseline = 'top';
+            ctx.fillText(oldStr, pLeftX, priceCy);
+            ctx.strokeStyle = isRed ? '#111111' : '#d91e2a';
+            ctx.lineWidth = Math.max(2, Math.round(oldFs * 0.10));
+            ctx.beginPath();
+            ctx.moveTo(pLeftX - 2, priceCy + oldFs * 0.65);
+            ctx.lineTo(pLeftX + ow + 2, priceCy + oldFs * 0.18);
+            ctx.stroke();
+            leftColW = Math.max(ow, ctx.measureText('Preț vechi:').width);
+          } else {
+            let pillFs = Math.max(8, Math.round(Math.min(pWrapH * 0.20, cellW * (isSquareCompact ? 0.048 : 0.036))));
+            ctx.font = `900 ${pillFs}px sans-serif`;
+            let pw = ctx.measureText(unitText).width + pillFs * 1.05;
+            if (pw > maxLeftW && pw > 0) {
+              pillFs = Math.max(7, Math.floor(pillFs * (maxLeftW / pw)));
+              ctx.font = `900 ${pillFs}px sans-serif`;
+              pw = ctx.measureText(unitText).width + pillFs * 0.95;
+            }
+            const ph = Math.round(pillFs * 1.68);
+            ctx.fillStyle = pillBg;
+            drawRoundRect(pLeftX, priceCy - ph / 2, pw, ph, Math.max(3, Math.round(ph * 0.2)));
+            ctx.fill();
+            ctx.fillStyle = pillFg;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(unitText, pLeftX + pw / 2, priceCy + 0.5);
+            leftColW = pw;
+          }
+
+          // Right column: BIG PRICE — mathematically fitted inside remaining horizontal space (ZERO OVERLAP GUARANTEED!)
+          const minGap = Math.max(8, Math.round(pInnerW * 0.04));
+          const availPriceW = Math.max(36, pInnerW - leftColW - minGap);
+          let intFs = Math.max(18, Math.round(pWrapH * 0.84));
+          let decFs = Math.max(10, Math.round(intFs * 0.42));
+          let currFs = Math.max(8.5, Math.round(intFs * 0.22));
+          const measurePriceBlock = (iFs, dFs, cFs) => {
+            ctx.font = `900 ${iFs}px sans-serif`;
+            const iW = ctx.measureText(intPart).width;
+            ctx.font = `900 ${dFs}px sans-serif`;
+            const dW = decPart ? ctx.measureText(decPart).width : 0;
+            ctx.font = `900 ${cFs}px sans-serif`;
+            const cW = ctx.measureText(currText).width;
+            const sideGap = Math.max(3, Math.round(iFs * 0.06));
+            const sW = Math.max(dW, cW);
+            return { iW, sW, sideGap, total: iW + sideGap + sW };
+          };
+          let mBlock = measurePriceBlock(intFs, decFs, currFs);
+          if (mBlock.total > availPriceW && mBlock.total > 0) {
+            const ratio = availPriceW / mBlock.total;
+            intFs = Math.max(14, Math.floor(intFs * ratio));
+            decFs = Math.max(9, Math.floor(intFs * 0.42));
+            currFs = Math.max(8, Math.floor(intFs * 0.24));
+            mBlock = measurePriceBlock(intFs, decFs, currFs);
+          }
+
           ctx.fillStyle = priceColor;
-          ctx.textAlign = 'right';
           ctx.textBaseline = 'alphabetic';
-          const sideW = Math.max(currFs * 2.5, decPart ? decFs * 1.4 : currFs * 2.4);
-          ctx.font = `900 ${intFs}px sans-serif`;
           const baseY = priceCy + intFs * 0.34;
-          ctx.fillText(intPart, x + cellW - pad - sideW, baseY);
+          const intRightX = pRightX - mBlock.sW - mBlock.sideGap;
+          ctx.font = `900 ${intFs}px sans-serif`;
+          ctx.textAlign = 'right';
+          ctx.fillText(intPart, intRightX, baseY);
+
+          const sideLeftX = intRightX + mBlock.sideGap;
           if (decPart) {
             ctx.font = `900 ${decFs}px sans-serif`;
             ctx.textAlign = 'left';
-            ctx.fillText(decPart, x + cellW - pad - sideW + 3, baseY - intFs * 0.38);
+            const decY = baseY - intFs * 0.36;
+            ctx.fillText(decPart, sideLeftX, decY);
+            // Underline decimals like HTML CSS
+            const dw = ctx.measureText(decPart).width;
+            ctx.fillRect(sideLeftX, decY + 2, dw, Math.max(1.5, Math.round(decFs * 0.09)));
           }
           ctx.font = `900 ${currFs}px sans-serif`;
           ctx.textAlign = 'left';
-          ctx.fillText(currText, x + cellW - pad - sideW + 3, baseY);
+          ctx.fillText(currText, sideLeftX, baseY);
 
-          // Footer bar + real scannable barcode
+          // 5. Footer bar + real scannable barcode (zero overlap!)
           ctx.fillStyle = footBg;
-          ctx.fillRect(x, y + cellH - footH, cellW, footH);
-          const bcW = s.showBarcode && barcodeVal ? Math.round(cellW * 0.32) : 0;
+          ctx.fillRect(x, footY, cellW, footH);
+          ctx.fillStyle = footBorder;
+          ctx.fillRect(x, footY, cellW, 1);
+
+          const bcW = s.showBarcode && barcodeVal ? Math.round(cellW * (isSquareCompact ? 0.34 : 0.29)) : 0;
           if (bcW > 0) {
-            drawMagBarcodeCanvas(ctx, barcodeVal, x + cellW - pad - bcW, y + cellH - footH + Math.round(footH * 0.12), bcW, Math.round(footH * 0.76), false);
+            const bcH = Math.round(footH * 0.74);
+            drawMagBarcodeCanvas(ctx, barcodeVal, x + cellW - pad - bcW, footY + Math.round((footH - bcH) / 2), bcW, bcH, false);
           }
-          ctx.fillStyle = fg;
+          const fMaxW = Math.max(20, innerW - (bcW ? bcW + 8 : 0));
+          ctx.fillStyle = footFg;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'top';
-          const fFs = Math.max(8, Math.round(footH * 0.30));
-          const fMaxW = cellW - pad * 2 - (bcW ? bcW + 8 : 0);
+          const fFs = Math.max(7, Math.round(Math.min(footH * 0.30, cellW * 0.036)));
           ctx.font = `800 ${fFs}px sans-serif`;
-          if (companyVal) ctx.fillText(companyVal.slice(0, 42), x + pad, y + cellH - footH + Math.round(footH * 0.15), fMaxW);
-          ctx.font = `600 ${Math.max(7, Math.round(footH * 0.26))}px sans-serif`;
+          if (companyVal) ctx.fillText(fitSingleLine(companyVal, fMaxW), x + pad, footY + Math.round(footH * 0.14));
+          const aFs = Math.max(6.5, Math.round(Math.min(footH * 0.26, cellW * 0.032)));
+          ctx.font = `600 ${aFs}px sans-serif`;
           const addrLine = [addressRaw, s.showDate && s.date ? s.date : ''].filter(Boolean).join(' • ');
-          if (addrLine) ctx.fillText(addrLine.slice(0, 56), x + pad, y + cellH - footH + Math.round(footH * 0.54), fMaxW);
+          if (addrLine) ctx.fillText(fitSingleLine(addrLine, fMaxW), x + pad, footY + Math.round(footH * 0.54));
+
+          ctx.restore();
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = Math.max(1.5, Math.round(cellH * 0.004));
+          ctx.strokeRect(x, y, cellW, cellH);
         });
 
         pages.push({

@@ -6112,7 +6112,7 @@
 
     renderAll();
 
-    const NOMENCLATOR_VER = 'Nomenclator_02.12.2026_09.29.53_v2';
+    const NOMENCLATOR_VER = 'Nomenclator_03.12.2026_10.44.25';
     const NOMENCLATOR_VER_KEY = 'bunicashop_mag_nomenclator_ver';
 
     async function fetchBundledNomenclator() {
@@ -6126,7 +6126,7 @@
       } catch {}
       if (typeof fetch === 'function' && window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
         try {
-          const res = await fetch('./nomenclator_data.json?v=20261202_0929', { cache: 'no-cache' });
+          const res = await fetch('./nomenclator_data.json?v=20261203_1044', { cache: 'no-cache' });
           if (res && res.ok) return await res.json();
         } catch {}
       }
@@ -6135,6 +6135,7 @@
 
     function applyBundledNomenclator(data, existingProducts = []) {
       if (!data || !Array.isArray(data.items) || !data.items.length) return false;
+      const hadExistingDb = existingProducts.length > 20;
       const prevByKey = new Map();
       for (const p of existingProducts) {
         const k1 = normalizeScanKey(p.barcode);
@@ -6143,6 +6144,7 @@
         if (k2) prevByKey.set(k2, p);
       }
       const next = [];
+      let changedCount = 0;
       for (let i = 0; i < data.items.length; i++) {
         const row = data.items[i];
         const name = String(row[0] || '').trim();
@@ -6154,12 +6156,20 @@
         if (!name || price <= 0) continue;
         const firstBc = splitBarcodeTokens(bc)[0] || '';
         const prev = prevByKey.get(normalizeScanKey(bc)) || prevByKey.get(normalizeScanKey(sku));
+        const finalPrice = (prev && prev.dirty) ? prev.price : price;
+        const prevPriceNum = prev ? (Number(prev.price) || 0) : 0;
+        const priceChanged = Boolean(hadExistingDb && prev && !prev.dirty && prevPriceNum > 0 && Math.abs(prevPriceNum - price) > 0.005);
+        if (priceChanged) changedCount++;
+        const newlyInStock = Boolean(hadExistingDb && ((!prev && stock > 0) || (prev && !(Number(prev.stock) > 0) && stock > 0)));
         next.push({
           id: 'nom_' + i,
           name,
-          price: (prev && prev.dirty) ? prev.price : price,
+          price: finalPrice,
           packQty: 1,
-          oldPrice: prev ? prev.oldPrice : null,
+          oldPrice: priceChanged && price < prevPriceNum ? prevPriceNum : (prev ? prev.oldPrice : null),
+          prevPrice: priceChanged ? prevPriceNum : null,
+          priceChanged,
+          newlyInStock,
           promoUntil: prev ? (prev.promoUntil || '') : '',
           priceZelinski: prev ? (prev.priceZelinski ?? null) : null,
           priceTestemitanu: prev ? (prev.priceTestemitanu ?? null) : null,
@@ -6183,7 +6193,8 @@
       saveState();
       try { localStorage.setItem(NOMENCLATOR_VER_KEY, NOMENCLATOR_VER); } catch {}
       renderAll();
-      showProductsFeedback(`✓ Nomenclator ${data.updatedAt || '02.12.2026'} încărcat: ${next.length} produse (${data.withBarcode || 0} cu cod de bare, 19 raioane) — gata pentru Scaner Instant!`, 'success');
+      const chNote = changedCount > 0 ? ` • Δ ${changedCount} prețuri schimbate` : '';
+      showProductsFeedback(`✓ Nomenclator ${data.updatedAt || '03.12.2026'} încărcat: ${next.length} produse (${data.withBarcode || 0} cu cod de bare, ${(data.groups || []).length || 19} raioane${chNote})!`, 'success');
       return true;
     }
 

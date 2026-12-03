@@ -8222,8 +8222,8 @@ document.addEventListener('DOMContentLoaded', () => {
   renderAll();
   switchAppSection(state.appSection);
 
-  // Hydrate large Cash & Carry stock from IndexedDB & auto-load bundled Nomenclator_02.12.2026_09.29.53
-  const CC_NOM_VER = 'Nomenclator_02.12.2026_09.29.53';
+  // Hydrate large BunicaShop Angro stock from IndexedDB & auto-load bundled Nomenclator_02.12.2026_09.29.53
+  const CC_NOM_VER = 'Nomenclator_02.12.2026_09.29.53_v2_prices';
   const CC_NOM_KEY = 'bunica_cc_nomenclator_ver';
   const mapNomGroupToCat = (grp, price) => {
     const g = String(grp || '').toLowerCase();
@@ -8234,18 +8234,35 @@ document.addEventListener('DOMContentLoaded', () => {
     return 'uz_casnic';
   };
   (async () => {
+    let existingProds = state.products;
     if (localStorage.getItem('bunica_cc_products_in_idb') === '1') {
       try {
         const prods = await ccIdbLoadProducts();
         if (Array.isArray(prods) && prods.length > 0) {
+          // Immediately heal any legacy cached items that had price1/costPrice instead of price1Manual/cost
+          let healed = false;
+          for (const p of prods) {
+            if (!(Number(p.price1Manual) > 0.02) && Number(p.price1) > 0) {
+              p.price1Manual = Number(p.price1);
+              p.calcMode = 'price';
+              healed = true;
+            }
+            if (!(Number(p.cost) > 0) && Number(p.costPrice) > 0) {
+              p.cost = Number(p.costPrice);
+              healed = true;
+            }
+          }
           state.products = prods;
+          existingProds = prods;
+          if (healed) persistState();
           renderAll();
         }
       } catch {}
     }
     let loadedVer = '';
     try { loadedVer = localStorage.getItem(CC_NOM_KEY) || ''; } catch {}
-    if (loadedVer !== CC_NOM_VER || state.products.length <= 20) {
+    const hasBrokenPrices = state.products.length > 20 && state.products.slice(0, 25).every(p => !(Number(p.price1Manual) > 0.02));
+    if (loadedVer !== CC_NOM_VER || state.products.length <= 20 || hasBrokenPrices) {
       let data = (window.__EMBEDDED_NOMENCLATOR__ && Array.isArray(window.__EMBEDDED_NOMENCLATOR__.items))
         ? window.__EMBEDDED_NOMENCLATOR__ : null;
       if (!data && typeof fetch === 'function' && window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
@@ -8255,6 +8272,10 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch {}
       }
       if (data && Array.isArray(data.items) && data.items.length > 0) {
+        const prevBySku = new Map();
+        for (const ep of existingProds) {
+          if (ep && ep.sku) prevBySku.set(String(ep.sku).trim(), ep);
+        }
         const today = getTodayStr();
         const catById = new Map(state.categories.map(c => [c.id, c]));
         const next = [];
@@ -8264,44 +8285,53 @@ document.addEventListener('DOMContentLoaded', () => {
           const sku = String(row[1] || '').trim();
           const bcRaw = String(row[2] || '').trim();
           const price1 = Number(row[3]) || 0;
-          const costPrice = Number(row[4]) || 0;
+          const rawCost = Number(row[4]) || 0;
           const stock = Number(row[5]) || 0;
           const grp = String(row[6] || '').trim();
           if (!name || price1 <= 0) continue;
           const eans = bcRaw ? bcRaw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean) : [];
           const catId = mapNomGroupToCat(grp, price1);
           const cat = catById.get(catId) || state.categories[0];
+          const resolvedSku = sku || eans[0] || ('SKU-' + i);
+          const prev = prevBySku.get(resolvedSku);
+          const realCost = rawCost > 0 ? Number(rawCost.toFixed(2)) : 0;
+          const calcMarkup1 = realCost > 0
+            ? Number((((price1 - realCost) / realCost) * 100).toFixed(1))
+            : (cat ? cat.defaultMarkup1 : 35);
           next.push({
             id: 'cc_nom_' + i,
-            sku: sku || eans[0] || ('SKU-' + i),
+            sku: resolvedSku,
             ean: eans[0] || '',
             allEans: eans.length > 1 ? eans : undefined,
             name,
             categoryId: catId,
-            costPrice: costPrice > 0 ? costPrice : Number((price1 * 0.65).toFixed(2)),
-            price1,
-            disc3: cat ? cat.disc3 : 5,
-            disc6: cat ? cat.disc6 : 10,
+            calcMode: 'price',
+            cost: realCost,
+            price1Manual: price1,
+            markup1: calcMarkup1,
+            disc3: cat ? cat.disc3 : 9,
+            disc6: cat ? cat.disc6 : 16,
             stock,
             baxQty: 6,
             sellUnit: 'buc',
-            origin: '',
+            origin: prev ? (prev.origin || '') : '',
+            specLabel: grp || '',
             vatRate: null,
             showUnitPrice: false,
             unitQty: 1,
             unitMeasure: '1 buc',
-            promoOldPrice30d: null,
-            selectedForPrint: false,
-            printCopies: 1,
+            promo30Price: prev ? (prev.promo30Price || null) : null,
+            selectedForPrint: prev ? Boolean(prev.selectedForPrint) : false,
+            printCopies: prev ? (prev.printCopies || 1) : 1,
             updatedAt: today
           });
         }
         if (next.length > 0) {
           state.products = next;
           persistState();
-          try { localStorage.setItem(CC_NOM_KEY, data.version || CC_NOM_VER); } catch {}
+          try { localStorage.setItem(CC_NOM_KEY, CC_NOM_VER); } catch {}
           renderAll();
-          showToast(`Nomenclator ${data.updatedAt || '02.12.2026'} încărcat: ${next.length} produse (${data.withBarcode || 0} cu cod de bare)!`, 'success');
+          showToast(`Nomenclator ${data.updatedAt || '02.12.2026'} încărcat: ${next.length} produse cu prețuri reale (${data.withBarcode || 0} cu cod de bare)!`, 'success');
         }
       }
     }

@@ -1439,8 +1439,8 @@ body.stores-overlay-open #stores-app-frame {
         <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900">Matricea Categorii BunicaShop Angro (1 / 3 / 6 buc)</h2>
-              <p class="text-xs text-slate-500">Modificați adaosul, discounturile 3+/6+, pragul minim (Regula 2) sau adăugați categorii noi.</p>
+              <h2 class="text-base font-extrabold text-slate-900">Matricea Categorii BunicaShop Angro (1 / 3 / 6 buc • Electro Mari: 1 / 2 / 3 buc)</h2>
+              <p class="text-xs text-slate-500">Modificați adaosul, pragurile (buc), discounturile, pragul minim (Regula 2) sau adăugați categorii noi.</p>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="addNewCategoryRule()" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-bold hover:bg-slate-50 transition">
@@ -1457,10 +1457,11 @@ body.stores-overlay-open #stores-app-frame {
               <thead>
                 <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
                   <th class="py-2.5 px-2.5 font-bold">Categorie &amp; Culoare</th>
+                  <th class="py-2.5 px-2 font-bold text-center">Praguri (buc)</th>
                   <th class="py-2.5 px-2 font-bold text-center">Adaos 1 (%)</th>
-                  <th class="py-2.5 px-2 font-bold text-center text-red-600">Disc. 3+ (%)</th>
-                  <th class="py-2.5 px-2 font-bold text-center text-amber-700">Disc. 6+ (%)</th>
-                  <th class="py-2.5 px-2 font-bold text-center text-emerald-700">Min 6 (%)</th>
+                  <th class="py-2.5 px-2 font-bold text-center text-red-600">Disc. Prag 2 (%)</th>
+                  <th class="py-2.5 px-2 font-bold text-center text-amber-700">Disc. Prag 3 (%)</th>
+                  <th class="py-2.5 px-2 font-bold text-center text-emerald-700">Min Prag 3 (%)</th>
                   <th class="py-2.5 px-2 font-bold">Regulă Identic / Mix</th>
                   <th class="py-2.5 px-2 font-bold text-center">Unitar</th>
                   <th class="py-2.5 px-2 font-bold text-center"></th>
@@ -2272,6 +2273,8 @@ window.DEFAULT_CATEGORY_RULES = [
     name: '1. Textil',
     tagHeader: 'BUNICA SHOP • TEXTIL',
     color: '#2563eb',
+    tier2Qty: 3,
+    tier3Qty: 6,
     markupMin: 50,
     markupMax: 60,
     defaultMarkup1: 55,
@@ -2288,6 +2291,8 @@ window.DEFAULT_CATEGORY_RULES = [
     name: '2. Bucătărie & Veselă',
     tagHeader: 'BUNICA SHOP • BUCĂTĂRIE',
     color: '#ea580c',
+    tier2Qty: 3,
+    tier3Qty: 6,
     markupMin: 45,
     markupMax: 55,
     defaultMarkup1: 50,
@@ -2304,6 +2309,8 @@ window.DEFAULT_CATEGORY_RULES = [
     name: '3. Uz Casnic',
     tagHeader: 'BUNICA SHOP • UZ CASNIC',
     color: '#0d9488',
+    tier2Qty: 3,
+    tier3Qty: 6,
     markupMin: 40,
     markupMax: 50,
     defaultMarkup1: 45,
@@ -2320,6 +2327,8 @@ window.DEFAULT_CATEGORY_RULES = [
     name: '4. Chimie',
     tagHeader: 'BUNICA SHOP • CHIMIE',
     color: '#7c3aed',
+    tier2Qty: 3,
+    tier3Qty: 6,
     markupMin: 28,
     markupMax: 33,
     defaultMarkup1: 30,
@@ -2336,6 +2345,8 @@ window.DEFAULT_CATEGORY_RULES = [
     name: '5. Electrocasnice Mici',
     tagHeader: 'BUNICA SHOP • ELECTRO MICI',
     color: '#db2777',
+    tier2Qty: 3,
+    tier3Qty: 6,
     markupMin: 25,
     markupMax: 32,
     defaultMarkup1: 28,
@@ -2352,6 +2363,8 @@ window.DEFAULT_CATEGORY_RULES = [
     name: '6. Electrocasnice Mari',
     tagHeader: 'BUNICA SHOP • ELECTRO MARI',
     color: '#0284c7',
+    tier2Qty: 2,
+    tier3Qty: 3,
     markupMin: 16,
     markupMax: 20,
     defaultMarkup1: 18,
@@ -2805,8 +2818,10 @@ window.computePricing = function computePricing(product, categoryRules, settings
     ? window.applyPriceRounding(rawP6, settings.roundingMode)
     : Math.round(rawP6 * 100) / 100;
 
-  const total3 = Math.round(p3 * 3 * 100) / 100;
-  const total6 = Math.round(p6 * 6 * 100) / 100;
+  const tier2Qty = Math.max(2, parseInt(cat.tier2Qty, 10) || (cat.id === 'electro_mari' ? 2 : 3));
+  const tier3Qty = Math.max(tier2Qty + 1, parseInt(cat.tier3Qty, 10) || (cat.id === 'electro_mari' ? 3 : 6));
+  const total3 = Math.round(p3 * tier2Qty * 100) / 100;
+  const total6 = Math.round(p6 * tier3Qty * 100) / 100;
 
   // Adaos comercial real față de costul de achiziție
   const hasCost = cost > 0;
@@ -2816,7 +2831,7 @@ window.computePricing = function computePricing(product, categoryRules, settings
 
   const profit1 = hasCost ? p1 - cost : null;
   const profit6Unit = hasCost ? p6 - cost : null;
-  const profit6Bax = hasCost ? (p6 - cost) * 6 : null;
+  const profit6Bax = hasCost ? (p6 - cost) * tier3Qty : null;
 
   // Prețuri fără TVA (pentru 1C / facturare B2B)
   const p1NoVat = Math.round((p1 / vatMult) * 100) / 100;
@@ -2840,7 +2855,7 @@ window.computePricing = function computePricing(product, categoryRules, settings
   if (hasCost) {
     if (margin6Pct < cat.minMargin6 - 0.05) {
       marginStatus = 'danger';
-      warnings.push(`Adaos 6+ buc (${margin6Pct.toFixed(1)}%) sub pragul minim al categoriei (+${cat.minMargin6}%)`);
+      warnings.push(`Adaos ${tier3Qty}+ buc (${margin6Pct.toFixed(1)}%) sub pragul minim al categoriei (+${cat.minMargin6}%)`);
     } else if (margin6Pct < cat.minMargin6 + 2) {
       marginStatus = 'warn';
     } else {
@@ -2855,19 +2870,21 @@ window.computePricing = function computePricing(product, categoryRules, settings
     warnings.push('Lipsește volumul/greutatea pentru prețul unitar obligatoriu (HG 206/2023)');
   }
   if (disc6 < disc3) {
-    warnings.push('Discountul la 6+ buc este mai mic decât cel la 3+ buc');
+    warnings.push(`Discountul la ${tier3Qty}+ buc este mai mic decât cel la ${tier2Qty}+ buc`);
   }
   if (product.promo30Price && Number(product.promo30Price) < p1) {
     warnings.push('Prețul minim 30 zile este mai mic decât prețul actual 1 buc');
   }
 
-  // Preț 1 minim matematic pentru a respecta pragul minim de profit la 6 buc
+  // Preț 1 minim matematic pentru a respecta pragul minim de profit la pragul maxim
   const minSafeP1 = (hasCost && disc6 < 100)
     ? Math.ceil(((cost * (1 + cat.minMargin6 / 100)) / (1 - disc6 / 100)) * 100) / 100
     : null;
 
   return {
     cat,
+    tier2Qty,
+    tier3Qty,
     vatRate,
     cost,
     p1,
@@ -4085,7 +4102,11 @@ function loadState() {
   try {
     const savedCats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || 'null');
     state.categories = Array.isArray(savedCats) && savedCats.length > 0
-      ? savedCats
+      ? savedCats.map(c => ({
+          ...c,
+          tier2Qty: Math.max(2, parseInt(c.tier2Qty, 10) || (c.id === 'electro_mari' ? 2 : 3)),
+          tier3Qty: Math.max(3, parseInt(c.tier3Qty, 10) || (c.id === 'electro_mari' ? 3 : 6))
+        }))
       : JSON.parse(JSON.stringify(window.DEFAULT_CATEGORY_RULES));
   } catch {
     state.categories = JSON.parse(JSON.stringify(window.DEFAULT_CATEGORY_RULES));
@@ -4633,11 +4654,11 @@ function renderCatalogTable() {
         </td>
         <td class="py-2.5 px-2.5 text-right whitespace-nowrap">
           <div class="font-mono font-extrabold text-red-600 text-sm">${window.fmtRo(c.p3)} <span class="text-[10px]">MDL</span></div>
-          <div class="text-[10px] text-slate-500">-${c.disc3}% • 3 buc: ${window.fmtRo(c.total3)}</div>
+          <div class="text-[10px] text-slate-500">-${c.disc3}% • ${c.tier2Qty} buc: ${window.fmtRo(c.total3)}</div>
         </td>
         <td class="py-2.5 px-2.5 text-right whitespace-nowrap">
           <div class="inline-block px-2 py-0.5 rounded bg-amber-100 border border-amber-300 font-mono font-black text-slate-950 text-sm">${window.fmtRo(c.p6)} <span class="text-[10px]">MDL</span></div>
-          <div class="text-[10px] font-bold text-amber-800 mt-0.5">-${c.disc6}% • Bax 6: ${window.fmtRo(c.total6)}</div>
+          <div class="text-[10px] font-bold text-amber-800 mt-0.5">-${c.disc6}% • ${c.tier3Qty === 6 ? 'Bax 6' : c.tier3Qty + ' buc'}: ${window.fmtRo(c.total6)}</div>
         </td>
         <td class="py-2.5 px-2.5 text-center whitespace-nowrap">${marginBadge}</td>
         <td class="py-2.5 px-2.5 text-center whitespace-nowrap">${legalBadge}</td>
@@ -4709,7 +4730,7 @@ function renderCatalogCards(list, container, remainingCount = 0, totalCount = li
             </span>
             <span class="px-2 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-600">${escHtml(p.origin || 'Fără origine')}</span>
             <span class="px-2 py-0.5 rounded-full font-mono font-bold ${marginColor}">
-              ${c.hasCost ? `6+: +${c.margin6Pct.toFixed(1)}%` : 'Fără cost'}
+              ${c.hasCost ? `${c.tier3Qty}+: +${c.margin6Pct.toFixed(1)}%` : 'Fără cost'}
             </span>
             ${p.ean && !c.eanCheck.valid ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">EAN invalid</span>` : ''}
           </div>
@@ -4723,14 +4744,14 @@ function renderCatalogCards(list, container, remainingCount = 0, totalCount = li
             <div class="text-[9px] text-slate-400">MDL</div>
           </div>
           <div class="rounded-lg bg-red-50 border border-red-200 p-2">
-            <div class="text-[10px] font-bold text-red-700">3+ (-${c.disc3}%)</div>
+            <div class="text-[10px] font-bold text-red-700">${c.tier2Qty}+ (-${c.disc3}%)</div>
             <div class="font-mono font-black text-red-700 text-sm">${window.fmtRo(c.p3)}</div>
             <div class="text-[9px] text-red-600">Tot: ${window.fmtRo(c.total3)}</div>
           </div>
           <div class="rounded-lg bg-amber-100 border border-amber-300 p-2">
-            <div class="text-[10px] font-black text-amber-900">★ 6+ (-${c.disc6}%)</div>
+            <div class="text-[10px] font-black text-amber-900">★ ${c.tier3Qty}+ (-${c.disc6}%)</div>
             <div class="font-mono font-black text-slate-950 text-sm">${window.fmtRo(c.p6)}</div>
-            <div class="text-[9px] font-bold text-amber-900">Bax: ${window.fmtRo(c.total6)}</div>
+            <div class="text-[9px] font-bold text-amber-900">${c.tier3Qty === 6 ? 'Bax' : c.tier3Qty + ' buc'}: ${window.fmtRo(c.total6)}</div>
           </div>
         </div>
 
@@ -5303,14 +5324,14 @@ function updateModalPreview() {
       <div class="text-[10px] text-slate-400">${c.showUnitPrice ? `${window.fmtRo(c.unit1)} MDL/${c.unitMeasure}` : `fără TVA: ${window.fmtRo(c.p1NoVat)}`}</div>
     </div>
     <div class="rounded-lg border border-red-200 bg-red-50/50 p-2 text-center">
-      <div class="text-[10px] font-bold text-red-700">3+ BUC (-${c.disc3}%)</div>
+      <div class="text-[10px] font-bold text-red-700">${c.tier2Qty}+ BUC (-${c.disc3}%)</div>
       <div class="text-base font-black font-mono text-red-700">${window.fmtRo(c.p3)} MDL</div>
-      <div class="text-[10px] text-red-600/80">Total 3: ${window.fmtRo(c.total3)} MDL</div>
+      <div class="text-[10px] text-red-600/80">Total ${c.tier2Qty}: ${window.fmtRo(c.total3)} MDL</div>
     </div>
     <div class="rounded-lg border border-amber-300 bg-amber-100/70 p-2 text-center">
-      <div class="text-[10px] font-black text-amber-900">★ 6+ BUC (-${c.disc6}%)</div>
+      <div class="text-[10px] font-black text-amber-900">★ ${c.tier3Qty}+ BUC (-${c.disc6}%)</div>
       <div class="text-base font-black font-mono text-slate-950">${window.fmtRo(c.p6)} MDL</div>
-      <div class="text-[10px] font-bold text-amber-900">Bax 6: ${window.fmtRo(c.total6)} ${c.hasCost ? `• Adaos +${c.margin6Pct.toFixed(1)}%` : ''}</div>
+      <div class="text-[10px] font-bold text-amber-900">${c.tier3Qty === 6 ? 'Bax 6' : `Total ${c.tier3Qty}`}: ${window.fmtRo(c.total6)} ${c.hasCost ? `• Adaos +${c.margin6Pct.toFixed(1)}%` : ''}</div>
     </div>
   `;
 
@@ -5986,9 +6007,9 @@ function buildShelfTagHtml(product, opts) {
       </div>
 
       <div class="tag-grid">
-        ${tierRow('★ 6+ BUC', `(-${c.disc6}%)`, s6, unitLabel6, `Bax 6: ${window.fmtRo(c.total6)} MDL`, 'tier-6')}
-        ${tierRow('3+ BUC', `(-${c.disc3}%)`, s3, unitLabel3, `3 buc: ${window.fmtRo(c.total3)} MDL`, 'tier-3')}
-        ${tierRow('1 BUC', '(1–2 buc)', s1, unitLabel1, '', 'tier-1')}
+        ${tierRow(`★ ${c.tier3Qty}+ BUC`, `(-${c.disc6}%)`, s6, unitLabel6, `${c.tier3Qty === 6 ? 'Bax 6' : `${c.tier3Qty} buc`}: ${window.fmtRo(c.total6)} MDL`, 'tier-6')}
+        ${tierRow(`${c.tier2Qty}+ BUC`, `(-${c.disc3}%)`, s3, unitLabel3, `${c.tier2Qty} buc: ${window.fmtRo(c.total3)} MDL`, 'tier-3')}
+        ${tierRow('1 BUC', c.tier2Qty === 2 ? '(1 buc)' : `(1–${c.tier2Qty - 1} buc)`, s1, unitLabel1, '', 'tier-1')}
       </div>
 
       ${hasBottomBar ? `
@@ -6348,8 +6369,8 @@ async function exportCashCarryPdf(singleProductId = null) {
       const tGap = Math.round(cellW * 0.018);
       const tW = (cellW * 0.94 - tGap * 2) / 3;
       const tiers = [
-        { label: `6+ BUC (-${c.disc6}%)`, price: c.p6, bg: bw ? '#ffffff' : th.t6Bg, headBg: bw ? '#000000' : th.t6HeadBg, headFg: bw ? '#ffffff' : (forceBlack ? '#000000' : getContrastColor(th.t6HeadBg)), fg: bw ? '#000000' : (forceBlack ? '#000000' : th.t6Price) },
-        { label: `3+ BUC (-${c.disc3}%)`, price: c.p3, bg: bw ? '#ffffff' : th.t3Bg, headBg: bw ? '#000000' : th.t3HeadBg, headFg: bw ? '#ffffff' : (forceBlack ? '#000000' : getContrastColor(th.t3HeadBg)), fg: bw ? '#000000' : (forceBlack ? '#000000' : th.t3Price) },
+        { label: `${c.tier3Qty}+ BUC (-${c.disc6}%)`, price: c.p6, bg: bw ? '#ffffff' : th.t6Bg, headBg: bw ? '#000000' : th.t6HeadBg, headFg: bw ? '#ffffff' : (forceBlack ? '#000000' : getContrastColor(th.t6HeadBg)), fg: bw ? '#000000' : (forceBlack ? '#000000' : th.t6Price) },
+        { label: `${c.tier2Qty}+ BUC (-${c.disc3}%)`, price: c.p3, bg: bw ? '#ffffff' : th.t3Bg, headBg: bw ? '#000000' : th.t3HeadBg, headFg: bw ? '#ffffff' : (forceBlack ? '#000000' : getContrastColor(th.t3HeadBg)), fg: bw ? '#000000' : (forceBlack ? '#000000' : th.t3Price) },
         { label: '1 BUC', price: c.p1, bg: bw ? '#ffffff' : th.t1Bg, headBg: bw ? '#ffffff' : th.t1HeadBg, headFg: bw ? '#000000' : (forceBlack ? '#000000' : getContrastColor(th.t1HeadBg)), fg: bw ? '#000000' : (forceBlack ? '#000000' : th.t1Price) }
       ];
       tiers.forEach((t, ti) => {
@@ -6509,12 +6530,26 @@ function printCurrentPreviewPdf() {
    ========================================================================== */
 function renderRulesTab() {
   const tbody = document.getElementById('rules-tbody');
-  tbody.innerHTML = state.categories.map((c, idx) => `
+  tbody.innerHTML = state.categories.map((c, idx) => {
+    const t2 = Math.max(2, parseInt(c.tier2Qty, 10) || (c.id === 'electro_mari' ? 2 : 3));
+    const t3 = Math.max(t2 + 1, parseInt(c.tier3Qty, 10) || (c.id === 'electro_mari' ? 3 : 6));
+    return `
     <tr>
       <td class="py-2 px-2.5">
         <div class="flex items-center gap-1.5">
           <input type="color" value="${c.color || '#dc2626'}" data-rule-idx="${idx}" data-rule-field="color" class="w-6 h-6 rounded border border-slate-200 cursor-pointer shrink-0" />
           <input type="text" value="${escHtml(c.name)}" data-rule-idx="${idx}" data-rule-field="name" class="w-full min-w-[120px] px-2 py-1 rounded border border-slate-200 font-extrabold text-slate-900 text-xs" />
+        </div>
+      </td>
+      <td class="py-2 px-1.5 text-center whitespace-nowrap">
+        <div class="inline-flex items-center gap-1 font-mono text-[11px] font-extrabold text-slate-700">
+          <span class="px-1 py-0.5 rounded bg-slate-100">1</span>
+          <span>/</span>
+          <input type="number" step="1" min="2" max="50" value="${t2}" data-rule-idx="${idx}" data-rule-field="tier2Qty" title="Cantitate prag 2 (ex: 2 pt. Electro Mari, 3 standard)"
+            class="w-11 text-center px-1 py-0.5 rounded border border-red-200 bg-red-50/40 font-mono font-extrabold text-red-700" />
+          <span>/</span>
+          <input type="number" step="1" min="3" max="100" value="${t3}" data-rule-idx="${idx}" data-rule-field="tier3Qty" title="Cantitate prag 3 (ex: 3 pt. Electro Mari, 6 standard)"
+            class="w-11 text-center px-1 py-0.5 rounded border border-amber-300 bg-amber-50 font-mono font-extrabold text-amber-900" />
         </div>
       </td>
       <td class="py-2 px-1.5 text-center">
@@ -6543,8 +6578,8 @@ function renderRulesTab() {
       <td class="py-2 px-1.5 text-center">
         ${state.categories.length > 1 ? `<button onclick="deleteCategoryRule(${idx})" title="Șterge categorie" class="p-1 text-slate-400 hover:text-red-600">✕</button>` : ''}
       </td>
-    </tr>
-  `).join('');
+    </tr>`;
+  }).join('');
 
   document.getElementById('set-company').value = state.settings.companyName;
   document.getElementById('set-brand').value = state.settings.brandName;
@@ -6563,6 +6598,8 @@ function addNewCategoryRule() {
     name: `${num}. Categorie Nouă`,
     tagHeader: `${state.settings.brandName || 'BUNICA SHOP'} • CATEGORIE ${num}`,
     color: '#6366f1',
+    tier2Qty: 3,
+    tier3Qty: 6,
     markupMin: 30,
     markupMax: 45,
     defaultMarkup1: 35,
@@ -7085,32 +7122,34 @@ function computeQuoteSummary() {
     const isMixCategory = applyMix && /mix/i.test(calc.cat.mixRule || '');
     const effectiveQty = isMixCategory ? (catTotals[calc.cat.id] || qty) : qty;
 
+    const t2 = calc.tier2Qty || 3;
+    const t3 = calc.tier3Qty || 6;
     let tier = 1;
     let unitPrice = calc.p1;
     let unitPriceNoVat = calc.p1NoVat;
     let tierLabel = '1 buc';
-    if (effectiveQty >= 6) {
-      tier = 6;
+    if (effectiveQty >= t3) {
+      tier = t3;
       unitPrice = calc.p6;
       unitPriceNoVat = calc.p6NoVat;
-      tierLabel = isMixCategory && qty < 6 ? `★ 6+ (MIX -${calc.disc6}%)` : `★ 6+ (-${calc.disc6}%)`;
-    } else if (effectiveQty >= 3) {
-      tier = 3;
+      tierLabel = isMixCategory && qty < t3 ? `★ ${t3}+ (MIX -${calc.disc6}%)` : `★ ${t3}+ (-${calc.disc6}%)`;
+    } else if (effectiveQty >= t2) {
+      tier = t2;
       unitPrice = calc.p3;
       unitPriceNoVat = calc.p3NoVat;
-      tierLabel = isMixCategory && qty < 3 ? `3+ (MIX -${calc.disc3}%)` : `3+ (-${calc.disc3}%)`;
+      tierLabel = isMixCategory && qty < t2 ? `${t2}+ (MIX -${calc.disc3}%)` : `${t2}+ (-${calc.disc3}%)`;
     }
 
     // Upsell hint
     let upsellHint = '';
-    if (effectiveQty < 3 && calc.disc3 > 0) {
-      const need = 3 - effectiveQty;
+    if (effectiveQty < t2 && calc.disc3 > 0) {
+      const need = t2 - effectiveQty;
       const savePerUnit = calc.p1 - calc.p3;
-      upsellHint = `Mai adaugă ${need} buc pt. prag 3+ (-${calc.disc3}%, -${window.fmtRo(savePerUnit)} MDL/buc)`;
-    } else if (effectiveQty >= 3 && effectiveQty < 6 && calc.disc6 > calc.disc3) {
-      const need = 6 - effectiveQty;
+      upsellHint = `Mai adaugă ${need} buc pt. prag ${t2}+ (-${calc.disc3}%, -${window.fmtRo(savePerUnit)} MDL/buc)`;
+    } else if (effectiveQty >= t2 && effectiveQty < t3 && calc.disc6 > calc.disc3) {
+      const need = t3 - effectiveQty;
       const savePerUnit = calc.p3 - calc.p6;
-      upsellHint = `Mai adaugă ${need} buc pt. prag ★ 6+ (-${calc.disc6}%, încă -${window.fmtRo(savePerUnit)} MDL/buc)`;
+      upsellHint = `Mai adaugă ${need} buc pt. prag ★ ${t3}+ (-${calc.disc6}%, încă -${window.fmtRo(savePerUnit)} MDL/buc)`;
     }
 
     const lineStandard = Math.round(calc.p1 * qty * 100) / 100;
@@ -7168,9 +7207,9 @@ function renderQuoteTab() {
     itemsEl.innerHTML = `<div class="p-10 text-center text-slate-400 text-xs">Coșul de ofertă este gol.<br/>Selectați produse de mai sus, din Catalog (iconița coș) sau scanați codul de bare.</div>`;
   } else {
     itemsEl.innerHTML = data.lines.map(l => {
-      const badgeCls = l.tier === 6
+      const badgeCls = l.tier >= (l.calc.tier3Qty || 6)
         ? 'bg-amber-100 text-amber-900 border border-amber-300'
-        : l.tier === 3 ? 'bg-red-100 text-red-700 border border-red-200'
+        : l.tier >= (l.calc.tier2Qty || 3) ? 'bg-red-100 text-red-700 border border-red-200'
         : 'bg-slate-100 text-slate-600 border border-slate-200';
       return `
         <div class="p-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70">
@@ -7838,11 +7877,11 @@ function processScannedBarcode(code) {
           <div class="font-mono font-black text-sm">${window.fmtRo(c.p1)}</div>
         </div>
         <div class="rounded-lg bg-red-50 border border-red-200 p-1.5">
-          <div class="text-[10px] text-red-700 font-bold">3+ (-${c.disc3}%)</div>
+          <div class="text-[10px] text-red-700 font-bold">${c.tier2Qty}+ (-${c.disc3}%)</div>
           <div class="font-mono font-black text-red-700 text-sm">${window.fmtRo(c.p3)}</div>
         </div>
         <div class="rounded-lg bg-amber-100 border border-amber-300 p-1.5">
-          <div class="text-[10px] text-amber-900 font-black">★ 6+ (-${c.disc6}%)</div>
+          <div class="text-[10px] text-amber-900 font-black">★ ${c.tier3Qty}+ (-${c.disc6}%)</div>
           <div class="font-mono font-black text-sm">${window.fmtRo(c.p6)}</div>
         </div>
       </div>
@@ -8223,10 +8262,12 @@ document.addEventListener('DOMContentLoaded', () => {
   switchAppSection(state.appSection);
 
   // Hydrate large BunicaShop Angro stock from IndexedDB & auto-load bundled Nomenclator_04.12.2026_16.27.10
-  const CC_NOM_VER = 'Nomenclator_04.12.2026_16.27.10';
+  const CC_NOM_VER = 'Nomenclator_04.12.2026_16.27.10_v2_tiers';
   const CC_NOM_KEY = 'bunica_cc_nomenclator_ver';
-  const mapNomGroupToCat = (grp, price) => {
+  const LARGE_APPLIANCE_RE = /frigider|congelat|masin[aă].*spalat|uscator.*rufe|aragaz|plita.*incorp|cuptor.*incorp|televizor|smart\s*tv|aer\s*condition|lada\s*frigor|combina\s*frigor|boiler/i;
+  const mapNomGroupToCat = (grp, price, name = '') => {
     const g = String(grp || '').toLowerCase();
+    if (price >= 1500 && LARGE_APPLIANCE_RE.test(String(name || ''))) return 'electro_mari';
     if (g.includes('textil') || g.includes('prosop')) return 'textil';
     if (g.includes('bucat')) return 'bucatarie';
     if (g.includes('chim') || g.includes('igien') || g.includes('frumus')) return 'chimie';
@@ -8290,7 +8331,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const grp = String(row[6] || '').trim();
           if (!name || price1 <= 0) continue;
           const eans = bcRaw ? bcRaw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean) : [];
-          const catId = mapNomGroupToCat(grp, price1);
+          const catId = mapNomGroupToCat(grp, price1, name);
           const cat = catById.get(catId) || state.categories[0];
           const resolvedSku = sku || eans[0] || ('SKU-' + i);
           const prev = prevBySku.get(resolvedSku);
@@ -8312,7 +8353,7 @@ document.addEventListener('DOMContentLoaded', () => {
             disc3: cat ? cat.disc3 : 9,
             disc6: cat ? cat.disc6 : 16,
             stock,
-            baxQty: 6,
+            baxQty: cat ? (cat.tier3Qty || 6) : 6,
             sellUnit: 'buc',
             origin: prev ? (prev.origin || '') : '',
             specLabel: grp || '',

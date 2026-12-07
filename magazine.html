@@ -6333,7 +6333,7 @@
 
     renderAll();
 
-    const NOMENCLATOR_VER = 'Nomenclator_04.12.2026_16.27.10';
+    const NOMENCLATOR_VER = 'Nomenclator_07.12.2026_14.45.39';
     const NOMENCLATOR_VER_KEY = 'bunicashop_mag_nomenclator_ver';
 
     async function fetchBundledNomenclator() {
@@ -6347,7 +6347,7 @@
       } catch {}
       if (typeof fetch === 'function' && window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
         try {
-          const res = await fetch('./nomenclator_data.json?v=20261204_1627', { cache: 'no-cache' });
+          const res = await fetch('./nomenclator_data.json?v=20261207_1445', { cache: 'no-cache' });
           if (res && res.ok) return await res.json();
         } catch {}
       }

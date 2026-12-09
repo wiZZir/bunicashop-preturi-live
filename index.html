@@ -1017,12 +1017,13 @@ body.stores-overlay-open #stores-app-frame {
           <div class="flex items-center gap-1.5">
             <span class="text-[11px] font-semibold text-slate-500 hidden sm:inline">Rotunjire:</span>
             <select id="quick-rounding" class="px-2.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white">
-              <option value="none">Exact (.00)</option>
-              <option value="int">Întreg (.00 MDL)</option>
+              <option value="int_up">Întreg în sus (↑ MDL)</option>
+              <option value="int">Întreg apropiat (.00 MDL)</option>
               <option value="end9">Psihologic (…9 MDL)</option>
               <option value="dec90">Terminație .90 MDL</option>
               <option value="mult5">Multiplu 5 MDL</option>
               <option value="mult10">Multiplu 10 MDL</option>
+              <option value="none">Exact (cu bani)</option>
             </select>
           </div>
 
@@ -1499,20 +1500,25 @@ body.stores-overlay-open #stores-app-frame {
                 <input id="set-vat" type="number" min="0" max="30" step="1" class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono" />
               </div>
               <div>
-                <label class="block font-bold text-slate-700 mb-1">Rotunjire Preț 1 buc</label>
+                <label class="block font-bold text-slate-700 mb-1">Rotunjire prețuri Angro</label>
                 <select id="set-rounding" class="w-full px-2.5 py-2 rounded-lg border border-slate-200">
-                  <option value="none">Exact (2 zecimale)</option>
-                  <option value="int">Întreg (.00 MDL)</option>
+                  <option value="int_up">Întreg în sus (ex. 138,10 → 139)</option>
+                  <option value="int">Întreg cel mai apropiat (.00 MDL)</option>
                   <option value="end9">Terminație 9 (ex. 299)</option>
                   <option value="dec90">Terminație .90</option>
                   <option value="mult5">Multiplu 5 MDL</option>
                   <option value="mult10">Multiplu 10 MDL</option>
+                  <option value="none">Exact (2 zecimale)</option>
                 </select>
               </div>
             </div>
             <label class="flex items-center gap-2 cursor-pointer pt-1">
               <input id="set-round-tiers" type="checkbox" class="accent-red-600" />
-              <span>Aplică rotunjirea și pe pragurile <b>3+ buc</b> și <b>6+ buc</b></span>
+              <span>Aplică rotunjirea pe prețurile cu reducere (<b>3+/6+</b> și <b>2+/3+ buc</b>)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="set-round-price1" type="checkbox" class="accent-red-600" />
+              <span>Aplică rotunjirea și pe prețul de <b>1 buc</b> (altfel rămâne exact din Nomenclator)</span>
             </label>
             <div>
               <label class="block font-bold text-slate-700 mb-1">Bandă legală jos etichetă (HG 206/2023)</label>
@@ -2265,8 +2271,9 @@ window.BUNICA_DEFAULTS = {
   brandName: 'BUNICA SHOP',
   currency: 'MDL',
   vatRate: 20,
-  roundingMode: 'none', // 'none' | 'int' | 'end9' | 'mult5' | 'mult10' | 'dec90'
-  roundTiersToo: false,
+  roundingMode: 'int_up', // 'int_up' | 'int' | 'end9' | 'mult5' | 'mult10' | 'dec90' | 'none'
+  roundTiersToo: true,
+  roundPrice1: false,
   legalFooter: 'Prețuri în MDL, TVA inclus • Conform HG RM nr. 206/2023 • HOLDING STAR CONSULTING SRL'
 };
 
@@ -2772,6 +2779,8 @@ window.generateInternalEan13 = function generateInternalEan13(seedStr) {
 window.applyPriceRounding = function applyPriceRounding(value, mode) {
   if (!Number.isFinite(value) || value <= 0) return 0;
   switch (mode) {
+    case 'int_up':
+      return Math.ceil(Math.round(value * 10000) / 10000);
     case 'int':
       return Math.round(value);
     case 'end9': {
@@ -2779,9 +2788,9 @@ window.applyPriceRounding = function applyPriceRounding(value, mode) {
       return base < value - 5 ? base + 10 : Math.max(9, base);
     }
     case 'mult5':
-      return Math.ceil(value / 5) * 5;
+      return Math.ceil(Math.round((value / 5) * 10000) / 10000) * 5;
     case 'mult10':
-      return Math.ceil(value / 10) * 10;
+      return Math.ceil(Math.round((value / 10) * 10000) / 10000) * 10;
     case 'dec90':
       return Math.floor(value) + 0.90;
     case 'none':
@@ -2813,17 +2822,26 @@ window.computePricing = function computePricing(product, categoryRules, settings
     rawP1 = Math.max(0.01, window.numOr(product.price1Manual, 0.01));
   }
 
-  const p1 = window.applyPriceRounding(rawP1, settings.roundingMode);
+  const rMode = settings.roundingMode || 'none';
+  const p1 = settings.roundPrice1
+    ? window.applyPriceRounding(rawP1, rMode)
+    : Math.round(rawP1 * 100) / 100;
   const rawP3 = p1 * (1 - disc3 / 100);
   const rawP6 = p1 * (1 - disc6 / 100);
 
-  const p3 = settings.roundTiersToo
-    ? window.applyPriceRounding(rawP3, settings.roundingMode)
+  const shouldRoundTiers = Boolean(settings.roundTiersToo) && rMode !== 'none';
+  let p3 = shouldRoundTiers
+    ? window.applyPriceRounding(rawP3, rMode)
     : Math.round(rawP3 * 100) / 100;
 
-  const p6 = settings.roundTiersToo
-    ? window.applyPriceRounding(rawP6, settings.roundingMode)
+  let p6 = shouldRoundTiers
+    ? window.applyPriceRounding(rawP6, rMode)
     : Math.round(rawP6 * 100) / 100;
+
+  if (shouldRoundTiers) {
+    if (p3 > p1) p3 = p1;
+    if (p6 > p3) p6 = p3;
+  }
 
   const tier2Qty = Math.max(2, parseInt(cat.tier2Qty, 10) || (cat.id === 'electro_mari' ? 2 : 3));
   const tier3Qty = Math.max(tier2Qty + 1, parseInt(cat.tier3Qty, 10) || (cat.id === 'electro_mari' ? 3 : 6));
@@ -4143,8 +4161,15 @@ function loadState() {
     state.settings = savedSettings
       ? { ...window.BUNICA_DEFAULTS, ...savedSettings }
       : { ...window.BUNICA_DEFAULTS };
+    if (!state.settings.angroRoundingMigratedV1) {
+      state.settings.roundingMode = 'int_up';
+      state.settings.roundTiersToo = true;
+      state.settings.roundPrice1 = false;
+      state.settings.angroRoundingMigratedV1 = true;
+      try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings)); } catch {}
+    }
   } catch {
-    state.settings = { ...window.BUNICA_DEFAULTS };
+    state.settings = { ...window.BUNICA_DEFAULTS, angroRoundingMigratedV1: true };
   }
 
   try {
@@ -6668,6 +6693,8 @@ function renderRulesTab() {
   document.getElementById('set-vat').value = state.settings.vatRate;
   document.getElementById('set-rounding').value = state.settings.roundingMode;
   document.getElementById('set-round-tiers').checked = Boolean(state.settings.roundTiersToo);
+  const rp1El = document.getElementById('set-round-price1');
+  if (rp1El) rp1El.checked = Boolean(state.settings.roundPrice1);
   document.getElementById('set-footer').value = state.settings.legalFooter;
 }
 
@@ -6760,6 +6787,8 @@ function saveGlobalSettings() {
   state.settings.vatRate = Math.max(0, window.numOr(document.getElementById('set-vat').value, 20));
   state.settings.roundingMode = document.getElementById('set-rounding').value;
   state.settings.roundTiersToo = document.getElementById('set-round-tiers').checked;
+  const rp1El = document.getElementById('set-round-price1');
+  if (rp1El) state.settings.roundPrice1 = rp1El.checked;
   state.settings.legalFooter = document.getElementById('set-footer').value.trim();
   persistState();
   renderAll();
@@ -8284,6 +8313,7 @@ function setupEventListeners() {
 
   document.getElementById('quick-rounding').addEventListener('change', (e) => {
     state.settings.roundingMode = e.target.value;
+    if (e.target.value !== 'none') state.settings.roundTiersToo = true;
     persistState();
     renderAll();
     showToast('Regula de rotunjire a fost actualizată pe tot catalogul.', 'info');
